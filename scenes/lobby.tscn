@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://c9lobbyuid"]
+[gd_scene load_steps=6 format=3 uid="uid://c9lobbyuid"]
 
 [ext_resource type="Script" path="res://scripts/lobby.gd" id="1_script"]
 
@@ -6,7 +6,11 @@
 bg_color = Color(0.0666667, 0.0509804, 0.0862745, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-bg_color = Color(0.11, 0.09, 0.15, 0.95)
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.11, 0.09, 0.15, 0.96)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
@@ -17,7 +21,27 @@ corner_radius_top_right = 12
 corner_radius_bottom_left = 12
 corner_radius_bottom_right = 12
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_subbox"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08, 0.06, 0.11, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.24, 0.19, 0.34, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
+content_margin_left = 20.0
+content_margin_top = 18.0
+content_margin_right = 20.0
+content_margin_bottom = 18.0
 bg_color = Color(0.13, 0.1, 0.18, 0.98)
 border_width_left = 2
 border_width_top = 2
@@ -48,24 +72,24 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
 
 [node name="Panel" type="PanelContainer" parent="."]
-custom_minimum_size = Vector2(540, 580)
+custom_minimum_size = Vector2(680, 680)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -270.0
-offset_top = -290.0
-offset_right = 270.0
-offset_bottom = 290.0
+offset_left = -340.0
+offset_top = -340.0
+offset_right = 340.0
+offset_bottom = 340.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
 [node name="VBox" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Panel/VBox"]
 layout_mode = 2
@@ -78,133 +102,199 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.55, 0.7, 1)
 theme_override_font_sizes/font_size = 12
-text = "Сетевая дуэль двух некромантов (LAN / Wi-Fi)"
+text = "Сетевая дуэль (Wi-Fi Direct / Bluetooth PAN / LAN кабель)"
 horizontal_alignment = 1
 
-[node name="InstructionBtn" type="Button" parent="Panel/VBox"]
+[node name="ToolsRow" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InstructionBtn" type="Button" parent="Panel/VBox/ToolsRow"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.3, 0.9, 0.7, 1)
-theme_override_font_sizes/font_size = 12
-text = "❓ Инструкция: как играть на 2 ноутбуках без Wi-Fi"
+theme_override_font_sizes/font_size = 11
+text = "❓ Как соединиться"
+
+[node name="WifiApBtn" type="Button" parent="Panel/VBox/ToolsRow"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.45, 0.8, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "📡 Wi-Fi без инета (Win)"
+
+[node name="FirewallBtn" type="Button" parent="Panel/VBox/ToolsRow"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.75, 0.35, 1)
+theme_override_font_sizes/font_size = 11
+text = "🛡️ Разрешить Брандмауэр"
 
 [node name="HSeparator1" type="HSeparator" parent="Panel/VBox"]
 layout_mode = 2
 
-[node name="NameHBox" type="HBoxContainer" parent="Panel/VBox"]
+[node name="NameRow" type="HBoxContainer" parent="Panel/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="NameLabel" type="Label" parent="Panel/VBox/NameHBox"]
+[node name="NameLabel" type="Label" parent="Panel/VBox/NameRow"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Ваше имя:"
 
-[node name="NameInput" type="LineEdit" parent="Panel/VBox"]
+[node name="NameInput" type="LineEdit" parent="Panel/VBox/NameRow"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 13
 text = "Некромант"
 placeholder_text = "Введите имя..."
 
-[node name="HostSection" type="VBoxContainer" parent="Panel/VBox"]
+[node name="HostSection" type="PanelContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_subbox")
+
+[node name="VBox" type="VBoxContainer" parent="Panel/VBox/HostSection"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="HostLabel" type="Label" parent="Panel/VBox/HostSection"]
+[node name="HostLabel" type="Label" parent="Panel/VBox/HostSection/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.8, 0.35, 1)
 theme_override_font_sizes/font_size = 13
 text = "👑 Ноутбук 1: Создать сервер (Хост)"
 
-[node name="HBox" type="HBoxContainer" parent="Panel/VBox/HostSection"]
+[node name="HBox" type="HBoxContainer" parent="Panel/VBox/HostSection/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
-[node name="PortLabel" type="Label" parent="Panel/VBox/HostSection/HBox"]
+[node name="PortLabel" type="Label" parent="Panel/VBox/HostSection/VBox/HBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Порт:"
 
-[node name="PortInput" type="LineEdit" parent="Panel/VBox/HostSection/HBox"]
+[node name="PortInput" type="LineEdit" parent="Panel/VBox/HostSection/VBox/HBox"]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "7777"
 
-[node name="HostButton" type="Button" parent="Panel/VBox/HostSection"]
-custom_minimum_size = Vector2(0, 34)
+[node name="HostButton" type="Button" parent="Panel/VBox/HostSection/VBox/HBox"]
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 13
 text = "Создать лобби (Хост)"
 
-[node name="IpBox" type="HBoxContainer" parent="Panel/VBox/HostSection"]
+[node name="IpBox" type="HBoxContainer" parent="Panel/VBox/HostSection/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 10
-alignment = 1
+theme_override_constants/separation = 8
 
-[node name="IpInfoLabel" type="Label" parent="Panel/VBox/HostSection/IpBox"]
+[node name="IpInfoLabel" type="Label" parent="Panel/VBox/HostSection/VBox/IpBox"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.35, 0.9, 0.7, 1)
-theme_override_font_sizes/font_size = 12
-text = "Ваш IP для второго игрока: 127.0.0.1"
+theme_override_font_sizes/font_size = 11
+text = "Ваш IP: 127.0.0.1"
+autowrap_mode = 3
 
-[node name="CopyIpBtn" type="Button" parent="Panel/VBox/HostSection/IpBox"]
-custom_minimum_size = Vector2(100, 24)
+[node name="RefreshIpBtn" type="Button" parent="Panel/VBox/HostSection/VBox/IpBox"]
+custom_minimum_size = Vector2(85, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "🔄 Обновить"
+
+[node name="CopyIpBtn" type="Button" parent="Panel/VBox/HostSection/VBox/IpBox"]
+custom_minimum_size = Vector2(95, 24)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "Копировать 📋"
 
-[node name="HSeparator2" type="HSeparator" parent="Panel/VBox"]
+[node name="DiscoverySection" type="PanelContainer" parent="Panel/VBox"]
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_subbox")
 
-[node name="JoinSection" type="VBoxContainer" parent="Panel/VBox"]
+[node name="VBox" type="VBoxContainer" parent="Panel/VBox/DiscoverySection"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="JoinLabel" type="Label" parent="Panel/VBox/JoinSection"]
+[node name="DiscoveryLabel" type="Label" parent="Panel/VBox/DiscoverySection/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.65, 0.95, 1)
+theme_override_font_sizes/font_size = 12
+text = "📡 Автопоиск серверов поблизости (Wi-Fi / Bluetooth / LAN):"
+
+[node name="DiscoveryList" type="VBoxContainer" parent="Panel/VBox/DiscoverySection/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="EmptyLabel" type="Label" parent="Panel/VBox/DiscoverySection/VBox/DiscoveryList"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.55, 0.65, 1)
+theme_override_font_sizes/font_size = 11
+text = "Идёт сканирование локальной сети (порт 7778)..."
+
+[node name="JoinSection" type="PanelContainer" parent="Panel/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_subbox")
+
+[node name="VBox" type="VBoxContainer" parent="Panel/VBox/JoinSection"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="JoinLabel" type="Label" parent="Panel/VBox/JoinSection/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.8, 1, 1)
 theme_override_font_sizes/font_size = 13
-text = "⚔ Ноутбук 2: Подключиться к хосту"
+text = "⚔ Ноутбук 2: Подключиться вручную по IP"
 
-[node name="HBox" type="HBoxContainer" parent="Panel/VBox/JoinSection"]
+[node name="HBox" type="HBoxContainer" parent="Panel/VBox/JoinSection/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
-[node name="IpLabel" type="Label" parent="Panel/VBox/JoinSection/HBox"]
+[node name="IpLabel" type="Label" parent="Panel/VBox/JoinSection/VBox/HBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "IP хоста:"
 
-[node name="IpInput" type="LineEdit" parent="Panel/VBox/JoinSection/HBox"]
+[node name="IpInput" type="LineEdit" parent="Panel/VBox/JoinSection/VBox/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 12
 text = "127.0.0.1"
-placeholder_text = "Введите IP с экрана Хоста"
+placeholder_text = "Например: 192.168.137.1 или 169.254.x.x"
 
-[node name="PortLabel" type="Label" parent="Panel/VBox/JoinSection/HBox"]
+[node name="PortLabel" type="Label" parent="Panel/VBox/JoinSection/VBox/HBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Порт:"
 
-[node name="PortInput" type="LineEdit" parent="Panel/VBox/JoinSection/HBox"]
+[node name="PortInput" type="LineEdit" parent="Panel/VBox/JoinSection/VBox/HBox"]
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "7777"
 
-[node name="JoinHint" type="Label" parent="Panel/VBox/JoinSection"]
+[node name="BtnRow" type="HBoxContainer" parent="Panel/VBox/JoinSection/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.65, 0.75, 1)
-theme_override_font_sizes/font_size = 10
-text = "💡 Вводите точный IP, который отображается в блоке Хоста на Ноутбуке 1"
+theme_override_constants/separation = 8
 
-[node name="JoinButton" type="Button" parent="Panel/VBox/JoinSection"]
-custom_minimum_size = Vector2(0, 34)
+[node name="JoinButton" type="Button" parent="Panel/VBox/JoinSection/VBox/BtnRow"]
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 13
 text = "Подключиться к игре"
+
+[node name="CancelNetBtn" type="Button" parent="Panel/VBox/JoinSection/VBox/BtnRow"]
+visible = false
+custom_minimum_size = Vector2(120, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.45, 0.45, 1)
+theme_override_font_sizes/font_size = 12
+text = "Отмена ✖"
 
 [node name="StatusLabel" type="Label" parent="Panel/VBox"]
 layout_mode = 2
@@ -228,23 +318,23 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -300.0
-offset_top = -240.0
-offset_right = 300.0
-offset_bottom = 240.0
+offset_left = -360.0
+offset_top = -300.0
+offset_right = 360.0
+offset_bottom = 300.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="VBox" type="VBoxContainer" parent="InstructionModal"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="InstructionModal/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.9, 0.7, 1)
 theme_override_font_sizes/font_size = 16
-text = "📡 КАК ИГРАТЬ НА 2 НОУТБУКАХ БЕЗ WI-FI И ИНТЕРНЕТА"
+text = "📡 СПОСОБЫ СОЕДИНЕНИЯ ДВУХ НОУТБУКОВ"
 horizontal_alignment = 1
 
 [node name="Text" type="RichTextLabel" parent="InstructionModal/VBox"]
@@ -252,23 +342,26 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_font_sizes/normal_font_size = 12
 bbcode_enabled = true
-text = "[b]Как играть вдвоём на 2 ноутбуках (без внешнего роутера):[/b]
+text = "[color=#ff6b6b][b]Почему ранее не подключалось:[/b][/color]
+1. В полноэкранном режиме окно Брандмауэра Windows прячется [b]под игрой[/b], и система молча блокирует порт 7777.
+2. Многие телефоны при раздаче Wi-Fi включают [b]AP Isolation[/b] (запрещают ноутбукам видеть друг друга напрямую).
 
-[color=#ffd43b][b]Вариант 1 (Самый простой): Точка доступа с телефона[/b][/color]
-1. Включите [b]«Точку доступа Wi-Fi»[/b] на любом смартфоне. (Мобильный интернет на телефоне можно выключить — трафик игры идёт только по локальной сети напрямую между ноутбуками!).
-2. Подключите [b]ОБА ноутбука[/b] к этому Wi-Fi телефона.
-3. На Ноутбуке 1 нажмите [b]«Создать лобби (Хост)»[/b] и скопируйте показанный IP (например [b]192.168.43.15[/b]).
-4. На Ноутбуке 2 введите этот IP в поле [b]«IP хоста»[/b] и нажмите [b]«Подключиться»[/b].
-[color=#ff6b6b]ВНИМАНИЕ:[/color] Если Windows спросит разрешение брандмауэра — обязательно поставьте обе галочки (включая «Общественные сети») и нажмите [b]«Разрешить доступ»[/b]!
+[color=#38d9a9][b]Способ 1 (ЛУЧШИЙ без интернета и телефона): Встроенный Wi-Fi Direct[/b][/color]
+1. На ОБА ноутбука нажмите [b]«🛡️ Разрешить Брандмауэр»[/b] (разрешите доступ Админа).
+2. На Ноутбуке 1 нажмите кнопку [b]«📡 Wi-Fi без инета (Win)»[/b] — откроется окно с точкой [b]NecromantBattle[/b] (пароль: [b]12345678[/b]). Не закрывайте это окно!
+3. На Ноутбуке 2 подключитесь к Wi-Fi [b]NecromantBattle[/b].
+4. Ноутбук 1 жмёт [b]«Создать лобби»[/b]. Ноутбук 2 увидит игру в блоке [b]Автопоиска[/b] и зайдёт в 1 клик!
 
-[color=#74c0fc][b]Вариант 2 (Без телефона): Сетевой кабель (LAN)[/b][/color]
-1. Соедините ноутбуки напрямую обычным сетевым патч-кордом.
-2. В параметрах сетевого адаптера задайте статический IP:
-   • На Ноутбуке 1: IP [b]192.168.1.1[/b] (маска 255.255.255.0).
-   • На Ноутбуке 2: IP [b]192.168.1.2[/b] (маска 255.255.255.0).
-3. Ноутбук 1 жмёт «Хост», Ноутбук 2 подключается к [b]192.168.1.1[/b].
+[color=#74c0fc][b]Способ 2: Через Bluetooth (Личная сеть / PAN)[/b][/color]
+1. Сопрягите оба ноутбука в Параметрах Bluetooth Windows.
+2. Нажмите [b]Win + R[/b], введите [b]control printers[/b] и нажмите Enter.
+3. ПКМ по второму ноутбуку ➔ [b]Подключаться через[/b] ➔ [b]Точка доступа / Прямое подключение[/b] (либо через иконку Bluetooth в трее ➔ «Присоединиться к личной сети»).
+4. Нажмите [b]«🔄 Обновить»[/b] в лобби (появится IP вида [b]169.254.x.x[/b]) — далее Хост и Автопоиск.
+[i](На некоторых версиях Windows 11 Microsoft убрал PAN-сервер; если не пускает — используйте Способ 1 или кабель.)[/i]
 
-[color=#adb5bd][i]Примечание: Встроенный «Мобильный хот-спот» Windows 10/11 блокируется самой ОС без интернета, поэтому метод с телефоном на оба ноута — самый надёжный.[/i][/color]"
+[color=#ffd43b][b]Способ 3: Обычный сетевой кабель (LAN) или Radmin VPN (если есть инет)[/b][/color]
+• Кабель: просто воткните патч-корд в оба ноута, нажмите «🔄 Обновить» и используйте Автопоиск.
+• Если есть мобильный интернет, но телефон режет прямое соединение — поставьте [b]Radmin VPN[/b] или [b]ZeroTier[/b] и подключайтесь по выданному IP."
 
 [node name="CloseBtn" type="Button" parent="InstructionModal/VBox"]
 custom_minimum_size = Vector2(160, 34)
