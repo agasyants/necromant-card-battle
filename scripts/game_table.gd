@@ -18,6 +18,7 @@ signal leave_to_lobby_requested
 @onready var opp_slots_container: HBoxContainer = $MainHBox/CenterArena/OpponentBoardArea/OppSlotsContainer
 
 @onready var turn_banner: Label = $MainHBox/CenterArena/CombatDividerArea/TurnBanner
+@onready var action_banner: Label = $MainHBox/CenterArena/CombatDividerArea/ActionBanner
 @onready var target_hint_label: Label = $MainHBox/CenterArena/CombatDividerArea/TargetHintLabel
 
 @onready var player_graveyard_count: Label = $MainHBox/CenterArena/PlayerBoardArea/PlayerGraveyard/VBox/CountLabel
@@ -126,6 +127,9 @@ func _ready() -> void:
 		gm.log_message_added.connect(_on_log_message_added)
 		gm.combat_fx_requested.connect(_on_combat_fx_requested)
 		gm.draw_card_fx_requested.connect(_on_draw_card_fx_requested)
+		gm.summon_fx_requested.connect(_on_summon_fx_requested)
+		gm.sacrifice_fx_requested.connect(_on_sacrifice_fx_requested)
+		gm.action_banner_requested.connect(_on_action_banner_requested)
 		_on_game_state_updated(gm.game_state)
 
 func _setup_timeline_styles() -> void:
@@ -415,8 +419,8 @@ func _on_combat_fx_requested(slot_idx: int, clash_data: Dictionary) -> void:
 		var my_dmg = clash_data.c1_dmg if is_p1 else clash_data.c2_dmg
 		var opp_dmg = clash_data.c2_dmg if is_p1 else clash_data.c1_dmg
 		
-		_spawn_floating_text("-%d 🩸" % opp_dmg, Color("#ff6b6b"), o_slot.global_position + Vector2(70, 30))
-		_spawn_floating_text("-%d 🩸" % my_dmg, Color("#ff6b6b"), p_slot.global_position + Vector2(70, 30))
+		_spawn_floating_text("-%d ❤️" % opp_dmg, Color("#ff6b6b"), o_slot.global_position + Vector2(70, 30))
+		_spawn_floating_text("-%d ❤️" % my_dmg, Color("#ff6b6b"), p_slot.global_position + Vector2(70, 30))
 		
 		var my_died = clash_data.c1_died if is_p1 else clash_data.c2_died
 		var opp_died = clash_data.c2_died if is_p1 else clash_data.c1_died
@@ -446,12 +450,50 @@ func _on_draw_card_fx_requested(player_id: int, card_name: String) -> void:
 		_spawn_floating_text("+1 🎴 %s" % card_name, Color("#4dabf7"), deck_pos)
 	else:
 		var deck_pos = $MainHBox/CenterArena/OpponentBoardArea/OppDeck.global_position + Vector2(48, 24)
-		_spawn_floating_text("+1 🎴 Взята карта", Color("#adb5bd"), deck_pos)
+		_spawn_floating_text("+1 🎴 Оппонент взял карту", Color("#ffd43b"), deck_pos, 1.25)
 
-func _spawn_floating_text(txt: String, color: Color, pos: Vector2) -> void:
+func _on_summon_fx_requested(player_id: int, slot_idx: int, card_name: String, extra_text: String) -> void:
+	if slot_idx < 0 or slot_idx >= 5:
+		return
+	var is_mine = (player_id == local_player_id)
+	var slot = player_slot_views[slot_idx] if is_mine else opp_slot_views[slot_idx]
+	slot.play_summon_anim()
+	
+	var prefix = "✨ Призыв: " if is_mine else "⚡ Выставлен: "
+	var col = Color("#38d9a9") if is_mine else Color("#ffd43b")
+	var label_txt = prefix + card_name
+	if extra_text != "":
+		label_txt += " (%s)" % extra_text
+	_spawn_floating_text(label_txt, col, slot.global_position + Vector2(70, 18), 1.35)
+	
+	if extra_text.begins_with("-2 ❤️"):
+		var target_slot = opp_slot_views[slot_idx] if is_mine else player_slot_views[slot_idx]
+		target_slot.play_hit_anim()
+		_spawn_floating_text("-2 ❤️", Color("#ff6b6b"), target_slot.global_position + Vector2(70, 36), 1.1)
+
+func _on_sacrifice_fx_requested(player_id: int, slot_idx: int, card_name: String, souls_gain: int) -> void:
+	if slot_idx < 0 or slot_idx >= 5:
+		return
+	var is_mine = (player_id == local_player_id)
+	var slot = player_slot_views[slot_idx] if is_mine else opp_slot_views[slot_idx]
+	var souls_lbl = my_souls_label if is_mine else opp_souls_label
+	
+	slot.play_sacrifice_anim()
+	_spawn_floating_text("💀 ЖЕРТВА: %s!" % card_name, Color("#ff4d6d"), slot.global_position + Vector2(70, 42), 1.35)
+	_spawn_floating_text("+%d 💀 Душ!" % souls_gain, Color("#b197fc"), souls_lbl.global_position + Vector2(45, -4), 1.35)
+
+func _on_action_banner_requested(_player_id: int, txt: String, accent_color: Color) -> void:
+	action_banner.text = txt
+	action_banner.modulate = accent_color
+	action_banner.pivot_offset = action_banner.size * 0.5
+	action_banner.scale = Vector2(1.06, 1.06)
+	var tw = create_tween()
+	tw.tween_property(action_banner, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _spawn_floating_text(txt: String, color: Color, pos: Vector2, duration: float = 1.15) -> void:
 	var ft = FLOATING_TEXT_SCENE.instantiate() as FloatingText
 	add_child(ft)
-	ft.setup(txt, color, pos)
+	ft.setup(txt, color, pos, duration)
 
 func _update_hand(hand_cards: Array, cur_mana: int, cur_souls: int, is_my_turn: bool) -> void:
 	for c in hand_container.get_children():

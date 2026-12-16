@@ -7,6 +7,9 @@ signal state_updated(state: Dictionary)
 signal log_message_added(msg: String)
 signal combat_fx_requested(slot_idx: int, clash_data: Dictionary)
 signal draw_card_fx_requested(player_id: int, card_name: String)
+signal summon_fx_requested(player_id: int, slot_idx: int, card_name: String, extra_text: String)
+signal sacrifice_fx_requested(player_id: int, slot_idx: int, card_name: String, souls_gain: int)
+signal action_banner_requested(player_id: int, text: String, accent_color: Color)
 
 const WIN_SCORE: int = 10
 const SLOTS_COUNT: int = 5
@@ -16,6 +19,7 @@ var next_instance_id: int = 1
 var is_ai_mode: bool = false
 var ai_controller: AIController = null
 var _match_generation: int = 0
+var _is_animating_sacrifice: bool = false
 
 var game_state: Dictionary = {
 	"round": 1,
@@ -41,6 +45,7 @@ func start_match(p1_id: int, p1_name: String, p2_id: int, p2_name: String, ai_mo
 		return
 	
 	_match_generation += 1
+	_is_animating_sacrifice = false
 	is_ai_mode = ai_mode
 	next_instance_id = 1
 	game_state.round = 1
@@ -196,7 +201,7 @@ func rpc_request_play_card(card_inst_id: int, slot_idx: int, payment_choice: Str
 	if is_ai_mode and game_state.active_player_id == 2:
 		sender_id = 2
 	
-	if game_state.phase != "PLANNING" or sender_id != game_state.active_player_id:
+	if game_state.phase != "PLANNING" or sender_id != game_state.active_player_id or _is_animating_sacrifice:
 		return
 	
 	var p = game_state.players[sender_id]
@@ -242,22 +247,31 @@ func rpc_request_play_card(card_inst_id: int, slot_idx: int, payment_choice: Str
 	p.board[slot_idx] = creature
 	_add_log("[color=#4dabf7]%s призывает %s в слот %d.[/color]" % [p.name, creature.name, slot_idx + 1])
 	
-	_trigger_on_play(sender_id, slot_idx, creature)
+	var extra_fx = _trigger_on_play(sender_id, slot_idx, creature)
 	_broadcast_state()
+	rpc("play_summon_fx", sender_id, slot_idx, creature.name, extra_fx)
+	var accent = Color("#4dabf7") if sender_id == game_state.p1_id else Color("#ff8787")
+	var banner_msg = "%s выставляет «%s» в слот %d" % [p.name, creature.name, slot_idx + 1]
+	if extra_fx != "":
+		banner_msg += " (%s)" % extra_fx
+	rpc("play_action_banner", sender_id, banner_msg, accent)
 
-func _trigger_on_play(player_id: int, slot_idx: int, creature: Dictionary) -> void:
+func _trigger_on_play(player_id: int, slot_idx: int, creature: Dictionary) -> String:
 	var opp_id = _get_opponent_id(player_id)
 	var opp = game_state.players[opp_id]
 	var p = game_state.players[player_id]
+	var fx_note = ""
 	
 	if creature.card_id == "whisper_of_darkness":
 		if opp.score > 0:
 			opp.score -= 1
 			p.score += 1
 			_add_log("[color=#b197fc]Шёпот Тьмы похищает 1 очко у %s и передает %s![/color]" % [opp.name, p.name])
+			fx_note = "украл 1 ⭐"
 		else:
 			p.score += 1
 			_add_log("[color=#b197fc]Шёпот Тьмы приносит +1 очко игроку %s![/color]" % p.name)
+			fx_note = "+1 ⭐"
 		_check_win_condition()
 		
 	elif creature.card_id == "shadow_assassin":
@@ -265,9 +279,11 @@ func _trigger_on_play(player_id: int, slot_idx: int, creature: Dictionary) -> vo
 		if opp_c != null:
 			opp_c.current_hp -= 2
 			_add_log("[color=#b197fc]Тень Склепа наносит 2 урона вражескому %s![/color]" % opp_c.name)
+			fx_note = "-2 ❤️ по %s" % opp_c.name
 			if opp_c.current_hp <= 0:
 				_kill_creature(opp_id, slot_idx, "от Тени Склепа")
 				_check_win_condition()
+	return fx_note
 
 # Механика замены/сброса карт из руки с мгновенным добором новых
 @rpc("any_peer", "call_local", "reliable")
@@ -328,6 +344,7 @@ func rpc_request_discard_cards(card_inst_ids: Array) -> void:
 	])
 	
 	rpc("play_draw_fx", sender_id, "Замена: +%d" % count_to_draw)
+	rpc("play_action_banner", sender_id, "%s меняет %d карт(ы) из руки" % [p.name, count_to_draw], Color("#74c0fc"))
 	_broadcast_state()
 
 @rpc("any_peer", "call_local", "reliable")
@@ -340,15 +357,28 @@ func rpc_request_sacrifice(slot_idx: int) -> void:
 	if is_ai_mode and game_state.active_player_id == 2:
 		sender_id = 2
 	
-	if game_state.phase != "PLANNING" or sender_id != game_state.active_player_id:
+	if game_state.phase != "PLANNING" or sender_id != game_state.active_player_id or _is_animating_sacrifice:
 		return
 	
 	var p = game_state.players[sender_id]
 	if slot_idx < 0 or slot_idx >= SLOTS_COUNT or p.board[slot_idx] == null:
 		return
 	
-	var c_name = p.board[slot_idx].name
-	_add_log("[color=#ff6b6b]%s приносит в жертву %s![/color]" % [p.name, c_name])
+	var gen = _match_generation
+	var creature = p.board[slot_idx]
+	var c_name = creature.name
+	var souls_gain = 2 if creature.get("card_id", "") == "bone_servant" else 1
+	
+	_is_animating_sacrifice = true
+	_add_log("[color=#ff6b6b]%s приносит в жертву %s (+%d 💀)![/color]" % [p.name, c_name, souls_gain])
+	rpc("play_action_banner", sender_id, "%s приносит в жертву «%s» (+%d 💀)!" % [p.name, c_name, souls_gain], Color("#ff6b6b"))
+	rpc("play_sacrifice_fx", sender_id, slot_idx, c_name, souls_gain)
+	
+	await get_tree().create_timer(1.05).timeout
+	_is_animating_sacrifice = false
+	if gen != _match_generation or game_state.phase != "PLANNING":
+		return
+	
 	_kill_creature(sender_id, slot_idx, "через жертву")
 	_broadcast_state()
 
@@ -391,10 +421,12 @@ func rpc_request_end_turn() -> void:
 	if is_ai_mode and game_state.active_player_id == 2:
 		sender_id = 2
 	
-	if game_state.phase != "PLANNING" or sender_id != game_state.active_player_id:
+	if game_state.phase != "PLANNING" or sender_id != game_state.active_player_id or _is_animating_sacrifice:
 		return
 	
 	if game_state.turn_in_cycle < TURNS_PER_CYCLE:
+		var prev_p = game_state.players[sender_id]
+		rpc("play_action_banner", sender_id, "%s завершает ход" % prev_p.name, Color("#adb5bd"))
 		# Передаем ход оппоненту в рамках текущего цикла (ходы 1 -> 2 -> 3)
 		game_state.turn_in_cycle += 1
 		var next_player_id = _get_opponent_id(sender_id)
@@ -405,6 +437,7 @@ func rpc_request_end_turn() -> void:
 		_broadcast_state()
 	else:
 		# Наступил 3-й ход и он завершен -> ФАЗА БОЯ!
+		rpc("play_action_banner", sender_id, "Начинается ФАЗА БОЯ!", Color("#ffd43b"))
 		_resolve_combat_phase()
 
 # Пошаговое разрешение Фазы Боя
@@ -517,6 +550,18 @@ func _resolve_combat_phase() -> void:
 @rpc("authority", "call_local", "reliable")
 func play_slot_combat_fx(slot_idx: int, clash_data: Dictionary) -> void:
 	combat_fx_requested.emit(slot_idx, clash_data)
+
+@rpc("authority", "call_local", "reliable")
+func play_summon_fx(player_id: int, slot_idx: int, card_name: String, extra_text: String) -> void:
+	summon_fx_requested.emit(player_id, slot_idx, card_name, extra_text)
+
+@rpc("authority", "call_local", "reliable")
+func play_sacrifice_fx(player_id: int, slot_idx: int, card_name: String, souls_gain: int) -> void:
+	sacrifice_fx_requested.emit(player_id, slot_idx, card_name, souls_gain)
+
+@rpc("authority", "call_local", "reliable")
+func play_action_banner(player_id: int, text: String, accent_color: Color) -> void:
+	action_banner_requested.emit(player_id, text, accent_color)
 
 func _check_win_condition() -> bool:
 	if game_state.phase == "GAME_OVER":

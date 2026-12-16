@@ -16,11 +16,15 @@ var is_player_slot: bool = true
 var creature_data: Variant = null
 var _is_drag_highlighted: bool = false
 var _is_drag_hovered: bool = false
+var _is_sacrificing: bool = false
+var _anim_tween: Tween = null
 
 var empty_style: StyleBoxFlat
 var occupied_style: StyleBoxFlat
 var opponent_style: StyleBoxFlat
 var combat_focus_style: StyleBoxFlat
+var summon_focus_style: StyleBoxFlat
+var sacrifice_focus_style: StyleBoxFlat
 var drop_target_style: StyleBoxFlat
 var drop_hover_style: StyleBoxFlat
 
@@ -80,6 +84,26 @@ func _setup_styles() -> void:
 	combat_focus_style.border_width_right = 3
 	combat_focus_style.border_width_bottom = 3
 	
+	summon_focus_style = empty_style.duplicate()
+	summon_focus_style.bg_color = Color("#162630")
+	summon_focus_style.border_color = Color("#38d9a9")
+	summon_focus_style.border_width_left = 3
+	summon_focus_style.border_width_top = 3
+	summon_focus_style.border_width_right = 3
+	summon_focus_style.border_width_bottom = 3
+	summon_focus_style.shadow_size = 10
+	summon_focus_style.shadow_color = Color("#38d9a9", 0.55)
+	
+	sacrifice_focus_style = empty_style.duplicate()
+	sacrifice_focus_style.bg_color = Color("#36101c")
+	sacrifice_focus_style.border_color = Color("#ff4d6d")
+	sacrifice_focus_style.border_width_left = 3
+	sacrifice_focus_style.border_width_top = 3
+	sacrifice_focus_style.border_width_right = 3
+	sacrifice_focus_style.border_width_bottom = 3
+	sacrifice_focus_style.shadow_size = 12
+	sacrifice_focus_style.shadow_color = Color("#ff4d6d", 0.65)
+	
 	drop_target_style = empty_style.duplicate()
 	drop_target_style.bg_color = Color("#102221", 0.88)
 	drop_target_style.border_color = Color("#38d9a9")
@@ -121,10 +145,20 @@ func _refresh_empty_style() -> void:
 	else:
 		add_theme_stylebox_override("panel", empty_style)
 
+func _reset_visual_transform() -> void:
+	if _anim_tween and _anim_tween.is_valid():
+		_anim_tween.kill()
+		_anim_tween = null
+	scale = Vector2.ONE
+	modulate = Color.WHITE
+	z_index = 0
+
 func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool, is_targeting: bool) -> void:
 	creature_data = creature
 	
 	if creature == null:
+		_is_sacrificing = false
+		_reset_visual_transform()
 		title_label.text = "Слот %d" % (slot_index + 1)
 		title_label.modulate = Color("#6c757d")
 		category_label.text = ""
@@ -140,6 +174,9 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		else:
 			action_btn.visible = false
 	else:
+		if not _is_sacrificing:
+			modulate = Color.WHITE
+			scale = Vector2.ONE
 		_is_drag_highlighted = false
 		_is_drag_hovered = false
 		title_label.text = creature.name
@@ -150,11 +187,11 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		var atk = eff_stats.get("atk", creature.base_atk)
 		var hp = eff_stats.get("hp", creature.current_hp)
 		
-		stats_label.text = "%d ⚔ | %d 🩸" % [atk, hp]
+		stats_label.text = "%d ⚔ | %d ❤️" % [atk, hp]
 		
 		if is_player_slot:
 			add_theme_stylebox_override("panel", occupied_style)
-			if is_my_turn:
+			if is_my_turn and not _is_sacrificing:
 				action_btn.visible = true
 				action_btn.text = "Жертва 💀"
 				action_btn.modulate = Color("#ff6b6b")
@@ -164,6 +201,57 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		else:
 			add_theme_stylebox_override("panel", opponent_style)
 			action_btn.visible = false
+
+# --- АНИМАЦИЯ ВЫСТАВЛЕНИЯ (ПРИЗЫВА) КАРТЫ ---
+func play_summon_anim() -> void:
+	_is_sacrificing = false
+	_reset_visual_transform()
+	pivot_offset = size * 0.5
+	z_index = 20
+	add_theme_stylebox_override("panel", summon_focus_style)
+	
+	scale = Vector2(1.28, 1.28)
+	modulate = Color(1.35, 1.75, 1.65, 0.25)
+	
+	_anim_tween = create_tween()
+	_anim_tween.set_parallel(true)
+	_anim_tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_anim_tween.tween_property(self, "modulate", Color(1.15, 1.25, 1.2, 1.0), 0.25)
+	_anim_tween.chain().tween_interval(0.32)
+	_anim_tween.chain().tween_property(self, "modulate", Color.WHITE, 0.25)
+	_anim_tween.chain().tween_callback(func():
+		z_index = 0
+		if creature_data != null:
+			add_theme_stylebox_override("panel", occupied_style if is_player_slot else opponent_style)
+	)
+
+# --- ДЛИННАЯ И ВЫРАЗИТЕЛЬНАЯ АНИМАЦИЯ ЖЕРТВЫ ---
+func play_sacrifice_anim() -> void:
+	_reset_visual_transform()
+	_is_sacrificing = true
+	action_btn.visible = false
+	pivot_offset = size * 0.5
+	z_index = 25
+	add_theme_stylebox_override("panel", sacrifice_focus_style)
+	
+	var orig_x = position.x
+	_anim_tween = create_tween()
+	# Фаза 1 (0.0 - 0.45с): Алая вспышка, дрожь и увеличение перед алтарем
+	_anim_tween.set_parallel(true)
+	_anim_tween.tween_property(self, "modulate", Color(2.0, 0.45, 0.55, 1.0), 0.18)
+	_anim_tween.tween_property(self, "scale", Vector2(1.14, 1.14), 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_anim_tween.chain().tween_property(self, "position:x", orig_x + 7.0, 0.05)
+	_anim_tween.chain().tween_property(self, "position:x", orig_x - 7.0, 0.05)
+	_anim_tween.chain().tween_property(self, "position:x", orig_x + 5.0, 0.05)
+	_anim_tween.chain().tween_property(self, "position:x", orig_x, 0.05)
+	# Фаза 2 (0.45 - 1.0с): Призрачно-фиолетовое растворение и сжатие
+	_anim_tween.chain().set_parallel(true)
+	_anim_tween.tween_property(self, "scale", Vector2(0.7, 0.7), 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_anim_tween.tween_property(self, "modulate", Color(0.75, 0.45, 1.35, 0.0), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_anim_tween.chain().tween_callback(func():
+		_is_sacrificing = false
+		z_index = 0
+	)
 
 # --- ПЕРЕТАСКИВАНИЕ НА СЛОТ (DROP TARGET) ---
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
@@ -182,11 +270,11 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 
 # Визуальная анимация выпада при атаке
 func play_attack_anim(is_upward: bool) -> void:
-	var delta_y = -30.0 if is_upward else 30.0
+	var delta_y = -32.0 if is_upward else 32.0
 	var orig_y = position.y
 	var tween = create_tween()
-	tween.tween_property(self, "position:y", orig_y + delta_y, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "position:y", orig_y, 0.25).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "position:y", orig_y + delta_y, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "position:y", orig_y, 0.28).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 
 # Визуальная анимация получения удара
 func play_hit_anim() -> void:
@@ -196,7 +284,7 @@ func play_hit_anim() -> void:
 	tween.tween_property(self, "position:x", orig_pos.x + 8.0, 0.05)
 	tween.tween_property(self, "position:x", orig_pos.x - 8.0, 0.05)
 	tween.tween_property(self, "position:x", orig_pos.x, 0.05)
-	tween.tween_property(self, "modulate", Color.WHITE, 0.2)
+	tween.tween_property(self, "modulate", Color.WHITE, 0.22)
 
 func set_combat_focus(active: bool) -> void:
 	if active and creature_data != null:

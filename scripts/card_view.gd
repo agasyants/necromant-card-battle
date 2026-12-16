@@ -152,7 +152,7 @@ func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_d
 	var atk = data.get("attack", 0)
 	var hp = data.get("health", 1)
 	atk_label.text = "%d ⚔" % atk
-	hp_label.text = "%d 🩸" % hp
+	hp_label.text = "%d ❤️" % hp
 	
 	# Настройка арта / картинки карты
 	_setup_card_art(data)

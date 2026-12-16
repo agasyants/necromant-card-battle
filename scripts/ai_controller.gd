@@ -23,9 +23,12 @@ func _on_state_updated(state: Dictionary) -> void:
 
 func _take_turn() -> void:
 	is_thinking = true
-	await get_tree().create_timer(0.7).timeout
+	var gen = game_manager._match_generation
+	var ai_name = game_manager.game_state.players.get(ai_id, {}).get("name", "ИИ")
+	game_manager.rpc("play_action_banner", ai_id, "🤖 %s обдумывает ход..." % ai_name, Color("#ffd43b"))
+	await get_tree().create_timer(1.0).timeout
 	
-	if not game_manager.is_ai_mode or game_manager.game_state.phase != "PLANNING" or game_manager.game_state.active_player_id != ai_id:
+	if gen != game_manager._match_generation or not game_manager.is_ai_mode or game_manager.game_state.phase != "PLANNING" or game_manager.game_state.active_player_id != ai_id:
 		is_thinking = false
 		return
 	
@@ -49,7 +52,10 @@ func _take_turn() -> void:
 				discard_candidates.append(card.inst_id)
 		if not discard_candidates.is_empty():
 			game_manager.rpc_request_discard_cards(discard_candidates)
-			await get_tree().create_timer(0.5).timeout
+			await get_tree().create_timer(1.1).timeout
+			if gen != game_manager._match_generation:
+				is_thinking = false
+				return
 	
 	# Цикл розыгрыша карт из руки
 	var played_any = true
@@ -83,7 +89,12 @@ func _take_turn() -> void:
 		
 		if playable_cards.is_empty():
 			if _try_sacrifice_for_value(ai_data):
-				await get_tree().create_timer(0.5).timeout
+				await get_tree().create_timer(1.3).timeout
+				while game_manager._is_animating_sacrifice and gen == game_manager._match_generation:
+					await get_tree().create_timer(0.1).timeout
+				if gen != game_manager._match_generation:
+					is_thinking = false
+					return
 				played_any = true
 				continue
 			break
@@ -110,11 +121,14 @@ func _take_turn() -> void:
 		
 		game_manager.rpc_request_play_card(chosen_card.inst_id, target_slot, pay_choice)
 		played_any = true
-		await get_tree().create_timer(0.6).timeout
+		await get_tree().create_timer(1.0).timeout
+		if gen != game_manager._match_generation:
+			is_thinking = false
+			return
 	
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.85).timeout
 	is_thinking = false
-	if game_manager.game_state.active_player_id == ai_id and game_manager.game_state.phase == "PLANNING":
+	if gen == game_manager._match_generation and game_manager.game_state.active_player_id == ai_id and game_manager.game_state.phase == "PLANNING":
 		game_manager.rpc_request_end_turn()
 
 func _can_afford(card: Dictionary, mana: int, souls: int) -> bool:
