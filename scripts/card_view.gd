@@ -3,6 +3,8 @@ extends PanelContainer
 
 signal card_clicked(card_data: Dictionary)
 signal discard_toggled(card_inst_id: int, selected: bool)
+signal drag_started(card_data: Dictionary)
+signal drag_ended()
 
 @onready var title_label: Label = $Margin/VBox/Header/TitleLabel
 @onready var cost_label: Label = $Margin/VBox/Header/CostLabel
@@ -15,11 +17,18 @@ signal discard_toggled(card_inst_id: int, selected: bool)
 @onready var hp_label: Label = $Margin/VBox/Footer/HpBadge/HpLabel
 @onready var play_btn: Button = $Margin/VBox/PlayButton
 
+const CARD_PREVIEW_SCENE = preload("res://scenes/card_view.tscn")
+
 var card_data: Dictionary = {}
 var is_playable: bool = false
 var is_discard_mode: bool = false
 var is_selected_for_discard: bool = false
 var is_elevated: bool = false
+var is_preview_mode: bool = false
+var _pending_preview_data: Dictionary = {}
+var _is_dragging: bool = false
+var _press_pos: Vector2 = Vector2.ZERO
+var _is_pressed: bool = false
 
 var base_color: Color = Color("#adb5bd")
 var default_style: StyleBoxFlat
@@ -29,9 +38,25 @@ var discard_selected_style: StyleBoxFlat
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(170, 245)
+	_set_children_mouse_ignore($Margin)
+	if is_preview_mode:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		play_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		play_btn.visible = false
+		if not _pending_preview_data.is_empty():
+			setup(_pending_preview_data, true, false, false)
+		return
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
 	play_btn.pressed.connect(_on_play_pressed)
+
+func _set_children_mouse_ignore(node: Node) -> void:
+	for child in node.get_children():
+		if child == play_btn:
+			continue
+		if child is Control:
+			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_set_children_mouse_ignore(child)
 
 func _setup_styles_for_category(cat_color: Color) -> void:
 	base_color = cat_color
@@ -134,6 +159,7 @@ func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_d
 	
 	# Режим сброса или обычный режим розыгрыша
 	if is_discard_mode:
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		play_btn.disabled = false
 		if is_selected_for_discard:
 			play_btn.text = "✓ Заменить"
@@ -145,11 +171,13 @@ func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_d
 			add_theme_stylebox_override("panel", default_style)
 	else:
 		if is_playable:
+			mouse_default_cursor_shape = Control.CURSOR_DRAG
 			add_theme_stylebox_override("panel", playable_style)
 			play_btn.disabled = false
 			play_btn.text = "Призвать"
 			play_btn.modulate = Color("#38d9a9")
 		else:
+			mouse_default_cursor_shape = Control.CURSOR_ARROW
 			add_theme_stylebox_override("panel", default_style)
 			play_btn.disabled = true
 			play_btn.text = "Недоступно"
@@ -171,7 +199,6 @@ func _setup_card_art(data: Dictionary) -> void:
 		art_placeholder.visible = false
 		return
 		
-	# Заглушка по умолчанию: атмосферная тематическая иконка
 	art_texture.texture = null
 	art_texture.visible = false
 	art_placeholder.visible = true
@@ -194,7 +221,6 @@ func _setup_card_art(data: Dictionary) -> void:
 		else:
 			icon_label.text = "🎴"
 
-# Функция для прямой подстановки текстуры в карту из внешнего кода
 func set_art_texture(texture: Texture2D) -> void:
 	if texture:
 		art_texture.texture = texture
@@ -205,6 +231,58 @@ func set_art_texture(texture: Texture2D) -> void:
 		art_texture.visible = false
 		art_placeholder.visible = true
 
+# --- ПЕРЕТАСКИВАНИЕ (DRAG AND DROP) ---
+func _get_drag_data(_at_position: Vector2) -> Variant:
+	if is_preview_mode or is_discard_mode or not is_playable:
+		return null
+	
+	_is_pressed = false
+	_is_dragging = true
+	
+	var wrapper = Control.new()
+	wrapper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	
+	var preview = CARD_PREVIEW_SCENE.instantiate() as CardView
+	preview.is_preview_mode = true
+	preview._pending_preview_data = card_data
+	wrapper.add_child(preview)
+	preview.size = Vector2(170, 230)
+	preview.position = Vector2(-85, -115)
+	preview.rotation_degrees = -4.0
+	preview.modulate = Color(1.08, 1.08, 1.08, 0.94)
+	set_drag_preview(wrapper)
+	
+	modulate.a = 0.28
+	drag_started.emit(card_data)
+	return { "type": "hand_card", "card_data": card_data }
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END and _is_dragging:
+		_is_dragging = false
+		modulate.a = 1.0
+		if is_elevated:
+			is_elevated = false
+			position.y += 18
+			z_index = 0
+		if is_playable:
+			add_theme_stylebox_override("panel", playable_style)
+		else:
+			add_theme_stylebox_override("panel", default_style)
+		drag_ended.emit()
+
+# Клик по любой области карты (работает и как клик-призыв, и как выбор для замены)
+func _gui_input(event: InputEvent) -> void:
+	if is_preview_mode:
+		return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_is_pressed = true
+			_press_pos = event.position
+		elif _is_pressed:
+			_is_pressed = false
+			if not _is_dragging and event.position.distance_to(_press_pos) < 10.0:
+				_on_play_pressed()
+
 func _on_play_pressed() -> void:
 	if is_discard_mode:
 		is_selected_for_discard = not is_selected_for_discard
@@ -214,7 +292,7 @@ func _on_play_pressed() -> void:
 		card_clicked.emit(card_data)
 
 func _on_mouse_entered() -> void:
-	if is_discard_mode:
+	if is_discard_mode or _is_dragging:
 		return
 	if not is_elevated:
 		is_elevated = true
@@ -223,7 +301,8 @@ func _on_mouse_entered() -> void:
 		add_theme_stylebox_override("panel", hover_style)
 
 func _on_mouse_exited() -> void:
-	if is_discard_mode:
+	_is_pressed = false
+	if is_discard_mode or _is_dragging:
 		return
 	if is_elevated:
 		is_elevated = false

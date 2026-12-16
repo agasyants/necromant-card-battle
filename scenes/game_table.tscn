@@ -646,6 +646,7 @@ text = "Отмена"
 
 [node name="PaymentDialog" type="PanelContainer" parent="."]
 visible = false
+z_index = 100
 custom_minimum_size = Vector2(360, 200)
 layout_mode = 1
 anchors_preset = 8
@@ -704,6 +705,7 @@ text = "Отмена"
 
 [node name="GameOverDialog" type="PanelContainer" parent="."]
 visible = false
+z_index = 100
 custom_minimum_size = Vector2(440, 240)
 layout_mode = 1
 anchors_preset = 8

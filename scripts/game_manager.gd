@@ -15,6 +15,7 @@ const TURNS_PER_CYCLE: int = 3 # Ровно 3 хода до фазы боя
 var next_instance_id: int = 1
 var is_ai_mode: bool = false
 var ai_controller: AIController = null
+var _match_generation: int = 0
 
 var game_state: Dictionary = {
 	"round": 1,
@@ -39,6 +40,7 @@ func start_match(p1_id: int, p1_name: String, p2_id: int, p2_name: String, ai_mo
 	if not NetworkManager.is_host and not ai_mode:
 		return
 	
+	_match_generation += 1
 	is_ai_mode = ai_mode
 	next_instance_id = 1
 	game_state.round = 1
@@ -407,6 +409,7 @@ func rpc_request_end_turn() -> void:
 
 # Пошаговое разрешение Фазы Боя
 func _resolve_combat_phase() -> void:
+	var gen = _match_generation
 	game_state.phase = "BATTLE"
 	_broadcast_state()
 	
@@ -416,6 +419,8 @@ func _resolve_combat_phase() -> void:
 	var p2 = game_state.players[game_state.p2_id]
 	
 	for slot in range(SLOTS_COUNT):
+		if gen != _match_generation or game_state.phase == "GAME_OVER":
+			return
 		var c1 = p1.board[slot]
 		var c2 = p2.board[slot]
 		
@@ -478,6 +483,14 @@ func _resolve_combat_phase() -> void:
 				rpc("play_slot_combat_fx", slot, clash_data)
 		
 		await get_tree().create_timer(0.85).timeout
+		if gen != _match_generation:
+			return
+		
+		# Проверяем победу СРАЗУ после удара в слоте (чтобы победил тот, кто первым набрал 10 очков!)
+		if _check_win_condition():
+			_add_log("[color=#ffd43b]══════════ БОЙ ОСТАНОВЛЕН ПОБЕДОЙ ══════════[/color]")
+			_broadcast_state()
+			return
 		_broadcast_state()
 	
 	_add_log("[color=#ffd43b]══════════ ФАЗА БОЯ ЗАВЕРШЕНА ══════════[/color]")
@@ -506,12 +519,20 @@ func play_slot_combat_fx(slot_idx: int, clash_data: Dictionary) -> void:
 	combat_fx_requested.emit(slot_idx, clash_data)
 
 func _check_win_condition() -> bool:
+	if game_state.phase == "GAME_OVER":
+		return true
 	var p1 = game_state.players[game_state.p1_id]
 	var p2 = game_state.players[game_state.p2_id]
 	
 	if p1.score >= WIN_SCORE or p2.score >= WIN_SCORE:
 		game_state.phase = "GAME_OVER"
-		if p1.score > p2.score:
+		if p1.score >= WIN_SCORE and p2.score < WIN_SCORE:
+			game_state.winner_id = p1.id
+			_add_log("[color=#ffd43b][b]ПОБЕДА! Некромант %s сокрушил врага (%d очков)![/b][/color]" % [p1.name, p1.score])
+		elif p2.score >= WIN_SCORE and p1.score < WIN_SCORE:
+			game_state.winner_id = p2.id
+			_add_log("[color=#ffd43b][b]ПОБЕДА! Некромант %s сокрушил врага (%d очков)![/b][/color]" % [p2.name, p2.score])
+		elif p1.score > p2.score:
 			game_state.winner_id = p1.id
 			_add_log("[color=#ffd43b][b]ПОБЕДА! Некромант %s сокрушил врага (%d очков)![/b][/color]" % [p1.name, p1.score])
 		elif p2.score > p1.score:

@@ -3,6 +3,7 @@ extends PanelContainer
 
 signal slot_selected(slot_idx: int)
 signal sacrifice_clicked(slot_idx: int)
+signal card_dropped(slot_idx: int, card_data: Dictionary)
 
 @onready var title_label: Label = $VBox/TitleLabel
 @onready var category_label: Label = $VBox/CategoryLabel
@@ -13,16 +14,35 @@ signal sacrifice_clicked(slot_idx: int)
 var slot_index: int = 0
 var is_player_slot: bool = true
 var creature_data: Variant = null
+var _is_drag_highlighted: bool = false
+var _is_drag_hovered: bool = false
 
 var empty_style: StyleBoxFlat
 var occupied_style: StyleBoxFlat
 var opponent_style: StyleBoxFlat
 var combat_focus_style: StyleBoxFlat
+var drop_target_style: StyleBoxFlat
+var drop_hover_style: StyleBoxFlat
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(130, 150)
+	custom_minimum_size = Vector2(140, 165)
+	_set_children_mouse_ignore($VBox)
 	action_btn.pressed.connect(_on_action_pressed)
 	_setup_styles()
+
+func _set_children_mouse_ignore(node: Node) -> void:
+	for child in node.get_children():
+		if child == action_btn:
+			continue
+		if child is Control:
+			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_set_children_mouse_ignore(child)
+
+func _process(_delta: float) -> void:
+	if _is_drag_hovered:
+		if not get_global_rect().has_point(get_global_mouse_position()):
+			_is_drag_hovered = false
+			_refresh_empty_style()
 
 func _setup_styles() -> void:
 	empty_style = StyleBoxFlat.new()
@@ -60,11 +80,46 @@ func _setup_styles() -> void:
 	combat_focus_style.border_width_right = 3
 	combat_focus_style.border_width_bottom = 3
 	
+	drop_target_style = empty_style.duplicate()
+	drop_target_style.bg_color = Color("#102221", 0.88)
+	drop_target_style.border_color = Color("#38d9a9")
+	drop_target_style.border_width_left = 2
+	drop_target_style.border_width_top = 2
+	drop_target_style.border_width_right = 2
+	drop_target_style.border_width_bottom = 2
+	
+	drop_hover_style = empty_style.duplicate()
+	drop_hover_style.bg_color = Color("#183830", 0.96)
+	drop_hover_style.border_color = Color("#ffd43b")
+	drop_hover_style.border_width_left = 3
+	drop_hover_style.border_width_top = 3
+	drop_hover_style.border_width_right = 3
+	drop_hover_style.border_width_bottom = 3
+	drop_hover_style.shadow_size = 8
+	drop_hover_style.shadow_color = Color("#38d9a9", 0.45)
+	
 	add_theme_stylebox_override("panel", empty_style)
 
 func setup(idx: int, for_player: bool) -> void:
 	slot_index = idx
 	is_player_slot = for_player
+
+func set_drag_highlight(active: bool) -> void:
+	_is_drag_highlighted = active and is_player_slot and creature_data == null
+	if not active:
+		_is_drag_hovered = false
+	if creature_data == null:
+		_refresh_empty_style()
+
+func _refresh_empty_style() -> void:
+	if creature_data != null:
+		return
+	if _is_drag_hovered:
+		add_theme_stylebox_override("panel", drop_hover_style)
+	elif _is_drag_highlighted:
+		add_theme_stylebox_override("panel", drop_target_style)
+	else:
+		add_theme_stylebox_override("panel", empty_style)
 
 func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool, is_targeting: bool) -> void:
 	creature_data = creature
@@ -75,7 +130,7 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		category_label.text = ""
 		desc_label.text = ""
 		stats_label.text = ""
-		add_theme_stylebox_override("panel", empty_style)
+		_refresh_empty_style()
 		
 		if is_player_slot and is_targeting:
 			action_btn.visible = true
@@ -85,6 +140,8 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		else:
 			action_btn.visible = false
 	else:
+		_is_drag_highlighted = false
+		_is_drag_hovered = false
 		title_label.text = creature.name
 		title_label.modulate = Color.WHITE
 		category_label.text = creature.category
@@ -107,6 +164,21 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		else:
 			add_theme_stylebox_override("panel", opponent_style)
 			action_btn.visible = false
+
+# --- ПЕРЕТАСКИВАНИЕ НА СЛОТ (DROP TARGET) ---
+func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+	var valid = is_player_slot and creature_data == null and data is Dictionary and data.get("type", "") == "hand_card"
+	if valid and not _is_drag_hovered:
+		_is_drag_hovered = true
+		_refresh_empty_style()
+	return valid
+
+func _drop_data(_at_position: Vector2, data: Variant) -> void:
+	_is_drag_hovered = false
+	_is_drag_highlighted = false
+	_refresh_empty_style()
+	if data is Dictionary and data.has("card_data"):
+		card_dropped.emit(slot_index, data.card_data)
 
 # Визуальная анимация выпада при атаке
 func play_attack_anim(is_upward: bool) -> void:
@@ -135,7 +207,7 @@ func set_combat_focus(active: bool) -> void:
 		else:
 			add_theme_stylebox_override("panel", opponent_style)
 	else:
-		add_theme_stylebox_override("panel", empty_style)
+		_refresh_empty_style()
 
 func _on_action_pressed() -> void:
 	if creature_data == null:

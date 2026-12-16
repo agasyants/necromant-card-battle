@@ -25,7 +25,7 @@ func _take_turn() -> void:
 	is_thinking = true
 	await get_tree().create_timer(0.7).timeout
 	
-	if not game_manager.is_ai_mode or game_manager.game_state.active_player_id != ai_id:
+	if not game_manager.is_ai_mode or game_manager.game_state.phase != "PLANNING" or game_manager.game_state.active_player_id != ai_id:
 		is_thinking = false
 		return
 	
@@ -59,6 +59,8 @@ func _take_turn() -> void:
 		played_any = false
 		
 		s = game_manager.game_state
+		if s.get("phase") != "PLANNING" or s.get("active_player_id") != ai_id:
+			break
 		ai_data = s.players.get(ai_id, {})
 		hand = ai_data.get("hand", [])
 		cur_mana = ai_data.get("mana", 0)

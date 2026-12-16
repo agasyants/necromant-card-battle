@@ -79,6 +79,7 @@ var local_player_id: int = 1
 var selected_card_for_play: Dictionary = {}
 var selected_payment_mode: String = ""
 var is_targeting_slot: bool = false
+var pending_drop_slot_idx: int = -1
 
 var is_in_discard_mode: bool = false
 var selected_discard_ids: Array = []
@@ -192,6 +193,7 @@ func _create_slots() -> void:
 		sv.setup(i, true)
 		sv.slot_selected.connect(_on_slot_selected)
 		sv.sacrifice_clicked.connect(_on_sacrifice_clicked)
+		sv.card_dropped.connect(_on_card_dropped_on_slot)
 		player_slot_views.append(sv)
 
 func _on_game_state_updated(state: Dictionary) -> void:
@@ -238,7 +240,10 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	round_title_label.text = "⚔️  ЦИКЛ БОЯ № %d" % round_num
 	
 	var turns_left = 3 - turn_in_cycle
-	if state.phase == "BATTLE":
+	if state.phase == "GAME_OVER":
+		countdown_value_label.text = "🏆 МАТЧ ЗАВЕРШЁН"
+		countdown_value_label.modulate = Color("#ffd43b")
+	elif state.phase == "BATTLE":
 		countdown_value_label.text = "⚔️ ИДЁТ СРАЖЕНИЕ!"
 		countdown_value_label.modulate = Color("#ffd43b")
 	elif turns_left > 1:
@@ -271,6 +276,8 @@ func _on_game_state_updated(state: Dictionary) -> void:
 			discard_mode_btn.modulate = Color("#ced4da")
 	
 	# Баннер в центре и кнопка завершения хода
+	if state.phase != "GAME_OVER":
+		game_over_panel.visible = false
 	if state.phase == "PLANNING":
 		if is_my_turn:
 			turn_banner.text = "★ ВАШ ХОД (Ход %d из 3) ★" % turn_in_cycle
@@ -295,6 +302,7 @@ func _on_game_state_updated(state: Dictionary) -> void:
 		turn_banner.text = "МАТЧ ОКОНЧЕН"
 		turn_banner.modulate = Color("#f03e3e")
 		end_turn_btn.disabled = true
+		end_turn_btn.text = "Матч окончен"
 		end_turn_btn.modulate = Color("#868e96")
 		_show_game_over(state)
 	
@@ -458,6 +466,8 @@ func _update_hand(hand_cards: Array, cur_mana: int, cur_souls: int, is_my_turn: 
 		cv.setup(card, can_play, is_in_discard_mode, is_selected_discard)
 		cv.card_clicked.connect(_on_card_clicked)
 		cv.discard_toggled.connect(_on_card_discard_toggled)
+		cv.drag_started.connect(_on_card_drag_started)
+		cv.drag_ended.connect(_on_card_drag_ended)
 
 func _can_afford(card: Dictionary, mana: int, souls: int) -> bool:
 	var mode = card.get("pay_mode", "MANA")
@@ -519,11 +529,67 @@ func _on_confirm_discard_pressed() -> void:
 		gm.rpc_id(1, "rpc_request_discard_cards", selected_discard_ids)
 	_exit_discard_mode()
 
-# --- ВЫБОР И РОЗЫГРЫШ КАРТЫ ---
+# --- ПЕРЕТАСКИВАНИЕ, ВЫБОР И РОЗЫГРЫШ КАРТЫ ---
+func _on_card_drag_started(_card_data: Dictionary) -> void:
+	# Снимаем клик-таргетинг, если игрок решил сразу перетащить карту на слот
+	if is_targeting_slot:
+		is_targeting_slot = false
+		target_hint_label.visible = false
+	pay_dialog.visible = false
+	pending_drop_slot_idx = -1
+	for sv in player_slot_views:
+		sv.set_drag_highlight(true)
+
+func _on_card_drag_ended() -> void:
+	for sv in player_slot_views:
+		sv.set_drag_highlight(false)
+
+func _on_card_dropped_on_slot(slot_idx: int, card_data: Dictionary) -> void:
+	_on_card_drag_ended()
+	if is_in_discard_mode:
+		return
+	
+	var gm = get_node_or_null("/root/Main/GameManager") as GameManager
+	if not gm or not gm.game_state.players.has(local_player_id):
+		return
+	var state = gm.game_state
+	if state.get("phase") != "PLANNING" or state.get("active_player_id") != local_player_id:
+		return
+	
+	var p = state.players[local_player_id]
+	if slot_idx < 0 or slot_idx >= p.board.size() or p.board[slot_idx] != null:
+		return
+	if not _can_afford(card_data, p.mana, p.souls):
+		return
+	
+	selected_card_for_play = card_data
+	pending_drop_slot_idx = slot_idx
+	
+	var mode = card_data.get("pay_mode", "MANA")
+	var m = card_data.get("mana_cost", 0)
+	var s = card_data.get("soul_cost", 0)
+	
+	if mode == "OR":
+		var can_mana = p.mana >= m
+		var can_souls = p.souls >= s
+		if can_mana and can_souls:
+			pay_dialog_label.text = "Как оплатить карту «%s»?" % card_data.name
+			pay_mana_btn.text = "Маной (%d 🔮)" % m
+			pay_souls_btn.text = "Душами (%d 💀)" % s
+			pay_dialog.visible = true
+			return
+		elif can_mana:
+			_confirm_payment("MANA")
+		elif can_souls:
+			_confirm_payment("SOULS")
+	else:
+		_confirm_payment(mode)
+
 func _on_card_clicked(card_data: Dictionary) -> void:
 	if is_in_discard_mode:
 		return
 	
+	pending_drop_slot_idx = -1
 	selected_card_for_play = card_data
 	var gm = get_node_or_null("/root/Main/GameManager") as GameManager
 	if not gm or not gm.game_state.players.has(local_player_id):
@@ -556,6 +622,17 @@ func _on_card_clicked(card_data: Dictionary) -> void:
 func _confirm_payment(choice: String) -> void:
 	pay_dialog.visible = false
 	selected_payment_mode = choice
+	
+	# Если карту перетащили прямо на конкретный слот — призываем немедленно!
+	if pending_drop_slot_idx != -1 and not selected_card_for_play.is_empty():
+		var card_id = selected_card_for_play.inst_id
+		var drop_slot = pending_drop_slot_idx
+		_cancel_selection()
+		var gm_drop = get_node_or_null("/root/Main/GameManager")
+		if gm_drop:
+			gm_drop.rpc_id(1, "rpc_request_play_card", card_id, drop_slot, choice)
+		return
+	
 	is_targeting_slot = true
 	target_hint_label.text = "➔ Выберите пустой слот на вашем поле для карты «%s»" % selected_card_for_play.name
 	target_hint_label.visible = true
@@ -569,6 +646,7 @@ func _cancel_selection() -> void:
 	selected_card_for_play = {}
 	selected_payment_mode = ""
 	is_targeting_slot = false
+	pending_drop_slot_idx = -1
 	target_hint_label.visible = false
 	
 	var gm = get_node_or_null("/root/Main/GameManager") as GameManager
@@ -612,6 +690,18 @@ func _on_log_message_added(_msg: String) -> void:
 		_render_log(gm.game_state.get("battle_log", []))
 
 func _show_game_over(state: Dictionary) -> void:
+	pay_dialog.visible = false
+	selected_card_for_play = {}
+	selected_payment_mode = ""
+	is_targeting_slot = false
+	pending_drop_slot_idx = -1
+	target_hint_label.visible = false
+	is_in_discard_mode = false
+	selected_discard_ids.clear()
+	discard_bar.visible = false
+	buttons_row_visible(true)
+	_on_card_drag_ended()
+	
 	game_over_panel.visible = true
 	var winner_id = state.get("winner_id", 0)
 	var my_score = state.players[local_player_id].score
@@ -641,7 +731,10 @@ func _on_restart_pressed() -> void:
 	game_over_panel.visible = false
 	var gm = get_node_or_null("/root/Main/GameManager")
 	if gm:
-		gm.rpc_request_restart()
+		if gm_is_ai():
+			gm.rpc_request_restart()
+		else:
+			gm.rpc_id(1, "rpc_request_restart")
 
 func _on_exit_to_lobby_pressed() -> void:
 	NetworkManager.disconnect_game()
