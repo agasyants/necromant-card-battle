@@ -5,11 +5,11 @@ signal slot_selected(slot_idx: int)
 signal sacrifice_clicked(slot_idx: int)
 signal card_dropped(slot_idx: int, card_data: Dictionary)
 
-@onready var title_label: Label = $VBox/TitleLabel
-@onready var category_label: Label = $VBox/CategoryLabel
-@onready var desc_label: Label = $VBox/DescLabel
-@onready var stats_label: Label = $VBox/StatsLabel
-@onready var action_btn: Button = $VBox/ActionButton
+@onready var title_label: Label = $Margin/VBox/TitleLabel
+@onready var category_label: Label = $Margin/VBox/CategoryLabel
+@onready var desc_label: Label = $Margin/VBox/DescLabel
+@onready var stats_label: Label = $Margin/VBox/StatsLabel
+@onready var action_btn: Button = $Margin/VBox/ActionButton
 
 var slot_index: int = 0
 var is_player_slot: bool = true
@@ -29,8 +29,8 @@ var drop_target_style: StyleBoxFlat
 var drop_hover_style: StyleBoxFlat
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(156, 188)
-	_set_children_mouse_ignore($VBox)
+	custom_minimum_size = Vector2(205, 236)
+	_set_children_mouse_ignore($Margin)
 	action_btn.pressed.connect(_on_action_pressed)
 	_setup_styles()
 
@@ -188,6 +188,10 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		var hp = eff_stats.get("hp", creature.current_hp)
 		
 		stats_label.text = "%d ⚔ | %d ❤️" % [atk, hp]
+		if atk > creature.base_atk or hp > creature.current_hp:
+			stats_label.modulate = Color("#51cf66")
+		else:
+			stats_label.modulate = Color.WHITE
 		
 		if is_player_slot:
 			add_theme_stylebox_override("panel", occupied_style)

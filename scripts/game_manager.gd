@@ -11,7 +11,8 @@ signal summon_fx_requested(player_id: int, slot_idx: int, card_name: String, ext
 signal sacrifice_fx_requested(player_id: int, slot_idx: int, card_name: String, souls_gain: int)
 signal action_banner_requested(player_id: int, text: String, accent_color: Color)
 
-const WIN_SCORE: int = 10
+const WIN_SCORE: int = 30
+const WIN_LEAD: int = 5 # Победа при отрыве > 5 (т.е. 6+) ИЛИ при достижении 30 очков
 const SLOTS_COUNT: int = 5
 const TURNS_PER_CYCLE: int = 3 # Ровно 3 хода до фазы боя
 
@@ -31,7 +32,8 @@ var game_state: Dictionary = {
 	"p2_id": 0,
 	"players": {},
 	"battle_log": [],
-	"winner_id": 0
+	"winner_id": 0,
+	"win_reason": ""
 }
 
 func _ready() -> void:
@@ -57,6 +59,7 @@ func start_match(p1_id: int, p1_name: String, p2_id: int, p2_name: String, ai_mo
 	game_state.phase = "PLANNING"
 	game_state.battle_log.clear()
 	game_state.winner_id = 0
+	game_state.win_reason = ""
 	
 	game_state.players = {
 		p1_id: _init_player_data(p1_id, p1_name, 1),
@@ -68,7 +71,7 @@ func start_match(p1_id: int, p1_name: String, p2_id: int, p2_name: String, ai_mo
 		_draw_card_silent(p1_id)
 		_draw_card_silent(p2_id)
 	
-	_add_log("[color=#38d9a9]Матч начался! Победные очки начисляются ТОЛЬКО за прямые удары по некроманту.[/color]")
+	_add_log("[color=#38d9a9]Матч начался! Победа: отрыв по шкале более 5 урона ИЛИ 30 очков.[/color]")
 	_add_log("Цикл 1, Ход 1/3. Начинает: %s (Мана: 1)" % p1_name)
 	
 	_broadcast_state()
@@ -518,12 +521,6 @@ func _resolve_combat_phase() -> void:
 		await get_tree().create_timer(0.85).timeout
 		if gen != _match_generation:
 			return
-		
-		# Проверяем победу СРАЗУ после удара в слоте (чтобы победил тот, кто первым набрал 10 очков!)
-		if _check_win_condition():
-			_add_log("[color=#ffd43b]══════════ БОЙ ОСТАНОВЛЕН ПОБЕДОЙ ══════════[/color]")
-			_broadcast_state()
-			return
 		_broadcast_state()
 	
 	_add_log("[color=#ffd43b]══════════ ФАЗА БОЯ ЗАВЕРШЕНА ══════════[/color]")
@@ -569,22 +566,24 @@ func _check_win_condition() -> bool:
 	var p1 = game_state.players[game_state.p1_id]
 	var p2 = game_state.players[game_state.p2_id]
 	
-	if p1.score >= WIN_SCORE or p2.score >= WIN_SCORE:
+	var diff = p1.score - p2.score
+	var abs_diff = absi(diff)
+	var by_lead = abs_diff > WIN_LEAD
+	var by_total = (p1.score >= WIN_SCORE or p2.score >= WIN_SCORE)
+	
+	if by_lead or by_total:
 		game_state.phase = "GAME_OVER"
-		if p1.score >= WIN_SCORE and p2.score < WIN_SCORE:
+		if diff > 0:
 			game_state.winner_id = p1.id
-			_add_log("[color=#ffd43b][b]ПОБЕДА! Некромант %s сокрушил врага (%d очков)![/b][/color]" % [p1.name, p1.score])
-		elif p2.score >= WIN_SCORE and p1.score < WIN_SCORE:
+			game_state.win_reason = "Отрыв по шкале +%d (> 5)!" % abs_diff if by_lead else "Достигнут порог 30 очков (%d)!" % p1.score
+			_add_log("[color=#ffd43b][b]ПОБЕДА %s! %s[/b][/color]" % [p1.name, game_state.win_reason])
+		elif diff < 0:
 			game_state.winner_id = p2.id
-			_add_log("[color=#ffd43b][b]ПОБЕДА! Некромант %s сокрушил врага (%d очков)![/b][/color]" % [p2.name, p2.score])
-		elif p1.score > p2.score:
-			game_state.winner_id = p1.id
-			_add_log("[color=#ffd43b][b]ПОБЕДА! Некромант %s сокрушил врага (%d очков)![/b][/color]" % [p1.name, p1.score])
-		elif p2.score > p1.score:
-			game_state.winner_id = p2.id
-			_add_log("[color=#ffd43b][b]ПОБЕДА! Некромант %s сокрушил врага (%d очков)![/b][/color]" % [p2.name, p2.score])
+			game_state.win_reason = "Отрыв по шкале +%d (> 5)!" % abs_diff if by_lead else "Достигнут порог 30 очков (%d)!" % p2.score
+			_add_log("[color=#ffd43b][b]ПОБЕДА %s! %s[/b][/color]" % [p2.name, game_state.win_reason])
 		else:
 			game_state.winner_id = -1
+			game_state.win_reason = "Оба некроманта достигли %d очков при равном балансе!" % p1.score
 			_add_log("[color=#ced4da][b]НИЧЬЯ! Оба короля обратились в пепел![/b][/color]")
 		return true
 	return false

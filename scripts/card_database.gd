@@ -55,7 +55,7 @@ const CARDS: Dictionary = {
 		"pay_mode": "SOULS",
 		"attack": 1,
 		"health": 2,
-		"desc": "При выходе: крадет 1 победное очко у оппонента.",
+		"desc": "При выходе: перетягивает 1 очко у врага к вам (или +1).",
 		"color": Color("#4dabf7"),
 		"art": "",
 		"art_icon": "👻"

@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://c8gametableuid"]
+[gd_scene load_steps=11 format=3 uid="uid://c8gametableuid"]
 
 [ext_resource type="Script" path="res://scripts/game_table.gd" id="1_script"]
 
@@ -6,10 +6,10 @@
 bg_color = Color(0.05, 0.04, 0.07, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-content_margin_left = 14.0
-content_margin_top = 14.0
-content_margin_right = 14.0
-content_margin_bottom = 14.0
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
 bg_color = Color(0.09, 0.07, 0.13, 0.94)
 border_width_left = 1
 border_width_top = 1
@@ -24,11 +24,11 @@ shadow_size = 8
 shadow_color = Color(0, 0, 0, 0.45)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
-content_margin_left = 18.0
-content_margin_top = 8.0
-content_margin_right = 18.0
-content_margin_bottom = 8.0
-bg_color = Color(0.1, 0.08, 0.14, 0.95)
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.09, 0.07, 0.13, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -38,6 +38,42 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_left = 10
 corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mana"]
+content_margin_left = 20.0
+content_margin_top = 6.0
+content_margin_right = 20.0
+content_margin_bottom = 6.0
+bg_color = Color(0.06, 0.15, 0.29, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.67, 0.97, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+shadow_size = 6
+shadow_color = Color(0.3, 0.67, 0.97, 0.35)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_souls"]
+content_margin_left = 20.0
+content_margin_top = 6.0
+content_margin_right = 20.0
+content_margin_bottom = 6.0
+bg_color = Color(0.16, 0.07, 0.26, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7, 0.59, 0.99, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+shadow_size = 6
+shadow_color = Color(0.7, 0.59, 0.99, 0.35)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pile"]
 bg_color = Color(0.12, 0.09, 0.17, 0.92)
@@ -118,83 +154,156 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
 
-[node name="TopLeftTools" type="HBoxContainer" parent="."]
+[node name="TopLeftTools" type="VBoxContainer" parent="."]
 layout_mode = 1
-offset_left = 20.0
-offset_top = 16.0
-offset_right = 260.0
-offset_bottom = 52.0
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 166.0
+offset_bottom = 96.0
 theme_override_constants/separation = 8
 
 [node name="RulesBtn" type="Button" parent="TopLeftTools"]
-custom_minimum_size = Vector2(115, 34)
+custom_minimum_size = Vector2(140, 34)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "❓ Правила"
 
 [node name="MenuBtn" type="Button" parent="TopLeftTools"]
-custom_minimum_size = Vector2(95, 34)
+custom_minimum_size = Vector2(140, 34)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "В меню"
+text = "« В меню"
 
 [node name="CenterArena" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 13
-anchor_left = 0.5
-anchor_right = 0.5
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -610.0
-offset_top = 14.0
-offset_right = 610.0
+offset_left = 185.0
+offset_top = 10.0
+offset_right = -315.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
-[node name="OpponentBar" type="PanelContainer" parent="CenterArena"]
-custom_minimum_size = Vector2(0, 50)
+[node name="ScaleHUD" type="PanelContainer" parent="CenterArena"]
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bar")
 
-[node name="OpponentInfo" type="HBoxContainer" parent="CenterArena/OpponentBar"]
+[node name="HBox" type="HBoxContainer" parent="CenterArena/ScaleHUD"]
 layout_mode = 2
-theme_override_constants/separation = 28
+theme_override_constants/separation = 16
 
-[node name="NameLabel" type="Label" parent="CenterArena/OpponentBar/OpponentInfo"]
+[node name="OppSide" type="VBoxContainer" parent="CenterArena/ScaleHUD/HBox"]
+custom_minimum_size = Vector2(330, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.35, 0.35, 1)
-theme_override_font_sizes/font_size = 16
-text = "💀 Лич-Архивариус"
+theme_override_constants/separation = 3
+alignment = 1
 
-[node name="ManaLabel" type="Label" parent="CenterArena/OpponentBar/OpponentInfo"]
+[node name="TopRow" type="HBoxContainer" parent="CenterArena/ScaleHUD/HBox/OppSide"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.75, 1, 1)
-theme_override_font_sizes/font_size = 15
-text = "Мана: 1/1 🔮"
+theme_override_constants/separation = 10
 
-[node name="SoulsLabel" type="Label" parent="CenterArena/OpponentBar/OpponentInfo"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.9, 0.65, 1)
-theme_override_font_sizes/font_size = 15
-text = "Души: 0 💀"
-
-[node name="ScoreLabel" type="Label" parent="CenterArena/OpponentBar/OpponentInfo"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
-theme_override_font_sizes/font_size = 16
-text = "Очки победы: 0 / 10 ⭐"
-
-[node name="Spacer" type="Control" parent="CenterArena/OpponentBar/OpponentInfo"]
+[node name="NameLabel" type="Label" parent="CenterArena/ScaleHUD/HBox/OppSide/TopRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.35, 0.35, 1)
+theme_override_font_sizes/font_size = 15
+text = "💀 Лич-Архивариус"
+clip_text = true
 
-[node name="HandCountLabel" type="Label" parent="CenterArena/OpponentBar/OpponentInfo"]
+[node name="ScoreLabel" type="Label" parent="CenterArena/ScaleHUD/HBox/OppSide/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.55, 0.45, 1)
+theme_override_font_sizes/font_size = 16
+text = "0 / 30"
+
+[node name="OppProgress" type="ProgressBar" parent="CenterArena/ScaleHUD/HBox/OppSide"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+max_value = 30.0
+show_percentage = false
+
+[node name="ResRow" type="HBoxContainer" parent="CenterArena/ScaleHUD/HBox/OppSide"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ManaLabel" type="Label" parent="CenterArena/ScaleHUD/HBox/OppSide/ResRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.75, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "Мана: 0/0 🔮"
+
+[node name="SoulsLabel" type="Label" parent="CenterArena/ScaleHUD/HBox/OppSide/ResRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.59, 0.99, 1)
+theme_override_font_sizes/font_size = 12
+text = "Души: 0 💀"
+
+[node name="HandCountLabel" type="Label" parent="CenterArena/ScaleHUD/HBox/OppSide/ResRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.85, 1)
-theme_override_font_sizes/font_size = 14
-text = "В руке врага: 3 🎴"
+theme_override_font_sizes/font_size = 12
+text = "Рука: 3 🎴"
+
+[node name="ScaleCenter" type="VBoxContainer" parent="CenterArena/ScaleHUD/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="ScaleSegments" type="HBoxContainer" parent="CenterArena/ScaleHUD/HBox/ScaleCenter"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="BalanceLabel" type="Label" parent="CenterArena/ScaleHUD/HBox/ScaleCenter"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.85, 0.95, 1)
+theme_override_font_sizes/font_size = 12
+text = "⚖ Равновесие (0) • Победа: отрыв > 5 или 30 очков"
+horizontal_alignment = 1
+
+[node name="MySide" type="VBoxContainer" parent="CenterArena/ScaleHUD/HBox"]
+custom_minimum_size = Vector2(310, 0)
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="TopRow" type="HBoxContainer" parent="CenterArena/ScaleHUD/HBox/MySide"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ScoreLabel" type="Label" parent="CenterArena/ScaleHUD/HBox/MySide/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 0.7, 1)
+theme_override_font_sizes/font_size = 16
+text = "0 / 30"
+
+[node name="NameLabel" type="Label" parent="CenterArena/ScaleHUD/HBox/MySide/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.4, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "🧙 Вы"
+horizontal_alignment = 2
+clip_text = true
+
+[node name="MyProgress" type="ProgressBar" parent="CenterArena/ScaleHUD/HBox/MySide"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+max_value = 30.0
+show_percentage = false
+
+[node name="RuleHint" type="Label" parent="CenterArena/ScaleHUD/HBox/MySide"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.65, 0.75, 1)
+theme_override_font_sizes/font_size = 11
+text = "Цель: перевес +6 или 30 очков"
+horizontal_alignment = 2
 
 [node name="OpponentBoardArea" type="HBoxContainer" parent="CenterArena"]
 layout_mode = 2
@@ -203,7 +312,7 @@ theme_override_constants/separation = 18
 alignment = 1
 
 [node name="OppGraveyard" type="PanelContainer" parent="CenterArena/OpponentBoardArea"]
-custom_minimum_size = Vector2(105, 188)
+custom_minimum_size = Vector2(118, 236)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_pile")
 
@@ -213,20 +322,20 @@ alignment = 1
 
 [node name="Icon" type="Label" parent="CenterArena/OpponentBoardArea/OppGraveyard/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "⚰️"
 horizontal_alignment = 1
 
 [node name="Label" type="Label" parent="CenterArena/OpponentBoardArea/OppGraveyard/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 13
 text = "Склеп врага"
 horizontal_alignment = 1
 
 [node name="CountLabel" type="Label" parent="CenterArena/OpponentBoardArea/OppGraveyard/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 16
 text = "0 💀"
 horizontal_alignment = 1
 
@@ -237,7 +346,7 @@ theme_override_constants/separation = 16
 alignment = 1
 
 [node name="OppDeck" type="PanelContainer" parent="CenterArena/OpponentBoardArea"]
-custom_minimum_size = Vector2(105, 188)
+custom_minimum_size = Vector2(118, 236)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_pile")
 
@@ -247,28 +356,28 @@ alignment = 1
 
 [node name="Icon" type="Label" parent="CenterArena/OpponentBoardArea/OppDeck/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "🎴"
 horizontal_alignment = 1
 
 [node name="Label" type="Label" parent="CenterArena/OpponentBoardArea/OppDeck/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 13
 text = "Колода врага"
 horizontal_alignment = 1
 
 [node name="CountLabel" type="Label" parent="CenterArena/OpponentBoardArea/OppDeck/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.75, 1, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 16
 text = "12"
 horizontal_alignment = 1
 
 [node name="CombatDividerArea" type="VBoxContainer" parent="CenterArena"]
-custom_minimum_size = Vector2(0, 60)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 alignment = 1
 
 [node name="TurnBanner" type="Label" parent="CenterArena/CombatDividerArea"]
@@ -300,7 +409,7 @@ theme_override_constants/separation = 18
 alignment = 1
 
 [node name="PlayerGraveyard" type="PanelContainer" parent="CenterArena/PlayerBoardArea"]
-custom_minimum_size = Vector2(105, 188)
+custom_minimum_size = Vector2(118, 236)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_pile")
 
@@ -310,20 +419,20 @@ alignment = 1
 
 [node name="Icon" type="Label" parent="CenterArena/PlayerBoardArea/PlayerGraveyard/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "⚰️"
 horizontal_alignment = 1
 
 [node name="Label" type="Label" parent="CenterArena/PlayerBoardArea/PlayerGraveyard/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 13
 text = "Ваш склеп"
 horizontal_alignment = 1
 
 [node name="CountLabel" type="Label" parent="CenterArena/PlayerBoardArea/PlayerGraveyard/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 16
 text = "0 💀"
 horizontal_alignment = 1
 
@@ -334,7 +443,7 @@ theme_override_constants/separation = 16
 alignment = 1
 
 [node name="PlayerDeck" type="PanelContainer" parent="CenterArena/PlayerBoardArea"]
-custom_minimum_size = Vector2(105, 188)
+custom_minimum_size = Vector2(118, 236)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_pile")
 
@@ -344,58 +453,81 @@ alignment = 1
 
 [node name="Icon" type="Label" parent="CenterArena/PlayerBoardArea/PlayerDeck/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "🎴"
 horizontal_alignment = 1
 
 [node name="Label" type="Label" parent="CenterArena/PlayerBoardArea/PlayerDeck/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 13
 text = "Ваша колода"
 horizontal_alignment = 1
 
 [node name="CountLabel" type="Label" parent="CenterArena/PlayerBoardArea/PlayerDeck/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.75, 1, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 16
 text = "12"
 horizontal_alignment = 1
 
-[node name="PlayerBar" type="PanelContainer" parent="CenterArena"]
-custom_minimum_size = Vector2(0, 50)
+[node name="PlayerResourceBar" type="HBoxContainer" parent="CenterArena"]
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_bar")
+theme_override_constants/separation = 24
+alignment = 1
 
-[node name="PlayerInfo" type="HBoxContainer" parent="CenterArena/PlayerBar"]
+[node name="ManaBox" type="PanelContainer" parent="CenterArena/PlayerResourceBar"]
+custom_minimum_size = Vector2(310, 48)
 layout_mode = 2
-theme_override_constants/separation = 28
+theme_override_styles/panel = SubResource("StyleBoxFlat_mana")
 
-[node name="NameLabel" type="Label" parent="CenterArena/PlayerBar/PlayerInfo"]
+[node name="HBox" type="HBoxContainer" parent="CenterArena/PlayerResourceBar/ManaBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.85, 1, 1)
-theme_override_font_sizes/font_size = 16
-text = "🧙 Вы"
+theme_override_constants/separation = 12
+alignment = 1
 
-[node name="ManaLabel" type="Label" parent="CenterArena/PlayerBar/PlayerInfo"]
+[node name="ManaTitle" type="Label" parent="CenterArena/PlayerResourceBar/ManaBox/HBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.75, 1, 1)
-theme_override_font_sizes/font_size = 15
-text = "Мана: 1/1 🔮"
+theme_override_colors/font_color = Color(0.6, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "🔮 МАНА:"
 
-[node name="SoulsLabel" type="Label" parent="CenterArena/PlayerBar/PlayerInfo"]
+[node name="ManaLabel" type="Label" parent="CenterArena/PlayerResourceBar/ManaBox/HBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.9, 0.65, 1)
-theme_override_font_sizes/font_size = 15
-text = "Души: 0 💀"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "1 / 1"
 
-[node name="ScoreLabel" type="Label" parent="CenterArena/PlayerBar/PlayerInfo"]
+[node name="ManaPips" type="Label" parent="CenterArena/PlayerResourceBar/ManaBox/HBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
-theme_override_font_sizes/font_size = 16
-text = "Очки победы: 0 / 10 ⭐"
+theme_override_colors/font_color = Color(0.3, 0.78, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "◆"
+
+[node name="SoulsBox" type="PanelContainer" parent="CenterArena/PlayerResourceBar"]
+custom_minimum_size = Vector2(210, 48)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_souls")
+
+[node name="HBox" type="HBoxContainer" parent="CenterArena/PlayerResourceBar/SoulsBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="SoulsTitle" type="Label" parent="CenterArena/PlayerResourceBar/SoulsBox/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.7, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "💀 ДУШИ:"
+
+[node name="SoulsLabel" type="Label" parent="CenterArena/PlayerResourceBar/SoulsBox/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "0"
 
 [node name="HandContainer" type="Control" parent="CenterArena"]
-custom_minimum_size = Vector2(0, 350)
+custom_minimum_size = Vector2(0, 320)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
@@ -407,9 +539,9 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -332.0
+offset_left = -298.0
 offset_top = -345.0
-offset_right = -18.0
+offset_right = -16.0
 offset_bottom = 345.0
 grow_horizontal = 0
 grow_vertical = 2
@@ -460,7 +592,7 @@ text = "Осталось: 2 хода"
 [node name="CycleProgressLabel" type="Label" parent="RightPanel/VBox/CombatCountdownCard/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "[● 1] ➔ [○ 2] ➔ [○ 3] ➔ ⚔️ БОЙ"
 
 [node name="TurnQueueHeader" type="Label" parent="RightPanel/VBox"]
@@ -603,17 +735,17 @@ text = "Отмена"
 [node name="RulesModal" type="PanelContainer" parent="."]
 visible = false
 z_index = 100
-custom_minimum_size = Vector2(460, 260)
+custom_minimum_size = Vector2(480, 270)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -230.0
-offset_top = -130.0
-offset_right = 230.0
-offset_bottom = 130.0
+offset_left = -240.0
+offset_top = -135.0
+offset_right = 240.0
+offset_bottom = 135.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
@@ -633,9 +765,9 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.85, 0.92, 1)
 theme_override_font_sizes/font_size = 13
-text = "• Побеждает тот, кто первым наберёт 10 ⭐.
-• Очки даются ТОЛЬКО за прямой удар по пустому слоту врага.
-• Смерть существ даёт 💀 души для призыва более сильной нежити.
+text = "• Побеждает игрок, который либо создал отрыв по шкале более 5 урона (6+), либо первым набрал 30 очков!
+• Урон в шкалу начисляется ТОЛЬКО за прямой удар по пустому слоту врага.
+• Смерть ваших существ даёт 💀 души для призыва сильной нежити.
 • Чтобы выставить карту, перетащите её из руки на свободный слот (или кликните).
 • Полноэкранный режим: клавиша [F11] или [Alt + Enter]."
 autowrap_mode = 3
@@ -709,17 +841,17 @@ text = "Отмена"
 [node name="GameOverDialog" type="PanelContainer" parent="."]
 visible = false
 z_index = 100
-custom_minimum_size = Vector2(440, 240)
+custom_minimum_size = Vector2(460, 250)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -220.0
-offset_top = -120.0
-offset_right = 220.0
-offset_bottom = 120.0
+offset_left = -230.0
+offset_top = -125.0
+offset_right = 230.0
+offset_bottom = 125.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
@@ -741,6 +873,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "Счёт матча: 10 - 4"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Buttons" type="HBoxContainer" parent="GameOverDialog/VBox"]
 layout_mode = 2

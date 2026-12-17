@@ -21,6 +21,7 @@ const CARD_PREVIEW_SCENE = preload("res://scenes/card_view.tscn")
 
 var card_data: Dictionary = {}
 var is_playable: bool = false
+var is_affordable: bool = true
 var is_discard_mode: bool = false
 var is_selected_for_discard: bool = false
 var is_preview_mode: bool = false
@@ -39,6 +40,7 @@ var _is_pressed: bool = false
 
 var base_color: Color = Color("#adb5bd")
 var default_style: StyleBoxFlat
+var unplayable_style: StyleBoxFlat
 var hover_style: StyleBoxFlat
 var playable_style: StyleBoxFlat
 var discard_selected_style: StyleBoxFlat
@@ -89,14 +91,20 @@ func _setup_styles_for_category(cat_color: Color) -> void:
 	default_style.shadow_size = 6
 	default_style.shadow_color = Color(0, 0, 0, 0.55)
 	
+	unplayable_style = default_style.duplicate()
+	unplayable_style.bg_color = Color("#0c0a11")
+	unplayable_style.border_color = Color("#241e2e")
+	unplayable_style.shadow_size = 2
+	
 	playable_style = default_style.duplicate()
-	playable_style.border_color = Color("#38d9a9")
+	playable_style.bg_color = Color("#151a24")
+	playable_style.border_color = Color("#20c997")
 	playable_style.border_width_left = 3
 	playable_style.border_width_top = 3
 	playable_style.border_width_right = 3
 	playable_style.border_width_bottom = 3
-	playable_style.shadow_color = Color("#38d9a9", 0.38)
-	playable_style.shadow_size = 10
+	playable_style.shadow_color = Color("#20c997", 0.55)
+	playable_style.shadow_size = 14
 	
 	hover_style = default_style.duplicate()
 	hover_style.border_color = Color("#74c0fc")
@@ -117,9 +125,10 @@ func _setup_styles_for_category(cat_color: Color) -> void:
 	discard_selected_style.bg_color = Color("#2b151a")
 	discard_selected_style.shadow_color = Color("#ff6b6b", 0.45)
 
-func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_discarded: bool = false) -> void:
+func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_discarded: bool = false, affordable_flag: bool = true) -> void:
 	card_data = data
 	is_playable = can_play
+	is_affordable = affordable_flag
 	is_discard_mode = in_discard_mode
 	is_selected_for_discard = is_discarded
 	
@@ -142,16 +151,16 @@ func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_d
 	
 	if pay_mode == "MANA":
 		cost_text = "%d 🔮" % m
-		cost_label.modulate = Color("#74c0fc")
+		cost_label.modulate = Color("#74c0fc") if is_affordable else Color("#ff6b6b")
 	elif pay_mode == "SOULS":
 		cost_text = "%d 💀" % s
-		cost_label.modulate = Color("#b197fc")
+		cost_label.modulate = Color("#b197fc") if is_affordable else Color("#ff6b6b")
 	elif pay_mode == "OR":
 		cost_text = "%d🔮/%d💀" % [m, s]
-		cost_label.modulate = Color("#ffd43b")
+		cost_label.modulate = Color("#ffd43b") if is_affordable else Color("#ff6b6b")
 	elif pay_mode == "AND":
 		cost_text = "%d🔮+%d💀" % [m, s]
-		cost_label.modulate = Color("#ff922b")
+		cost_label.modulate = Color("#ff922b") if is_affordable else Color("#ff6b6b")
 		
 	cost_label.text = cost_text
 	desc_label.text = data.get("desc", "")
@@ -178,8 +187,8 @@ func _apply_visual_state() -> void:
 			add_theme_stylebox_override("panel", hover_style if _is_hovered else playable_style)
 		else:
 			mouse_default_cursor_shape = Control.CURSOR_ARROW
-			modulate = Color.WHITE if _is_hovered else Color(0.76, 0.76, 0.84, 1.0)
-			add_theme_stylebox_override("panel", hover_style if _is_hovered else default_style)
+			modulate = Color(0.88, 0.88, 0.94, 1.0) if _is_hovered else Color(0.46, 0.46, 0.54, 0.92)
+			add_theme_stylebox_override("panel", hover_style if _is_hovered else unplayable_style)
 
 func _setup_card_art(data: Dictionary) -> void:
 	var art_path = data.get("art", "")
