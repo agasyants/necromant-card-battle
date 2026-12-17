@@ -82,7 +82,6 @@ func _init_player_data(id: int, name: String, starting_mana: int = 1) -> Diction
 		"id": id,
 		"name": name,
 		"mana": starting_mana,
-		"max_mana": starting_mana,
 		"souls": 0,
 		"score": 0,
 		"graveyard_count": 0,
@@ -129,13 +128,12 @@ func _draw_card(player_id: int) -> void:
 func play_draw_fx(player_id: int, card_name: String) -> void:
 	draw_card_fx_requested.emit(player_id, card_name)
 
-# Начало хода игрока: мана растет на +1 (до 5) каждый свой ход и восполняется
+# Начало хода игрока: мана растёт на +1 без предела
 func _start_player_turn(player_id: int) -> void:
 	game_state.active_player_id = player_id
 	var p = game_state.players[player_id]
 	p.turns_taken += 1
-	p.max_mana = mini(5, p.turns_taken)
-	p.mana = p.max_mana
+	p.mana += 1
 	p.has_discarded_this_turn = false
 	_draw_card(player_id)
 
@@ -436,7 +434,7 @@ func rpc_request_end_turn() -> void:
 		_start_player_turn(next_player_id)
 		
 		var next_p = game_state.players[next_player_id]
-		_add_log("[color=#38d9a9]Ход %d/%d. Ходит: %s (Мана: %d/%d)[/color]" % [game_state.turn_in_cycle, TURNS_PER_CYCLE, next_p.name, next_p.mana, next_p.max_mana])
+		_add_log("[color=#38d9a9]Ход %d/%d. Ходит: %s (Мана: %d)[/color]" % [game_state.turn_in_cycle, TURNS_PER_CYCLE, next_p.name, next_p.mana])
 		_broadcast_state()
 	else:
 		# Наступил 3-й ход и он завершен -> ФАЗА БОЯ!
@@ -540,7 +538,7 @@ func _resolve_combat_phase() -> void:
 	
 	var starter_p = game_state.players[game_state.cycle_starter_id]
 	_add_log("[b]ЦИКЛ %d (Ход 1/3)[/b]" % game_state.round)
-	_add_log("Ход начинает: %s (Мана: %d/%d)" % [starter_p.name, starter_p.mana, starter_p.max_mana])
+	_add_log("Ход начинает: %s (Мана: %d)" % [starter_p.name, starter_p.mana])
 	
 	_broadcast_state()
 

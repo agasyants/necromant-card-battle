@@ -235,7 +235,7 @@ theme_override_constants/separation = 14
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.75, 1, 1)
 theme_override_font_sizes/font_size = 12
-text = "Мана: 0/0 🔮"
+text = "Мана: 0 🔮"
 
 [node name="SoulsLabel" type="Label" parent="CenterArena/ScaleHUD/HBox/OppSide/ResRow"]
 layout_mode = 2
@@ -496,7 +496,7 @@ text = "🔮 МАНА:"
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 22
-text = "1 / 1"
+text = "1"
 
 [node name="ManaPips" type="Label" parent="CenterArena/PlayerResourceBar/ManaBox/HBox"]
 layout_mode = 2

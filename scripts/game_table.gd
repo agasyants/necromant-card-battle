@@ -398,7 +398,7 @@ func _on_game_state_updated(state: Dictionary) -> void:
 		opp_name_label.text = "💀 " + opp_data.get("name", "Оппонент")
 		opp_score_label.text = "%d / 30" % opp_score
 		opp_progress.value = clampi(opp_score, 0, 30)
-		opp_mana_label.text = "Мана: %d/%d 🔮" % [opp_data.get("mana", 0), opp_data.get("max_mana", 1)]
+		opp_mana_label.text = "Мана: %d 🔮" % opp_data.get("mana", 0)
 		opp_souls_label.text = "Души: %d 💀" % opp_data.get("souls", 0)
 		opp_hand_label.text = "Рука: %d 🎴" % opp_data.get("hand", []).size()
 		opp_deck_count.text = str(opp_data.get("deck", []).size())
@@ -409,16 +409,17 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	my_progress.value = clampi(my_score, 0, 30)
 	_update_scale_widget(my_score, opp_score)
 	
-	# 2. Крупные ресурсы игрока
+	# 2. Крупные ресурсы игрока (мана накапливается без лимита)
 	var cur_mana = my_data.get("mana", 0)
-	var max_mana = my_data.get("max_mana", 1)
 	var cur_souls = my_data.get("souls", 0)
 	
-	my_mana_label.text = "%d / %d" % [cur_mana, max_mana]
-	var pips = ""
-	for i in range(max_mana):
-		pips += "◆ " if i < cur_mana else "◇ "
-	my_mana_pips.text = pips.strip_edges()
+	my_mana_label.text = str(cur_mana)
+	if cur_mana <= 0:
+		my_mana_pips.text = "—"
+	elif cur_mana <= 8:
+		my_mana_pips.text = ("◆ ".repeat(cur_mana)).strip_edges()
+	else:
+		my_mana_pips.text = "◆ × %d" % cur_mana
 	my_souls_label.text = str(cur_souls)
 	
 	if _last_mana != -1 and cur_mana > _last_mana:
