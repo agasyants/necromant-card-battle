@@ -73,8 +73,8 @@ size_flags_vertical = 3
 
 [node name="Grid" type="GridContainer" parent="VBox/Scroll"]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_horizontal = 6
 size_flags_vertical = 3
-theme_override_constants/h_separation = 20
-theme_override_constants/v_separation = 20
+theme_override_constants/h_separation = 28
+theme_override_constants/v_separation = 24
 columns = 4

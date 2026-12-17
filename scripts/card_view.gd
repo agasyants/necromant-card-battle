@@ -11,11 +11,11 @@ signal drag_ended()
 @onready var art_texture: TextureRect = $Margin/VBox/ArtFrame/ArtTexture
 @onready var art_placeholder: CenterContainer = $Margin/VBox/ArtFrame/ArtPlaceholder
 @onready var icon_label: Label = $Margin/VBox/ArtFrame/ArtPlaceholder/IconLabel
+@onready var discard_badge: PanelContainer = $Margin/VBox/ArtFrame/DiscardBadge
 @onready var category_label: Label = $Margin/VBox/CategoryRibbon/CategoryLabel
 @onready var desc_label: Label = $Margin/VBox/DescBox/DescLabel
 @onready var atk_label: Label = $Margin/VBox/Footer/AtkBadge/AtkLabel
 @onready var hp_label: Label = $Margin/VBox/Footer/HpBadge/HpLabel
-@onready var play_btn: Button = $Margin/VBox/PlayButton
 
 const CARD_PREVIEW_SCENE = preload("res://scenes/card_view.tscn")
 
@@ -23,10 +23,17 @@ var card_data: Dictionary = {}
 var is_playable: bool = false
 var is_discard_mode: bool = false
 var is_selected_for_discard: bool = false
-var is_elevated: bool = false
 var is_preview_mode: bool = false
+var use_fan_hover: bool = true
+
+var rest_pos: Vector2 = Vector2.ZERO
+var rest_rot: float = 0.0
+var rest_z: int = 0
+var _hover_tween: Tween = null
+
 var _pending_preview_data: Dictionary = {}
 var _is_dragging: bool = false
+var _is_hovered: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
 var _is_pressed: bool = false
 
@@ -37,26 +44,33 @@ var playable_style: StyleBoxFlat
 var discard_selected_style: StyleBoxFlat
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(170, 245)
+	custom_minimum_size = Vector2(220, 310)
+	size = Vector2(220, 310)
+	pivot_offset = Vector2(110, 155)
 	_set_children_mouse_ignore($Margin)
 	if is_preview_mode:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		play_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		play_btn.visible = false
 		if not _pending_preview_data.is_empty():
 			setup(_pending_preview_data, true, false, false)
 		return
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
-	play_btn.pressed.connect(_on_play_pressed)
 
 func _set_children_mouse_ignore(node: Node) -> void:
 	for child in node.get_children():
-		if child == play_btn:
-			continue
 		if child is Control:
 			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_set_children_mouse_ignore(child)
+
+func set_fan_pose(pos: Vector2, rot_deg: float, z: int) -> void:
+	rest_pos = pos
+	rest_rot = rot_deg
+	rest_z = z
+	if not _is_hovered and not _is_dragging:
+		position = rest_pos
+		rotation_degrees = rest_rot
+		scale = Vector2.ONE
+		z_index = rest_z
 
 func _setup_styles_for_category(cat_color: Color) -> void:
 	base_color = cat_color
@@ -68,21 +82,21 @@ func _setup_styles_for_category(cat_color: Color) -> void:
 	default_style.border_width_right = 2
 	default_style.border_width_bottom = 2
 	default_style.border_color = cat_color.lerp(Color("#3a304a"), 0.5)
-	default_style.corner_radius_top_left = 8
-	default_style.corner_radius_top_right = 8
-	default_style.corner_radius_bottom_left = 8
-	default_style.corner_radius_bottom_right = 8
-	default_style.shadow_size = 4
-	default_style.shadow_color = Color(0, 0, 0, 0.4)
+	default_style.corner_radius_top_left = 10
+	default_style.corner_radius_top_right = 10
+	default_style.corner_radius_bottom_left = 10
+	default_style.corner_radius_bottom_right = 10
+	default_style.shadow_size = 6
+	default_style.shadow_color = Color(0, 0, 0, 0.55)
 	
 	playable_style = default_style.duplicate()
 	playable_style.border_color = Color("#38d9a9")
-	playable_style.border_width_left = 2
-	playable_style.border_width_top = 2
-	playable_style.border_width_right = 2
-	playable_style.border_width_bottom = 2
-	playable_style.shadow_color = Color("#38d9a9", 0.3)
-	playable_style.shadow_size = 6
+	playable_style.border_width_left = 3
+	playable_style.border_width_top = 3
+	playable_style.border_width_right = 3
+	playable_style.border_width_bottom = 3
+	playable_style.shadow_color = Color("#38d9a9", 0.38)
+	playable_style.shadow_size = 10
 	
 	hover_style = default_style.duplicate()
 	hover_style.border_color = Color("#74c0fc")
@@ -91,8 +105,8 @@ func _setup_styles_for_category(cat_color: Color) -> void:
 	hover_style.border_width_right = 3
 	hover_style.border_width_bottom = 3
 	hover_style.bg_color = Color("#1e172a")
-	hover_style.shadow_size = 10
-	hover_style.shadow_color = Color("#4dabf7", 0.4)
+	hover_style.shadow_size = 14
+	hover_style.shadow_color = Color("#4dabf7", 0.5)
 	
 	discard_selected_style = default_style.duplicate()
 	discard_selected_style.border_color = Color("#ff6b6b")
@@ -101,13 +115,9 @@ func _setup_styles_for_category(cat_color: Color) -> void:
 	discard_selected_style.border_width_right = 3
 	discard_selected_style.border_width_bottom = 3
 	discard_selected_style.bg_color = Color("#2b151a")
-	discard_selected_style.shadow_color = Color("#ff6b6b", 0.4)
+	discard_selected_style.shadow_color = Color("#ff6b6b", 0.45)
 
 func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_discarded: bool = false) -> void:
-	if is_elevated:
-		is_elevated = false
-		position.y += 18
-	
 	card_data = data
 	is_playable = can_play
 	is_discard_mode = in_discard_mode
@@ -116,7 +126,6 @@ func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_d
 	var cat_color = data.get("color", Color("#adb5bd"))
 	_setup_styles_for_category(cat_color)
 	
-	# Текстовые поля
 	title_label.text = data.get("name", "Карта")
 	
 	var cat_name = data.get("category", "")
@@ -126,7 +135,6 @@ func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_d
 	category_label.text = spaced_cat.strip_edges()
 	category_label.modulate = cat_color
 	
-	# Стоимость
 	var cost_text = ""
 	var pay_mode = data.get("pay_mode", "MANA")
 	var m = data.get("mana_cost", 0)
@@ -148,40 +156,30 @@ func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_d
 	cost_label.text = cost_text
 	desc_label.text = data.get("desc", "")
 	
-	# Статы
 	var atk = data.get("attack", 0)
 	var hp = data.get("health", 1)
 	atk_label.text = "%d ⚔" % atk
 	hp_label.text = "%d ❤️" % hp
 	
-	# Настройка арта / картинки карты
 	_setup_card_art(data)
-	
-	# Режим сброса или обычный режим розыгрыша
+	_apply_visual_state()
+
+func _apply_visual_state() -> void:
 	if is_discard_mode:
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		play_btn.disabled = false
-		if is_selected_for_discard:
-			play_btn.text = "✓ Заменить"
-			play_btn.modulate = Color("#4dabf7")
-			add_theme_stylebox_override("panel", discard_selected_style)
-		else:
-			play_btn.text = "Оставить"
-			play_btn.modulate = Color("#ced4da")
-			add_theme_stylebox_override("panel", default_style)
+		discard_badge.visible = is_selected_for_discard
+		modulate = Color.WHITE
+		add_theme_stylebox_override("panel", discard_selected_style if is_selected_for_discard else default_style)
 	else:
+		discard_badge.visible = false
 		if is_playable:
 			mouse_default_cursor_shape = Control.CURSOR_DRAG
-			add_theme_stylebox_override("panel", playable_style)
-			play_btn.disabled = false
-			play_btn.text = "Призвать"
-			play_btn.modulate = Color("#38d9a9")
+			modulate = Color.WHITE
+			add_theme_stylebox_override("panel", hover_style if _is_hovered else playable_style)
 		else:
 			mouse_default_cursor_shape = Control.CURSOR_ARROW
-			add_theme_stylebox_override("panel", default_style)
-			play_btn.disabled = true
-			play_btn.text = "Недоступно"
-			play_btn.modulate = Color("#868e96")
+			modulate = Color.WHITE if _is_hovered else Color(0.76, 0.76, 0.84, 1.0)
+			add_theme_stylebox_override("panel", hover_style if _is_hovered else default_style)
 
 func _setup_card_art(data: Dictionary) -> void:
 	var art_path = data.get("art", "")
@@ -238,6 +236,9 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	
 	_is_pressed = false
 	_is_dragging = true
+	_is_hovered = false
+	if _hover_tween and _hover_tween.is_valid():
+		_hover_tween.kill()
 	
 	var wrapper = Control.new()
 	wrapper.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -246,31 +247,27 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	preview.is_preview_mode = true
 	preview._pending_preview_data = card_data
 	wrapper.add_child(preview)
-	preview.size = Vector2(170, 230)
-	preview.position = Vector2(-85, -115)
+	preview.size = Vector2(220, 310)
+	preview.position = Vector2(-110, -155)
 	preview.rotation_degrees = -4.0
-	preview.modulate = Color(1.08, 1.08, 1.08, 0.94)
+	preview.modulate = Color(1.06, 1.06, 1.06, 0.94)
 	set_drag_preview(wrapper)
 	
-	modulate.a = 0.28
+	rotation_degrees = rest_rot
+	scale = Vector2.ONE
+	position = rest_pos
+	z_index = rest_z
+	modulate = Color(1, 1, 1, 0.25)
 	drag_started.emit(card_data)
 	return { "type": "hand_card", "card_data": card_data }
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_END and _is_dragging:
 		_is_dragging = false
-		modulate.a = 1.0
-		if is_elevated:
-			is_elevated = false
-			position.y += 18
-			z_index = 0
-		if is_playable:
-			add_theme_stylebox_override("panel", playable_style)
-		else:
-			add_theme_stylebox_override("panel", default_style)
+		_apply_visual_state()
 		drag_ended.emit()
 
-# Клик по любой области карты (работает и как клик-призыв, и как выбор для замены)
+# Клик по карте
 func _gui_input(event: InputEvent) -> void:
 	if is_preview_mode:
 		return
@@ -281,34 +278,43 @@ func _gui_input(event: InputEvent) -> void:
 		elif _is_pressed:
 			_is_pressed = false
 			if not _is_dragging and event.position.distance_to(_press_pos) < 10.0:
-				_on_play_pressed()
+				_on_card_activated()
 
-func _on_play_pressed() -> void:
+func _on_card_activated() -> void:
 	if is_discard_mode:
 		is_selected_for_discard = not is_selected_for_discard
 		discard_toggled.emit(card_data.inst_id, is_selected_for_discard)
-		setup(card_data, is_playable, true, is_selected_for_discard)
+		_apply_visual_state()
 	elif is_playable:
 		card_clicked.emit(card_data)
 
 func _on_mouse_entered() -> void:
-	if is_discard_mode or _is_dragging:
+	if _is_dragging:
 		return
-	if not is_elevated:
-		is_elevated = true
-		position.y -= 18
-		z_index = 10
-		add_theme_stylebox_override("panel", hover_style)
+	_is_hovered = true
+	_apply_visual_state()
+	if not use_fan_hover:
+		return
+	if _hover_tween and _hover_tween.is_valid():
+		_hover_tween.kill()
+	z_index = 50
+	_hover_tween = create_tween().set_parallel(true)
+	_hover_tween.tween_property(self, "position", rest_pos + Vector2(0, -54.0), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_hover_tween.tween_property(self, "rotation_degrees", 0.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_hover_tween.tween_property(self, "scale", Vector2(1.12, 1.12), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _on_mouse_exited() -> void:
 	_is_pressed = false
-	if is_discard_mode or _is_dragging:
+	if _is_dragging:
 		return
-	if is_elevated:
-		is_elevated = false
-		position.y += 18
-		z_index = 0
-	if is_playable:
-		add_theme_stylebox_override("panel", playable_style)
-	else:
-		add_theme_stylebox_override("panel", default_style)
+	_is_hovered = false
+	_apply_visual_state()
+	if not use_fan_hover:
+		return
+	if _hover_tween and _hover_tween.is_valid():
+		_hover_tween.kill()
+	z_index = rest_z
+	_hover_tween = create_tween().set_parallel(true)
+	_hover_tween.tween_property(self, "position", rest_pos, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_hover_tween.tween_property(self, "rotation_degrees", rest_rot, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_hover_tween.tween_property(self, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

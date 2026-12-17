@@ -19,6 +19,6 @@ func _populate_cards() -> void:
 	for card_id in CardDatabase.CARDS.keys():
 		var data = CardDatabase.get_card(card_id)
 		var cv = CARD_VIEW_SCENE.instantiate() as CardView
+		cv.use_fan_hover = false
 		grid_container.add_child(cv)
-		cv.setup(data, false)
-		cv.play_btn.visible = false # В режиме просмотра кнопка призыва не нужна
+		cv.setup(data, true)

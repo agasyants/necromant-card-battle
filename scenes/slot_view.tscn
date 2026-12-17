@@ -3,10 +3,10 @@
 [ext_resource type="Script" uid="uid://broci1gggc7rm" path="res://scripts/slot_view.gd" id="1_script"]
 
 [node name="SlotView" type="PanelContainer"]
-custom_minimum_size = Vector2(140, 165)
-offset_right = 140.0
-offset_bottom = 165.0
-pivot_offset = Vector2(70, 82)
+custom_minimum_size = Vector2(156, 188)
+offset_right = 156.0
+offset_bottom = 188.0
+pivot_offset = Vector2(78, 94)
 script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
@@ -28,12 +28,15 @@ text = "Скелет"
 horizontal_alignment = 1
 
 [node name="DescLabel" type="Label" parent="VBox"]
+custom_minimum_size = Vector2(142, 48)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_font_sizes/font_size = 10
 text = "Описание"
 horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 3
+clip_text = true
 
 [node name="StatsLabel" type="Label" parent="VBox"]
 layout_mode = 2

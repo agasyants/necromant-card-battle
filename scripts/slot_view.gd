@@ -29,7 +29,7 @@ var drop_target_style: StyleBoxFlat
 var drop_hover_style: StyleBoxFlat
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(140, 165)
+	custom_minimum_size = Vector2(156, 188)
 	_set_children_mouse_ignore($VBox)
 	action_btn.pressed.connect(_on_action_pressed)
 	_setup_styles()

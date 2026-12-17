@@ -3,61 +3,64 @@ extends Control
 
 signal leave_to_lobby_requested
 
-# Левая панель
-@onready var battle_log_text: RichTextLabel = $MainHBox/LeftPanel/VBox/LogBox/BattleLog
+# Верхний левый угол (кнопки помощи и меню)
+@onready var rules_btn: Button = $TopLeftTools/RulesBtn
+@onready var menu_btn: Button = $TopLeftTools/MenuBtn
+@onready var rules_modal: PanelContainer = $RulesModal
+@onready var close_rules_btn: Button = $RulesModal/VBox/CloseRulesBtn
 
 # Центральная арена
-@onready var opp_name_label: Label = $MainHBox/CenterArena/OpponentBar/OpponentInfo/NameLabel
-@onready var opp_mana_label: Label = $MainHBox/CenterArena/OpponentBar/OpponentInfo/ManaLabel
-@onready var opp_souls_label: Label = $MainHBox/CenterArena/OpponentBar/OpponentInfo/SoulsLabel
-@onready var opp_score_label: Label = $MainHBox/CenterArena/OpponentBar/OpponentInfo/ScoreLabel
-@onready var opp_hand_label: Label = $MainHBox/CenterArena/OpponentBar/OpponentInfo/HandCountLabel
+@onready var opp_name_label: Label = $CenterArena/OpponentBar/OpponentInfo/NameLabel
+@onready var opp_mana_label: Label = $CenterArena/OpponentBar/OpponentInfo/ManaLabel
+@onready var opp_souls_label: Label = $CenterArena/OpponentBar/OpponentInfo/SoulsLabel
+@onready var opp_score_label: Label = $CenterArena/OpponentBar/OpponentInfo/ScoreLabel
+@onready var opp_hand_label: Label = $CenterArena/OpponentBar/OpponentInfo/HandCountLabel
 
-@onready var opp_graveyard_count: Label = $MainHBox/CenterArena/OpponentBoardArea/OppGraveyard/VBox/CountLabel
-@onready var opp_deck_count: Label = $MainHBox/CenterArena/OpponentBoardArea/OppDeck/VBox/CountLabel
-@onready var opp_slots_container: HBoxContainer = $MainHBox/CenterArena/OpponentBoardArea/OppSlotsContainer
+@onready var opp_graveyard_count: Label = $CenterArena/OpponentBoardArea/OppGraveyard/VBox/CountLabel
+@onready var opp_deck_count: Label = $CenterArena/OpponentBoardArea/OppDeck/VBox/CountLabel
+@onready var opp_slots_container: HBoxContainer = $CenterArena/OpponentBoardArea/OppSlotsContainer
 
-@onready var turn_banner: Label = $MainHBox/CenterArena/CombatDividerArea/TurnBanner
-@onready var action_banner: Label = $MainHBox/CenterArena/CombatDividerArea/ActionBanner
-@onready var target_hint_label: Label = $MainHBox/CenterArena/CombatDividerArea/TargetHintLabel
+@onready var turn_banner: Label = $CenterArena/CombatDividerArea/TurnBanner
+@onready var action_banner: Label = $CenterArena/CombatDividerArea/ActionBanner
+@onready var target_hint_label: Label = $CenterArena/CombatDividerArea/TargetHintLabel
 
-@onready var player_graveyard_count: Label = $MainHBox/CenterArena/PlayerBoardArea/PlayerGraveyard/VBox/CountLabel
-@onready var player_deck_count: Label = $MainHBox/CenterArena/PlayerBoardArea/PlayerDeck/VBox/CountLabel
-@onready var player_slots_container: HBoxContainer = $MainHBox/CenterArena/PlayerBoardArea/PlayerSlotsContainer
+@onready var player_graveyard_count: Label = $CenterArena/PlayerBoardArea/PlayerGraveyard/VBox/CountLabel
+@onready var player_deck_count: Label = $CenterArena/PlayerBoardArea/PlayerDeck/VBox/CountLabel
+@onready var player_slots_container: HBoxContainer = $CenterArena/PlayerBoardArea/PlayerSlotsContainer
 
-@onready var my_name_label: Label = $MainHBox/CenterArena/PlayerBar/PlayerInfo/NameLabel
-@onready var my_mana_label: Label = $MainHBox/CenterArena/PlayerBar/PlayerInfo/ManaLabel
-@onready var my_souls_label: Label = $MainHBox/CenterArena/PlayerBar/PlayerInfo/SoulsLabel
-@onready var my_score_label: Label = $MainHBox/CenterArena/PlayerBar/PlayerInfo/ScoreLabel
+@onready var my_name_label: Label = $CenterArena/PlayerBar/PlayerInfo/NameLabel
+@onready var my_mana_label: Label = $CenterArena/PlayerBar/PlayerInfo/ManaLabel
+@onready var my_souls_label: Label = $CenterArena/PlayerBar/PlayerInfo/SoulsLabel
+@onready var my_score_label: Label = $CenterArena/PlayerBar/PlayerInfo/ScoreLabel
 
-@onready var hand_container: HBoxContainer = $MainHBox/CenterArena/HandArea/Scroll/HandContainer
+@onready var hand_container: Control = $CenterArena/HandContainer
 
 # Правая панель (Очередность ходов и таймлайн)
-@onready var round_title_label: Label = $MainHBox/RightPanel/VBox/RoundHeader/RoundTitle
-@onready var countdown_value_label: Label = $MainHBox/RightPanel/VBox/CombatCountdownCard/VBox/CountdownValue
-@onready var cycle_progress_label: Label = $MainHBox/RightPanel/VBox/CombatCountdownCard/VBox/CycleProgressLabel
+@onready var round_title_label: Label = $RightPanel/VBox/RoundHeader/RoundTitle
+@onready var countdown_value_label: Label = $RightPanel/VBox/CombatCountdownCard/VBox/CountdownValue
+@onready var cycle_progress_label: Label = $RightPanel/VBox/CombatCountdownCard/VBox/CycleProgressLabel
 
-@onready var step1_panel: PanelContainer = $MainHBox/RightPanel/VBox/TurnQueueBox/Step1
-@onready var step1_title: Label = $MainHBox/RightPanel/VBox/TurnQueueBox/Step1/VBox/Title
-@onready var step1_status: Label = $MainHBox/RightPanel/VBox/TurnQueueBox/Step1/VBox/Status
+@onready var step1_panel: PanelContainer = $RightPanel/VBox/TurnQueueBox/Step1
+@onready var step1_title: Label = $RightPanel/VBox/TurnQueueBox/Step1/VBox/Title
+@onready var step1_status: Label = $RightPanel/VBox/TurnQueueBox/Step1/VBox/Status
 
-@onready var step2_panel: PanelContainer = $MainHBox/RightPanel/VBox/TurnQueueBox/Step2
-@onready var step2_title: Label = $MainHBox/RightPanel/VBox/TurnQueueBox/Step2/VBox/Title
-@onready var step2_status: Label = $MainHBox/RightPanel/VBox/TurnQueueBox/Step2/VBox/Status
+@onready var step2_panel: PanelContainer = $RightPanel/VBox/TurnQueueBox/Step2
+@onready var step2_title: Label = $RightPanel/VBox/TurnQueueBox/Step2/VBox/Title
+@onready var step2_status: Label = $RightPanel/VBox/TurnQueueBox/Step2/VBox/Status
 
-@onready var step3_panel: PanelContainer = $MainHBox/RightPanel/VBox/TurnQueueBox/Step3
-@onready var step3_title: Label = $MainHBox/RightPanel/VBox/TurnQueueBox/Step3/VBox/Title
-@onready var step3_status: Label = $MainHBox/RightPanel/VBox/TurnQueueBox/Step3/VBox/Status
+@onready var step3_panel: PanelContainer = $RightPanel/VBox/TurnQueueBox/Step3
+@onready var step3_title: Label = $RightPanel/VBox/TurnQueueBox/Step3/VBox/Title
+@onready var step3_status: Label = $RightPanel/VBox/TurnQueueBox/Step3/VBox/Status
 
-@onready var combat_step_box: PanelContainer = $MainHBox/RightPanel/VBox/TurnQueueBox/CombatStep
+@onready var combat_step_box: PanelContainer = $RightPanel/VBox/TurnQueueBox/CombatStep
 
-@onready var end_turn_btn: Button = $MainHBox/RightPanel/VBox/ActionBox/EndTurnButton
-@onready var discard_mode_btn: Button = $MainHBox/RightPanel/VBox/ActionBox/DiscardModeButton
+@onready var end_turn_btn: Button = $RightPanel/VBox/ActionBox/EndTurnButton
+@onready var discard_mode_btn: Button = $RightPanel/VBox/ActionBox/DiscardModeButton
 
-@onready var discard_bar: VBoxContainer = $MainHBox/RightPanel/VBox/ActionBox/DiscardBar
-@onready var discard_info_label: Label = $MainHBox/RightPanel/VBox/ActionBox/DiscardBar/DiscardInfoLabel
-@onready var confirm_discard_btn: Button = $MainHBox/RightPanel/VBox/ActionBox/DiscardBar/HBox/ConfirmDiscardBtn
-@onready var cancel_discard_btn: Button = $MainHBox/RightPanel/VBox/ActionBox/DiscardBar/HBox/CancelDiscardBtn
+@onready var discard_bar: VBoxContainer = $RightPanel/VBox/ActionBox/DiscardBar
+@onready var discard_info_label: Label = $RightPanel/VBox/ActionBox/DiscardBar/DiscardInfoLabel
+@onready var confirm_discard_btn: Button = $RightPanel/VBox/ActionBox/DiscardBar/HBox/ConfirmDiscardBtn
+@onready var cancel_discard_btn: Button = $RightPanel/VBox/ActionBox/DiscardBar/HBox/CancelDiscardBtn
 
 # Диалоговые окна
 @onready var pay_dialog: PanelContainer = $PaymentDialog
@@ -87,6 +90,7 @@ var selected_discard_ids: Array = []
 
 var opp_slot_views: Array[SlotView] = []
 var player_slot_views: Array[SlotView] = []
+var hand_card_views: Array[CardView] = []
 
 # Стили для шагов таймлайна
 var step_active_style: StyleBoxFlat
@@ -102,6 +106,10 @@ func _ready() -> void:
 	
 	_setup_timeline_styles()
 	
+	rules_btn.pressed.connect(func(): rules_modal.visible = not rules_modal.visible)
+	close_rules_btn.pressed.connect(func(): rules_modal.visible = false)
+	menu_btn.pressed.connect(_on_exit_to_lobby_pressed)
+	
 	end_turn_btn.pressed.connect(_on_end_turn_pressed)
 	discard_mode_btn.pressed.connect(_on_discard_mode_pressed)
 	confirm_discard_btn.pressed.connect(_on_confirm_discard_pressed)
@@ -114,6 +122,9 @@ func _ready() -> void:
 	restart_btn.pressed.connect(_on_restart_pressed)
 	exit_to_lobby_btn.pressed.connect(_on_exit_to_lobby_pressed)
 	
+	hand_container.resized.connect(_layout_hand_fan)
+	
+	rules_modal.visible = false
 	pay_dialog.visible = false
 	game_over_panel.visible = false
 	target_hint_label.visible = false
@@ -124,7 +135,6 @@ func _ready() -> void:
 	var gm = get_node_or_null("/root/Main/GameManager") as GameManager
 	if gm:
 		gm.state_updated.connect(_on_game_state_updated)
-		gm.log_message_added.connect(_on_log_message_added)
 		gm.combat_fx_requested.connect(_on_combat_fx_requested)
 		gm.draw_card_fx_requested.connect(_on_draw_card_fx_requested)
 		gm.summon_fx_requested.connect(_on_summon_fx_requested)
@@ -218,7 +228,6 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	var turn_in_cycle = state.get("turn_in_cycle", 1)
 	var round_num = state.get("round", 1)
 	
-	# Если ход сменился, а мы были в режиме сброса — выходим
 	if not is_my_turn and is_in_discard_mode:
 		_exit_discard_mode()
 	
@@ -265,10 +274,8 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	var d3 = "●" if turn_in_cycle >= 3 else "○"
 	cycle_progress_label.text = "[%s Ход 1] ➔ [%s Ход 2] ➔ [%s Ход 3] ➔ ⚔️ БОЙ" % [d1, d2, d3]
 	
-	# Обновление карточек очереди ходов в правом сайдбаре
 	_update_turn_queue(state, turn_in_cycle)
 	
-	# Кнопка замены карт
 	var has_discarded = my_data.get("has_discarded_this_turn", false)
 	if not is_in_discard_mode:
 		discard_mode_btn.disabled = not is_my_turn or has_discarded or my_data.get("hand", []).is_empty()
@@ -279,7 +286,6 @@ func _on_game_state_updated(state: Dictionary) -> void:
 			discard_mode_btn.text = "Замена карт 🔄 (1 раз в ход)"
 			discard_mode_btn.modulate = Color("#ced4da")
 	
-	# Баннер в центре и кнопка завершения хода
 	if state.phase != "GAME_OVER":
 		game_over_panel.visible = false
 	if state.phase == "PLANNING":
@@ -325,11 +331,8 @@ func _on_game_state_updated(state: Dictionary) -> void:
 		var eff_stats = gm.get_effective_stats(local_player_id, i) if gm else {}
 		player_slot_views[i].update_creature(creature, eff_stats, is_my_turn and not is_in_discard_mode, is_targeting_slot)
 		
-	# 5. Обновление карт в руке
+	# 5. Обновление веера карт в руке
 	_update_hand(my_data.get("hand", []), my_data.get("mana", 0), my_data.get("souls", 0), is_my_turn)
-	
-	# 6. Обновление лога
-	_render_log(state.get("battle_log", []))
 
 func _update_turn_queue(state: Dictionary, cur_turn: int) -> void:
 	var starter_id = state.get("cycle_starter_id", state.get("p1_id", 1))
@@ -349,7 +352,6 @@ func _update_turn_queue(state: Dictionary, cur_turn: int) -> void:
 	
 	var is_battle = (state.phase == "BATTLE")
 	
-	# Шаг 1
 	if is_battle or cur_turn > 1:
 		step1_status.text = "Завершён ✓"
 		step1_status.modulate = Color("#868e96")
@@ -363,7 +365,6 @@ func _update_turn_queue(state: Dictionary, cur_turn: int) -> void:
 		step1_status.modulate = Color("#adb5bd")
 		step1_panel.add_theme_stylebox_override("panel", step_wait_style)
 
-	# Шаг 2
 	if is_battle or cur_turn > 2:
 		step2_status.text = "Завершён ✓"
 		step2_status.modulate = Color("#868e96")
@@ -377,7 +378,6 @@ func _update_turn_queue(state: Dictionary, cur_turn: int) -> void:
 		step2_status.modulate = Color("#adb5bd")
 		step2_panel.add_theme_stylebox_override("panel", step_wait_style)
 
-	# Шаг 3
 	if is_battle:
 		step3_status.text = "Завершён ✓"
 		step3_status.modulate = Color("#868e96")
@@ -391,11 +391,67 @@ func _update_turn_queue(state: Dictionary, cur_turn: int) -> void:
 		step3_status.modulate = Color("#adb5bd")
 		step3_panel.add_theme_stylebox_override("panel", step_wait_style)
 
-	# Фаза боя
 	if is_battle:
 		combat_step_box.add_theme_stylebox_override("panel", step_combat_active_style)
 	else:
 		combat_step_box.add_theme_stylebox_override("panel", step_combat_wait_style)
+
+# --- ВЕЕР КАРТ В РУКЕ ---
+func _update_hand(hand_cards: Array, cur_mana: int, cur_souls: int, is_my_turn: bool) -> void:
+	for c in hand_container.get_children():
+		c.queue_free()
+	hand_card_views.clear()
+		
+	for card in hand_cards:
+		var can_play = is_my_turn and not is_in_discard_mode and _can_afford(card, cur_mana, cur_souls)
+		var is_selected_discard = selected_discard_ids.has(card.inst_id)
+		
+		var cv = CARD_VIEW_SCENE.instantiate() as CardView
+		cv.use_fan_hover = true
+		hand_container.add_child(cv)
+		cv.setup(card, can_play, is_in_discard_mode, is_selected_discard)
+		cv.card_clicked.connect(_on_card_clicked)
+		cv.discard_toggled.connect(_on_card_discard_toggled)
+		cv.drag_started.connect(_on_card_drag_started)
+		cv.drag_ended.connect(_on_card_drag_ended)
+		hand_card_views.append(cv)
+	
+	_layout_hand_fan()
+	_layout_hand_fan.call_deferred()
+
+func _layout_hand_fan() -> void:
+	var count = hand_card_views.size()
+	if count == 0:
+		return
+	
+	var area_w = hand_container.size.x
+	var area_h = hand_container.size.y
+	if area_w <= 10.0:
+		area_w = 1220.0
+	if area_h <= 10.0:
+		area_h = 360.0
+	
+	var card_w = 220.0
+	var card_h = 310.0
+	
+	var max_step = 198.0
+	var step_x = max_step
+	if count > 1:
+		step_x = minf(max_step, (area_w - card_w - 40.0) / float(count - 1))
+	
+	var center_x = area_w * 0.5
+	# Карты прижаты к нижнему краю экрана, оставляя сверху пространство для подъёма при наведении
+	var base_y = maxf(24.0, area_h - card_h + 12.0)
+	
+	for i in range(count):
+		var cv = hand_card_views[i]
+		if not is_instance_valid(cv):
+			continue
+		var t = float(i) - float(count - 1) * 0.5
+		var pos_x = center_x + t * step_x - card_w * 0.5
+		var pos_y = base_y + absf(t) * absf(t) * 7.0
+		var rot_deg = t * 3.8
+		cv.set_fan_pose(Vector2(pos_x, pos_y), rot_deg, i)
 
 # Пошаговая визуализация ударов и урона
 func _on_combat_fx_requested(slot_idx: int, clash_data: Dictionary) -> void:
@@ -419,16 +475,16 @@ func _on_combat_fx_requested(slot_idx: int, clash_data: Dictionary) -> void:
 		var my_dmg = clash_data.c1_dmg if is_p1 else clash_data.c2_dmg
 		var opp_dmg = clash_data.c2_dmg if is_p1 else clash_data.c1_dmg
 		
-		_spawn_floating_text("-%d ❤️" % opp_dmg, Color("#ff6b6b"), o_slot.global_position + Vector2(70, 30))
-		_spawn_floating_text("-%d ❤️" % my_dmg, Color("#ff6b6b"), p_slot.global_position + Vector2(70, 30))
+		_spawn_floating_text("-%d ❤️" % opp_dmg, Color("#ff6b6b"), o_slot.global_position + Vector2(78, 35))
+		_spawn_floating_text("-%d ❤️" % my_dmg, Color("#ff6b6b"), p_slot.global_position + Vector2(78, 35))
 		
 		var my_died = clash_data.c1_died if is_p1 else clash_data.c2_died
 		var opp_died = clash_data.c2_died if is_p1 else clash_data.c1_died
 		
 		if my_died:
-			_spawn_floating_text("💀 ПАЛ! (+1 Душа)", Color("#38d9a9"), p_slot.global_position + Vector2(70, 80))
+			_spawn_floating_text("💀 ПАЛ! (+1 Душа)", Color("#38d9a9"), p_slot.global_position + Vector2(78, 90))
 		if opp_died:
-			_spawn_floating_text("💀 ПАЛ! (+1 Душа)", Color("#38d9a9"), o_slot.global_position + Vector2(70, 80))
+			_spawn_floating_text("💀 ПАЛ! (+1 Душа)", Color("#38d9a9"), o_slot.global_position + Vector2(78, 90))
 			
 	elif (is_p1 and clash_data.direct_p1_dmg > 0) or (not is_p1 and clash_data.direct_p2_dmg > 0):
 		var dmg = clash_data.direct_p1_dmg if is_p1 else clash_data.direct_p2_dmg
@@ -446,10 +502,10 @@ func _on_combat_fx_requested(slot_idx: int, clash_data: Dictionary) -> void:
 
 func _on_draw_card_fx_requested(player_id: int, card_name: String) -> void:
 	if player_id == local_player_id:
-		var deck_pos = $MainHBox/CenterArena/PlayerBoardArea/PlayerDeck.global_position + Vector2(48, 24)
+		var deck_pos = $CenterArena/PlayerBoardArea/PlayerDeck.global_position + Vector2(52, 26)
 		_spawn_floating_text("+1 🎴 %s" % card_name, Color("#4dabf7"), deck_pos)
 	else:
-		var deck_pos = $MainHBox/CenterArena/OpponentBoardArea/OppDeck.global_position + Vector2(48, 24)
+		var deck_pos = $CenterArena/OpponentBoardArea/OppDeck.global_position + Vector2(52, 26)
 		_spawn_floating_text("+1 🎴 Оппонент взял карту", Color("#ffd43b"), deck_pos, 1.25)
 
 func _on_summon_fx_requested(player_id: int, slot_idx: int, card_name: String, extra_text: String) -> void:
@@ -464,12 +520,12 @@ func _on_summon_fx_requested(player_id: int, slot_idx: int, card_name: String, e
 	var label_txt = prefix + card_name
 	if extra_text != "":
 		label_txt += " (%s)" % extra_text
-	_spawn_floating_text(label_txt, col, slot.global_position + Vector2(70, 18), 1.35)
+	_spawn_floating_text(label_txt, col, slot.global_position + Vector2(78, 20), 1.35)
 	
 	if extra_text.begins_with("-2 ❤️"):
 		var target_slot = opp_slot_views[slot_idx] if is_mine else player_slot_views[slot_idx]
 		target_slot.play_hit_anim()
-		_spawn_floating_text("-2 ❤️", Color("#ff6b6b"), target_slot.global_position + Vector2(70, 36), 1.1)
+		_spawn_floating_text("-2 ❤️", Color("#ff6b6b"), target_slot.global_position + Vector2(78, 40), 1.1)
 
 func _on_sacrifice_fx_requested(player_id: int, slot_idx: int, card_name: String, souls_gain: int) -> void:
 	if slot_idx < 0 or slot_idx >= 5:
@@ -479,7 +535,7 @@ func _on_sacrifice_fx_requested(player_id: int, slot_idx: int, card_name: String
 	var souls_lbl = my_souls_label if is_mine else opp_souls_label
 	
 	slot.play_sacrifice_anim()
-	_spawn_floating_text("💀 ЖЕРТВА: %s!" % card_name, Color("#ff4d6d"), slot.global_position + Vector2(70, 42), 1.35)
+	_spawn_floating_text("💀 ЖЕРТВА: %s!" % card_name, Color("#ff4d6d"), slot.global_position + Vector2(78, 48), 1.35)
 	_spawn_floating_text("+%d 💀 Душ!" % souls_gain, Color("#b197fc"), souls_lbl.global_position + Vector2(45, -4), 1.35)
 
 func _on_action_banner_requested(_player_id: int, txt: String, accent_color: Color) -> void:
@@ -494,22 +550,6 @@ func _spawn_floating_text(txt: String, color: Color, pos: Vector2, duration: flo
 	var ft = FLOATING_TEXT_SCENE.instantiate() as FloatingText
 	add_child(ft)
 	ft.setup(txt, color, pos, duration)
-
-func _update_hand(hand_cards: Array, cur_mana: int, cur_souls: int, is_my_turn: bool) -> void:
-	for c in hand_container.get_children():
-		c.queue_free()
-		
-	for card in hand_cards:
-		var can_play = is_my_turn and not is_in_discard_mode and _can_afford(card, cur_mana, cur_souls)
-		var is_selected_discard = selected_discard_ids.has(card.inst_id)
-		
-		var cv = CARD_VIEW_SCENE.instantiate() as CardView
-		hand_container.add_child(cv)
-		cv.setup(card, can_play, is_in_discard_mode, is_selected_discard)
-		cv.card_clicked.connect(_on_card_clicked)
-		cv.discard_toggled.connect(_on_card_discard_toggled)
-		cv.drag_started.connect(_on_card_drag_started)
-		cv.drag_ended.connect(_on_card_drag_ended)
 
 func _can_afford(card: Dictionary, mana: int, souls: int) -> bool:
 	var mode = card.get("pay_mode", "MANA")
@@ -573,7 +613,6 @@ func _on_confirm_discard_pressed() -> void:
 
 # --- ПЕРЕТАСКИВАНИЕ, ВЫБОР И РОЗЫГРЫШ КАРТЫ ---
 func _on_card_drag_started(_card_data: Dictionary) -> void:
-	# Снимаем клик-таргетинг, если игрок решил сразу перетащить карту на слот
 	if is_targeting_slot:
 		is_targeting_slot = false
 		target_hint_label.visible = false
@@ -665,7 +704,6 @@ func _confirm_payment(choice: String) -> void:
 	pay_dialog.visible = false
 	selected_payment_mode = choice
 	
-	# Если карту перетащили прямо на конкретный слот — призываем немедленно!
 	if pending_drop_slot_idx != -1 and not selected_card_for_play.is_empty():
 		var card_id = selected_card_for_play.inst_id
 		var drop_slot = pending_drop_slot_idx
@@ -718,18 +756,6 @@ func _on_end_turn_pressed() -> void:
 	var gm = get_node_or_null("/root/Main/GameManager")
 	if gm:
 		gm.rpc_id(1, "rpc_request_end_turn")
-
-func _render_log(logs: Array) -> void:
-	var bbcode = ""
-	for line in logs:
-		bbcode += line + "\n"
-	battle_log_text.text = bbcode
-	battle_log_text.scroll_to_line(battle_log_text.get_line_count())
-
-func _on_log_message_added(_msg: String) -> void:
-	var gm = get_node_or_null("/root/Main/GameManager") as GameManager
-	if gm:
-		_render_log(gm.game_state.get("battle_log", []))
 
 func _show_game_over(state: Dictionary) -> void:
 	pay_dialog.visible = false
