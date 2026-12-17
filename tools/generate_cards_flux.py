@@ -83,9 +83,9 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 410107,
+        "seed": 510107,
         "prompt": STYLE_PREFIX
-        + "A haunting 90s anime translucent ghostly maiden phantom spirit made of glowing lavender mist and tattered sheer violet silk, pale ethereal human face with sorrowful luminous eyes, long floating spectral hair and misty phantom hands reaching gently toward a tiny golden soul ember, midnight twilight void.",
+        + "Ominous billowing dark pitch-black and deep violet smoke clouds swirling inside a freezing cursed corridor, a terrifying shapeless dark shadow phantom made purely of dense curling smoke tendrils and two faint sinister glowing pale slits in the darkness, oppressive dread nightmare atmosphere, Berserk eclipse darkness.",
     },
     "mana_wraith": {
         "dir": CARDS_OUT_DIR,
@@ -142,6 +142,54 @@ ASSETS = {
         "seed": 277101,
         "prompt": STYLE_PREFIX
         + "Medium wide shot with headroom above crown, an imposing undead Bone King lich sitting imperiously on a massive dark throne built of skulls and spines, full spiky golden crown visible with empty space above it, tattered crimson royal cloak, glowing icy cyan eyes, gripping a skeletal scepter inside a vast shadowy obsidian cathedral.",
+    },
+    "hand_archivist": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 510114,
+        "prompt": STYLE_PREFIX
+        + "A mysterious blindfolded dark occultist prophet wearing heavy black layered vestments, levitating five glowing runed spell scrolls and arcane pages swirling in a circle around his hands, eerie indigo candlelight in a dark library.",
+    },
+    "lesser_lich": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 510115,
+        "prompt": STYLE_PREFIX
+        + "A gaunt undead lesser lich apprentice rising back up from purple ashes with a cracked silver circlet and glowing violet phylactery amulet around his neck, tattered dark robes, pale turquoise eyes, ghostly rebirth aura.",
+    },
+    "doom_herald": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 510116,
+        "prompt": STYLE_PREFIX
+        + "A shrouded phantom omen spirit in tattered charcoal veil holding an ornate cracked hourglass and glowing spectral lantern, faint silver moths scattering into mist, melancholic gothic atmosphere.",
+    },
+    "ash_martyr": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 510117,
+        "prompt": STYLE_PREFIX
+        + "A wild fanatical undead zealot wreathed in violent crimson-orange cursed flames and dark ash, clutching a volatile glowing blood-rune brazier bomb, lunging forward amidst exploding sparks and smoke.",
+    },
+    "mist_reaper": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 510118,
+        "prompt": STYLE_PREFIX
+        + "A towering spectral mist reaper phantom cloaked in swirling pale gray-blue fog, wielding a colossal curved scythe forged from solid condensed moonlight, flanked by faint shadowy wraith silhouettes rising from the mist.",
+    },
+    "bone_devourer": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 510119,
+        "prompt": STYLE_PREFIX
+        + "A grotesque massive fleshy horror beast of the crypt with gaping vertical maw lined with jagged teeth, swallowing whole skeletal shields and femurs inside a dark blood-stained cavern, gruesome Berserk monster style.",
     },
     "card_back": {
         "dir": UI_OUT_DIR,

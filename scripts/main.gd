@@ -33,6 +33,59 @@ func _ready() -> void:
 		call_deferred("_run_headless_wraith_test")
 	elif OS.get_cmdline_user_args().has("--test-bugs"):
 		call_deferred("_run_headless_bugs_test")
+	elif OS.get_cmdline_user_args().has("--test-new6"):
+		call_deferred("_run_headless_new6_test")
+
+func _run_headless_new6_test() -> void:
+	game_manager.start_match(1, "P1", 2, "P2", true)
+	var p1 = game_manager.game_state.players[1]
+	var p2 = game_manager.game_state.players[2]
+
+	# 1. Архивариус Мглы: урон = числу карт в руке (в начале 3 карты)
+	p1.board[0] = game_manager._create_board_creature("hand_archivist", 1)
+	assert(game_manager.get_effective_stats(1, 0).atk == p1.hand.size(), "Archivist atk != hand size")
+
+	# 2. Жнец Туманов: +1 за каждого другого Призрака (p2.board[1] whisper, p1.board[2] mana_wraith -> +2 => 1 + 2 = 3)
+	p1.board[1] = game_manager._create_board_creature("mist_reaper", 1)
+	p1.board[2] = game_manager._create_board_creature("mana_wraith", 1)
+	p2.board[1] = game_manager._create_board_creature("whisper_of_darkness", 2)
+	assert(game_manager.get_effective_stats(1, 1).atk == 3, "Mist reaper ghost count mismatch")
+
+	# 3. Низший Лич: после смерти возвращается в руку
+	p1.board[3] = game_manager._create_board_creature("lesser_lich", 1)
+	var hand_before = p1.hand.size()
+	game_manager._kill_creature(1, 3, "тест")
+	assert(p1.board[3] == null and p1.hand.size() == hand_before + 1 and p1.hand.back().card_id == "lesser_lich", "Lesser lich did not return to hand")
+
+	# 4. Вестник Рока: после смерти даёт +2 карты
+	hand_before = p1.hand.size()
+	p1.board[3] = game_manager._create_board_creature("doom_herald", 1)
+	game_manager._kill_creature(1, 3, "тест")
+	assert(p1.hand.size() == hand_before + 2, "Doom herald did not draw 2 cards")
+
+	# 5. Смертник Праха: при выходе убивает любого врага напротив и гибнет сам
+	p1.mana = 10
+	p2.board[4] = game_manager._create_board_creature("death_knight", 2)
+	var martyr = CardDatabase.get_card("ash_martyr")
+	martyr["inst_id"] = 777
+	martyr["card_id"] = "ash_martyr"
+	p1.hand.append(martyr)
+	game_manager.rpc_request_play_card(777, 4, "MANA")
+	assert(p2.board[4] == null and p1.board[4] == null, "Ash martyr did not mutually destroy")
+
+	# 6. Падальщик Склепа: убивает всех Скелетов на доске и даёт +2 HP за каждого (2 скелета -> 3 + 4 = 7 HP)
+	p1.board[3] = game_manager._create_board_creature("bone_vessel", 1)
+	p2.board[3] = game_manager._create_board_creature("bone_servant", 2)
+	var dev = CardDatabase.get_card("bone_devourer")
+	dev["inst_id"] = 778
+	dev["card_id"] = "bone_devourer"
+	p1.hand.append(dev)
+	game_manager.rpc_request_play_card(778, 4, "MANA")
+	assert(p1.board[3] == null and p2.board[3] == null, "Skeletons were not devoured")
+	assert(p1.board[4] != null and p1.board[4].current_hp == 7, "Bone devourer HP bonus wrong")
+
+	print("ALL_6_NEW_CARDS_MECHANICS_OK count=", CardDatabase.CARDS.size())
+	get_tree().quit(0)
 
 func _run_headless_bugs_test() -> void:
 	# 1. Тест жертвы Кучки Костей (не должна оставлять пустой невидимый слот!)

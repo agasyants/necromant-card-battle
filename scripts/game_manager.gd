@@ -198,6 +198,19 @@ func get_effective_stats(player_id: int, slot_idx: int) -> Dictionary:
 	if c.card_id == "bone_golem":
 		atk += p.graveyard_count
 	
+	# Архивариус Мглы: урон равен количеству карт в вашей руке
+	if c.card_id == "hand_archivist":
+		atk += p.hand.size()
+	
+	# Жнец Туманов: +1 к урону за каждого другого Призрака на всей доске
+	if c.card_id == "mist_reaper":
+		for pid in game_state.players.keys():
+			var pl = game_state.players[pid]
+			for s_idx in range(pl.board.size()):
+				var sc = pl.board[s_idx]
+				if sc != null and sc.category == "Призрак" and not (pid == player_id and s_idx == slot_idx):
+					atk += 1
+	
 	# Король Костей: если есть на столе, все союзные скелеты получают +1 к силе
 	var has_king = false
 	for slot in p.board:
@@ -319,6 +332,33 @@ func _trigger_on_play(player_id: int, slot_idx: int, creature: Dictionary) -> St
 		p.souls += 1
 		_add_log("[color=#ff8787]Рыцарь Смерти дарует +1 душу при выходе![/color]")
 		fx_note = "+1 душа"
+	elif creature.card_id == "ash_martyr":
+		var opp_c = opp.board[slot_idx]
+		if opp_c != null:
+			var victim_name = opp_c.name
+			_kill_creature(opp_id, slot_idx, "от Смертника Праха")
+			_kill_creature(player_id, slot_idx, "самопожертвование")
+			_check_win_condition()
+			_add_log("[color=#ff6b6b]Смертник Праха забирает с собой %s![/color]" % victim_name)
+			fx_note = "уничтожил %s" % victim_name
+	elif creature.card_id == "bone_devourer":
+		var devoured = 0
+		for pid in [player_id, opp_id]:
+			var pl = game_state.players[pid]
+			for s_idx in range(SLOTS_COUNT):
+				if pid == player_id and s_idx == slot_idx:
+					continue
+				var target_c = pl.board[s_idx]
+				if target_c != null and target_c.category == "Скелет":
+					devoured += 1
+					_kill_creature(pid, s_idx, "пожран Падальщиком")
+		if devoured > 0:
+			var hp_bonus = devoured * 2
+			creature.base_hp += hp_bonus
+			creature.current_hp += hp_bonus
+			_check_win_condition()
+			_add_log("[color=#ff8787]Падальщик Склепа поглощает %d скелетов (+%d HP)![/color]" % [devoured, hp_bonus])
+			fx_note = "+%d HP (%d скел.)" % [hp_bonus, devoured]
 	return fx_note
 
 # Механика замены/сброса карт из руки с мгновенным добором новых
@@ -439,6 +479,22 @@ func _kill_creature(player_id: int, slot_idx: int, cause: String = "") -> void:
 	elif c.card_id == "heap_of_bones":
 		p.board[slot_idx] = _create_board_creature("bone_servant", player_id)
 		_add_log("[color=#adb5bd]Из обломков Кучки Костей собирается Костяной Слуга (1/1)![/color]")
+	elif c.card_id == "lesser_lich":
+		if p.hand.size() < 7:
+			var template = CardDatabase.get_card("lesser_lich")
+			template["inst_id"] = next_instance_id
+			template["card_id"] = "lesser_lich"
+			template["id"] = "lesser_lich"
+			next_instance_id += 1
+			p.hand.append(template)
+			_add_log("[color=#b197fc]Филактерия возвращает Низшего Лича в руку %s![/color]" % p.name)
+		else:
+			p.deck.insert(0, "lesser_lich")
+			_add_log("[color=#b197fc]Рука %s полна — Низший Лич ложится на верх колоды![/color]" % p.name)
+	elif c.card_id == "doom_herald":
+		_add_log("[color=#74c0fc]Вестник Рока приносит 2 карты игроку %s![/color]" % p.name)
+		_draw_card(player_id)
+		_draw_card(player_id)
 	elif c.card_id == "crypt_ghoul":
 		var opp_id = _get_opponent_id(player_id)
 		var opp = game_state.players[opp_id]

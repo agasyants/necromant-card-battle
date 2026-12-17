@@ -100,8 +100,10 @@ func _take_turn() -> void:
 			break
 		
 		playable_cards.sort_custom(func(a, b):
-			var bonus_a = 3 if (a.id == "mana_obelisk" or a.id == "bone_alchemist") else (2 if a.id == "mana_wraith" else 0)
-			var bonus_b = 3 if (b.id == "mana_obelisk" or b.id == "bone_alchemist") else (2 if b.id == "mana_wraith" else 0)
+			var bonus_a = 3 if (a.id == "mana_obelisk" or a.id == "bone_alchemist") else (2 if a.id in ["mana_wraith", "doom_herald", "lesser_lich"] else 0)
+			var bonus_b = 3 if (b.id == "mana_obelisk" or b.id == "bone_alchemist") else (2 if b.id in ["mana_wraith", "doom_herald", "lesser_lich"] else 0)
+			if a.id == "hand_archivist": bonus_a += maxi(0, hand.size() - 1)
+			if b.id == "hand_archivist": bonus_b += maxi(0, hand.size() - 1)
 			var val_a = a.attack * 2 + a.health + a.mana_cost + a.soul_cost + bonus_a
 			var val_b = b.attack * 2 + b.health + b.mana_cost + b.soul_cost + bonus_b
 			return val_a > val_b
@@ -149,6 +151,20 @@ func _can_afford(card: Dictionary, mana: int, souls: int) -> bool:
 	return false
 
 func _choose_best_slot(empty_slots: Array[int], opp_board: Array, chosen_card: Dictionary = {}) -> int:
+	var cid = chosen_card.get("id", "")
+	# Смертник Праха охотится на самое сильное вражеское существо
+	if cid == "ash_martyr":
+		var best_slot = -1
+		var best_threat = -1
+		for slot_idx in empty_slots:
+			if slot_idx < opp_board.size() and opp_board[slot_idx] != null:
+				var threat = opp_board[slot_idx].base_atk * 2 + opp_board[slot_idx].current_hp
+				if threat > best_threat:
+					best_threat = threat
+					best_slot = slot_idx
+		if best_slot != -1:
+			return best_slot
+
 	var card_atk = chosen_card.get("attack", 1)
 	# Если карта защитная (0 атаки), ставим её напротив сильного врага или в пустой слот
 	if card_atk == 0:
