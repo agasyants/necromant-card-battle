@@ -5,6 +5,7 @@ signal slot_selected(slot_idx: int)
 signal sacrifice_clicked(slot_idx: int)
 signal card_dropped(slot_idx: int, card_data: Dictionary)
 
+@onready var margin_box: MarginContainer = $Margin
 @onready var title_label: Label = $Margin/VBox/TitleLabel
 @onready var art_texture: TextureRect = $Margin/VBox/ArtTexture
 @onready var stats_row: HBoxContainer = $Margin/VBox/StatsRow
@@ -21,6 +22,7 @@ var creature_data: Variant = null
 var _is_drag_highlighted: bool = false
 var _is_drag_hovered: bool = false
 var _is_sacrificing: bool = false
+var _sacrificing_inst_id: int = -1
 var _anim_tween: Tween = null
 
 var empty_style: StyleBoxFlat
@@ -169,6 +171,9 @@ func _reset_visual_transform() -> void:
 		_anim_tween = null
 	scale = Vector2.ONE
 	modulate = Color.WHITE
+	if margin_box:
+		margin_box.scale = Vector2.ONE
+		margin_box.modulate = Color.WHITE
 	z_index = 0
 
 func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool, is_targeting: bool) -> void:
@@ -176,6 +181,7 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 
 	if creature == null:
 		_is_sacrificing = false
+		_sacrificing_inst_id = -1
 		_reset_visual_transform()
 		tooltip_text = ""
 		var numeral = ROMAN[slot_index] if slot_index >= 0 and slot_index < ROMAN.size() else str(slot_index + 1)
@@ -197,9 +203,12 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		else:
 			action_btn.visible = false
 	else:
+		var incoming_id = int(creature.get("inst_id", -1))
+		if _is_sacrificing and incoming_id != _sacrificing_inst_id:
+			_is_sacrificing = false
+			_sacrificing_inst_id = -1
 		if not _is_sacrificing:
-			modulate = Color.WHITE
-			scale = Vector2.ONE
+			_reset_visual_transform()
 		_is_drag_highlighted = false
 		_is_drag_hovered = false
 		title_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -260,19 +269,30 @@ func play_summon_anim() -> void:
 	)
 
 func play_sacrifice_anim() -> void:
-	_is_sacrificing = true
 	_reset_visual_transform()
+	_is_sacrificing = true
+	_sacrificing_inst_id = int(creature_data.get("inst_id", -1)) if typeof(creature_data) == TYPE_DICTIONARY else -1
+	action_btn.disabled = true
 	pivot_offset = size * 0.5
+	if margin_box:
+		margin_box.pivot_offset = margin_box.size * 0.5
 	z_index = 25
 	add_theme_stylebox_override("panel", sacrifice_focus_style)
 
+	# Анимируем внутренности слота ($Margin), чтобы сам каменный слот никогда не исчезал в пустую дыру
+	var target: Control = margin_box if margin_box else self
 	_anim_tween = create_tween()
-	_anim_tween.tween_property(self, "scale", Vector2(1.1, 1.1), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_anim_tween.parallel().tween_property(self, "modulate", Color(1.2, 0.55, 0.55, 1.0), 0.16)
-	_anim_tween.tween_property(self, "scale", Vector2(0.95, 0.95), 0.16)
-	_anim_tween.tween_property(self, "scale", Vector2(1.04, 1.04), 0.14)
-	_anim_tween.tween_property(self, "scale", Vector2(0.68, 0.68), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_anim_tween.parallel().tween_property(self, "modulate", Color(0.7, 0.25, 0.25, 0.0), 0.45)
+	_anim_tween.tween_property(target, "scale", Vector2(1.08, 1.08), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_anim_tween.parallel().tween_property(target, "modulate", Color(1.25, 0.5, 0.5, 1.0), 0.14)
+	_anim_tween.tween_property(target, "scale", Vector2(0.95, 0.95), 0.14)
+	_anim_tween.tween_property(target, "scale", Vector2(1.03, 1.03), 0.12)
+	_anim_tween.tween_property(target, "scale", Vector2(0.65, 0.65), 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_anim_tween.parallel().tween_property(target, "modulate", Color(0.7, 0.25, 0.25, 0.0), 0.42)
+	_anim_tween.chain().tween_callback(func():
+		_is_sacrificing = false
+		_sacrificing_inst_id = -1
+		_reset_visual_transform()
+	)
 
 func set_combat_focus(active: bool) -> void:
 	if _is_sacrificing:

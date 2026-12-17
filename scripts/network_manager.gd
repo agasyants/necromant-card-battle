@@ -134,7 +134,7 @@ func disconnect_game() -> void:
 	if peer:
 		peer.close()
 		peer = null
-	multiplayer.multiplayer_peer = null
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	players.clear()
 	is_host = false
 

@@ -31,6 +31,51 @@ func _ready() -> void:
 		call_deferred("_run_headless_ai_smoke_test")
 	elif OS.get_cmdline_user_args().has("--test-wraith"):
 		call_deferred("_run_headless_wraith_test")
+	elif OS.get_cmdline_user_args().has("--test-bugs"):
+		call_deferred("_run_headless_bugs_test")
+
+func _run_headless_bugs_test() -> void:
+	# 1. Тест жертвы Кучки Костей (не должна оставлять пустой невидимый слот!)
+	_on_play_ai_selected("Тест")
+	var p1 = game_manager.game_state.players[1]
+	p1.mana = 5
+	var heap = CardDatabase.get_card("heap_of_bones")
+	heap["inst_id"] = 999
+	heap["card_id"] = "heap_of_bones"
+	p1.hand.append(heap)
+	game_manager._broadcast_state()
+	await get_tree().process_frame
+	current_game_table._on_card_dropped_on_slot(2, heap)
+	await get_tree().process_frame
+	assert(p1.board[2] != null and p1.board[2].card_id == "heap_of_bones", "Heap not placed")
+	current_game_table._on_sacrifice_clicked(2)
+	await get_tree().create_timer(1.25).timeout
+	var sv2 = current_game_table.player_slot_views[2]
+	assert(p1.board[2] != null and p1.board[2].card_id == "bone_servant", "Servant not spawned")
+	assert(sv2.modulate.a > 0.99 and sv2.margin_box.modulate.a > 0.99 and sv2.art_texture.visible, "Slot 2 became invisible!")
+	print("BUG1_SACRIFICE_HEAP_VISIBLE_OK servant=", p1.board[2].name)
+
+	# 2. Тест выхода в меню (даже с NetworkManager.disconnect_game + во время хода ИИ!) и повторного входа
+	current_game_table._on_end_turn_pressed() # Начался ход ИИ
+	await get_tree().create_timer(0.2).timeout
+	NetworkManager.disconnect_game() # Симулируем сброс пира как в мультиплеере/меню
+	current_game_table._on_exit_to_lobby_pressed()
+	await get_tree().process_frame
+	_on_play_ai_selected("ТестПовтор")
+	await get_tree().process_frame
+	var p1_new = game_manager.game_state.players[1]
+	var vessel = CardDatabase.get_card("bone_vessel")
+	vessel["inst_id"] = 888
+	vessel["card_id"] = "bone_vessel"
+	p1_new.hand.append(vessel)
+	game_manager._broadcast_state()
+	await get_tree().process_frame
+	current_game_table._on_card_dropped_on_slot(0, vessel)
+	await get_tree().process_frame
+	assert(p1_new.board[0] != null and p1_new.board[0].card_id == "bone_vessel", "Cannot play card after returning to menu!")
+	assert(current_game_table.player_slot_views[0].creature_data != null, "Slot view did not update after re-entry!")
+	print("BUG2_MENU_REENTRY_PLAY_OK slot0=", p1_new.board[0].name)
+	get_tree().quit(0)
 
 func _run_headless_wraith_test() -> void:
 	game_manager.start_match(1, "P1", 2, "P2", true)
@@ -138,14 +183,18 @@ func load_game_scene() -> void:
 
 func _load_game_table() -> void:
 	if current_game_table != null:
+		remove_child(current_game_table)
 		current_game_table.queue_free()
+		current_game_table = null
 		
 	current_game_table = GAME_TABLE_SCENE.instantiate() as GameTable
 	add_child(current_game_table)
 	current_game_table.leave_to_lobby_requested.connect(_return_to_menu)
 
 func _return_to_menu() -> void:
+	game_manager.stop_match()
 	if current_game_table != null:
+		remove_child(current_game_table)
 		current_game_table.queue_free()
 		current_game_table = null
 	main_menu.visible = true

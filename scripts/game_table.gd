@@ -835,12 +835,23 @@ func _on_card_discard_toggled(card_inst_id: int, is_selected: bool) -> void:
 	discard_info_label.text = "Выбрано для замены: %d карт" % selected_discard_ids.size()
 	confirm_discard_btn.disabled = selected_discard_ids.is_empty()
 
+func _send_gm(method: String, args: Array = []) -> void:
+	var gm = get_node_or_null("/root/Main/GameManager") as GameManager
+	if not gm:
+		return
+	if gm.is_ai_mode:
+		gm.callv(method, args)
+	else:
+		match args.size():
+			0: gm.rpc_id(1, method)
+			1: gm.rpc_id(1, method, args[0])
+			2: gm.rpc_id(1, method, args[0], args[1])
+			3: gm.rpc_id(1, method, args[0], args[1], args[2])
+
 func _on_confirm_discard_pressed() -> void:
 	if selected_discard_ids.is_empty():
 		return
-	var gm = get_node_or_null("/root/Main/GameManager")
-	if gm:
-		gm.rpc_id(1, "rpc_request_discard_cards", selected_discard_ids)
+	_send_gm("rpc_request_discard_cards", [selected_discard_ids])
 	_exit_discard_mode()
 
 # --- ПЕРЕТАСКИВАНИЕ, ВЫБОР И РОЗЫГРЫШ КАРТЫ ---
@@ -940,9 +951,7 @@ func _confirm_payment(choice: String) -> void:
 		var card_id = selected_card_for_play.inst_id
 		var drop_slot = pending_drop_slot_idx
 		_cancel_selection()
-		var gm_drop = get_node_or_null("/root/Main/GameManager")
-		if gm_drop:
-			gm_drop.rpc_id(1, "rpc_request_play_card", card_id, drop_slot, choice)
+		_send_gm("rpc_request_play_card", [card_id, drop_slot, choice])
 		return
 	
 	is_targeting_slot = true
@@ -972,22 +981,15 @@ func _on_slot_selected(slot_idx: int) -> void:
 	var card_id = selected_card_for_play.inst_id
 	var pay_choice = selected_payment_mode
 	_cancel_selection()
-	
-	var gm = get_node_or_null("/root/Main/GameManager")
-	if gm:
-		gm.rpc_id(1, "rpc_request_play_card", card_id, slot_idx, pay_choice)
+	_send_gm("rpc_request_play_card", [card_id, slot_idx, pay_choice])
 
 func _on_sacrifice_clicked(slot_idx: int) -> void:
-	var gm = get_node_or_null("/root/Main/GameManager")
-	if gm:
-		gm.rpc_id(1, "rpc_request_sacrifice", slot_idx)
+	_send_gm("rpc_request_sacrifice", [slot_idx])
 
 func _on_end_turn_pressed() -> void:
 	_cancel_selection()
 	_exit_discard_mode()
-	var gm = get_node_or_null("/root/Main/GameManager")
-	if gm:
-		gm.rpc_id(1, "rpc_request_end_turn")
+	_send_gm("rpc_request_end_turn", [])
 
 func _show_game_over(state: Dictionary) -> void:
 	pay_dialog.visible = false
@@ -1040,7 +1042,8 @@ func _on_restart_pressed() -> void:
 			gm.rpc_id(1, "rpc_request_restart")
 
 func _on_exit_to_lobby_pressed() -> void:
-	NetworkManager.disconnect_game()
+	if not gm_is_ai():
+		NetworkManager.disconnect_game()
 	leave_to_lobby_requested.emit()
 
 func _get_opponent_id(state: Dictionary, my_id: int) -> int:

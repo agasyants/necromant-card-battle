@@ -41,6 +41,13 @@ func _ready() -> void:
 	add_child(ai_controller)
 	ai_controller.setup(self, 2)
 
+func stop_match() -> void:
+	_match_generation += 1
+	_is_animating_sacrifice = false
+	if ai_controller:
+		ai_controller.is_thinking = false
+	game_state.phase = "WAITING_PLAYERS"
+
 # Запуск матча
 func start_match(p1_id: int, p1_name: String, p2_id: int, p2_name: String, ai_mode: bool = false) -> void:
 	if not NetworkManager.is_host and not ai_mode:
@@ -48,6 +55,8 @@ func start_match(p1_id: int, p1_name: String, p2_id: int, p2_name: String, ai_mo
 	
 	_match_generation += 1
 	_is_animating_sacrifice = false
+	if ai_controller:
+		ai_controller.is_thinking = false
 	is_ai_mode = ai_mode
 	next_instance_id = 1
 	game_state.round = 1
@@ -104,6 +113,17 @@ func _draw_card_silent(player_id: int) -> void:
 	next_instance_id += 1
 	p.hand.append(template)
 
+func _emit_fx(method_name: String, args: Array = []) -> void:
+	if is_ai_mode:
+		callv(method_name, args)
+	else:
+		match args.size():
+			0: rpc(method_name)
+			1: rpc(method_name, args[0])
+			2: rpc(method_name, args[0], args[1])
+			3: rpc(method_name, args[0], args[1], args[2])
+			4: rpc(method_name, args[0], args[1], args[2], args[3])
+
 func _draw_card(player_id: int) -> void:
 	var p = game_state.players[player_id]
 	if p.deck.is_empty():
@@ -122,7 +142,7 @@ func _draw_card(player_id: int) -> void:
 	p.hand.append(template)
 	
 	_add_log("[color=#74c0fc]%s берет карту «%s» (в колоде: %d)[/color]" % [p.name, template.name, p.deck.size()])
-	rpc("play_draw_fx", player_id, template.name)
+	_emit_fx("play_draw_fx", [player_id, template.name])
 
 @rpc("authority", "call_local", "reliable")
 func play_draw_fx(player_id: int, card_name: String) -> void:
@@ -257,12 +277,12 @@ func rpc_request_play_card(card_inst_id: int, slot_idx: int, payment_choice: Str
 	
 	var extra_fx = _trigger_on_play(sender_id, slot_idx, creature)
 	_broadcast_state()
-	rpc("play_summon_fx", sender_id, slot_idx, creature.name, extra_fx)
+	_emit_fx("play_summon_fx", [sender_id, slot_idx, creature.name, extra_fx])
 	var accent = Color("#4dabf7") if sender_id == game_state.p1_id else Color("#ff8787")
 	var banner_msg = "%s выставляет «%s» в слот %d" % [p.name, creature.name, slot_idx + 1]
 	if extra_fx != "":
 		banner_msg += " (%s)" % extra_fx
-	rpc("play_action_banner", sender_id, banner_msg, accent)
+	_emit_fx("play_action_banner", [sender_id, banner_msg, accent])
 
 func _trigger_on_play(player_id: int, slot_idx: int, creature: Dictionary) -> String:
 	var opp_id = _get_opponent_id(player_id)
@@ -359,8 +379,8 @@ func rpc_request_discard_cards(card_inst_ids: Array) -> void:
 		", ".join(discarded_names)
 	])
 	
-	rpc("play_draw_fx", sender_id, "Замена: +%d" % count_to_draw)
-	rpc("play_action_banner", sender_id, "%s меняет %d карт(ы) из руки" % [p.name, count_to_draw], Color("#74c0fc"))
+	_emit_fx("play_draw_fx", [sender_id, "Замена: +%d" % count_to_draw])
+	_emit_fx("play_action_banner", [sender_id, "%s меняет %d карт(ы) из руки" % [p.name, count_to_draw], Color("#74c0fc")])
 	_broadcast_state()
 
 @rpc("any_peer", "call_local", "reliable")
@@ -388,16 +408,19 @@ func rpc_request_sacrifice(slot_idx: int) -> void:
 	
 	_is_animating_sacrifice = true
 	_add_log("[color=#ff6b6b]%s приносит в жертву %s (+%d душ)![/color]" % [p.name, c_name, souls_gain])
-	rpc("play_action_banner", sender_id, "%s приносит в жертву «%s» (+%d душ)!" % [p.name, c_name, souls_gain], Color("#ff6b6b"))
-	rpc("play_sacrifice_fx", sender_id, slot_idx, c_name, souls_gain)
+	_emit_fx("play_action_banner", [sender_id, "%s приносит в жертву «%s» (+%d душ)!" % [p.name, c_name, souls_gain], Color("#ff6b6b")])
+	_emit_fx("play_sacrifice_fx", [sender_id, slot_idx, c_name, souls_gain])
 	
-	await get_tree().create_timer(1.05).timeout
+	await get_tree().create_timer(0.95).timeout
 	_is_animating_sacrifice = false
 	if gen != _match_generation or game_state.phase != "PLANNING":
 		return
 	
+	var was_heap = (cid == "heap_of_bones")
 	_kill_creature(sender_id, slot_idx, "через жертву")
 	_broadcast_state()
+	if was_heap and p.board[slot_idx] != null:
+		_emit_fx("play_summon_fx", [sender_id, slot_idx, p.board[slot_idx].name, "из обломков"])
 
 func _kill_creature(player_id: int, slot_idx: int, cause: String = "") -> void:
 	var p = game_state.players[player_id]
@@ -443,7 +466,7 @@ func rpc_request_end_turn() -> void:
 	
 	if game_state.turn_in_cycle < TURNS_PER_CYCLE:
 		var prev_p = game_state.players[sender_id]
-		rpc("play_action_banner", sender_id, "%s завершает ход" % prev_p.name, Color("#adb5bd"))
+		_emit_fx("play_action_banner", [sender_id, "%s завершает ход" % prev_p.name, Color("#adb5bd")])
 		# Передаем ход оппоненту в рамках текущего цикла (ходы 1 -> 2 -> 3)
 		game_state.turn_in_cycle += 1
 		var next_player_id = _get_opponent_id(sender_id)
@@ -454,7 +477,7 @@ func rpc_request_end_turn() -> void:
 		_broadcast_state()
 	else:
 		# Наступил 3-й ход и он завершен -> ФАЗА БОЯ!
-		rpc("play_action_banner", sender_id, "Начинается ФАЗА БОЯ!", Color("#ffd43b"))
+		_emit_fx("play_action_banner", [sender_id, "Начинается ФАЗА БОЯ!", Color("#ffd43b")])
 		_resolve_combat_phase()
 
 # Пошаговое разрешение Фазы Боя
@@ -513,7 +536,7 @@ func _resolve_combat_phase() -> void:
 			clash_data.c1_died = c1_died
 			clash_data.c2_died = c2_died
 			
-			rpc("play_slot_combat_fx", slot, clash_data)
+			_emit_fx("play_slot_combat_fx", [slot, clash_data])
 			
 			# ВНИМАНИЕ: Смерть карты НЕ дает очков врагу! Очки — ТОЛЬКО прямой урон по склепу!
 			if c1_died and p1.board[slot] != null and p1.board[slot].inst_id == c1.inst_id:
@@ -532,7 +555,7 @@ func _resolve_combat_phase() -> void:
 				if c1.card_id == "mana_wraith":
 					p1.mana += s1.atk
 					_add_log("[color=#22b8cf]%s поглощает +%d маны из удара по склепу![/color]" % [c1.name, s1.atk])
-				rpc("play_slot_combat_fx", slot, clash_data)
+				_emit_fx("play_slot_combat_fx", [slot, clash_data])
 				
 		elif c2 != null and c1 == null:
 			var s2 = get_effective_stats(p2.id, slot)
@@ -543,7 +566,7 @@ func _resolve_combat_phase() -> void:
 				if c2.card_id == "mana_wraith":
 					p2.mana += s2.atk
 					_add_log("[color=#22b8cf]%s поглощает +%d маны из удара по склепу![/color]" % [c2.name, s2.atk])
-				rpc("play_slot_combat_fx", slot, clash_data)
+				_emit_fx("play_slot_combat_fx", [slot, clash_data])
 		
 		await get_tree().create_timer(0.85).timeout
 		if gen != _match_generation:
