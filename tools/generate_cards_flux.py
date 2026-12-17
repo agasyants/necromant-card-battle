@@ -51,9 +51,9 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 210103,
+        "seed": 310103,
         "prompt": STYLE_PREFIX
-        + "A hunched frail ragged skeletal servant acolyte wearing a torn moth-eaten dark hood, holding a small flickering rusted iron lantern in one bony hand and a tiny notched bone dagger in the other, timid crouching posture inside a dim crypt.",
+        + "A harmless timid scrawny little undead skeleton servant boy in oversized patched shabby brown cloak, awkwardly carrying a warm glowing little brass candle lantern and a tiny broom, nervous humble goofy expression, soft warm lantern glow in a cozy dim stone cellar, NOT menacing, weak comedic minion.",
     },
     "heap_of_bones": {
         "dir": CARDS_OUT_DIR,
@@ -83,17 +83,17 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 210107,
+        "seed": 410107,
         "prompt": STYLE_PREFIX
-        + "A clear distinct phantom wraith assassin silhouette draped in a tattered dark violet hooded cloak, two piercing glowing white eyes inside the shadow of the hood, reaching ghostly claw hands across eerie twilight mist toward a pale floating soul orb.",
+        + "A haunting 90s anime translucent ghostly maiden phantom spirit made of glowing lavender mist and tattered sheer violet silk, pale ethereal human face with sorrowful luminous eyes, long floating spectral hair and misty phantom hands reaching gently toward a tiny golden soul ember, midnight twilight void.",
     },
     "mana_wraith": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 210108,
+        "seed": 410108,
         "prompt": STYLE_PREFIX
-        + "A sleek spectral arcane phantom vampire in tattered midnight blue shroud and skeletal ribcage, draining ribbons of glowing sapphire mana energy into outstretched clawed hands, dark void background.",
+        + "An awe-inspiring celestial energy elemental phantom made purely of swirling sapphire light, plasma wisps, and translucent cobalt silk veils, wearing a sleek smooth featureless silver-blue mask with two bright glowing cyan eyes, floating serenely above crackling blue mana orbs.",
     },
     "crypt_ghoul": {
         "dir": CARDS_OUT_DIR,
