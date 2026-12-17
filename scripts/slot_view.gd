@@ -33,7 +33,7 @@ var drop_target_style: StyleBoxFlat
 var drop_hover_style: StyleBoxFlat
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(192, 216)
+	custom_minimum_size = Vector2(204, 286)
 	_set_children_mouse_ignore($Margin)
 	action_btn.pressed.connect(_on_action_pressed)
 	_setup_styles()
@@ -61,80 +61,80 @@ func _make_btn_style(bg: Color, border: Color) -> StyleBoxFlat:
 	s.border_width_right = 1
 	s.border_width_bottom = 1
 	s.border_color = border
-	s.corner_radius_top_left = 4
-	s.corner_radius_top_right = 4
-	s.corner_radius_bottom_left = 4
-	s.corner_radius_bottom_right = 4
+	s.corner_radius_top_left = 2
+	s.corner_radius_top_right = 2
+	s.corner_radius_bottom_left = 2
+	s.corner_radius_bottom_right = 2
 	return s
 
 func _style_action_btn() -> void:
-	action_btn.add_theme_stylebox_override("normal", _make_btn_style(Color("#221b22"), Color("#4a363c")))
-	action_btn.add_theme_stylebox_override("hover", _make_btn_style(Color("#322229"), Color("#7d4c55")))
-	action_btn.add_theme_stylebox_override("pressed", _make_btn_style(Color("#191318"), Color("#a85560")))
+	action_btn.add_theme_stylebox_override("normal", _make_btn_style(Color("#1b1717"), Color("#4d3b3b")))
+	action_btn.add_theme_stylebox_override("hover", _make_btn_style(Color("#291e1e"), Color("#875959")))
+	action_btn.add_theme_stylebox_override("pressed", _make_btn_style(Color("#141010"), Color("#a86565")))
 
 func _setup_styles() -> void:
 	empty_style = StyleBoxFlat.new()
-	empty_style.bg_color = Color("#121017", 0.72)
+	empty_style.bg_color = Color("#0f0e0d", 0.68)
 	empty_style.border_width_left = 1
 	empty_style.border_width_top = 1
 	empty_style.border_width_right = 1
 	empty_style.border_width_bottom = 1
-	empty_style.border_color = Color("#3b354a", 0.95)
-	empty_style.corner_radius_top_left = 6
-	empty_style.corner_radius_top_right = 6
-	empty_style.corner_radius_bottom_left = 6
-	empty_style.corner_radius_bottom_right = 6
+	empty_style.border_color = Color("#3c3732", 0.92)
+	empty_style.corner_radius_top_left = 2
+	empty_style.corner_radius_top_right = 2
+	empty_style.corner_radius_bottom_left = 2
+	empty_style.corner_radius_bottom_right = 2
 
 	occupied_style = empty_style.duplicate()
-	occupied_style.bg_color = Color("#17151f", 0.96)
-	occupied_style.border_color = Color("#57506b")
+	occupied_style.bg_color = Color("#141311", 0.96)
+	occupied_style.border_color = Color("#736b60")
 	occupied_style.border_width_left = 2
 	occupied_style.border_width_top = 2
 	occupied_style.border_width_right = 2
 	occupied_style.border_width_bottom = 2
 
 	opponent_style = empty_style.duplicate()
-	opponent_style.bg_color = Color("#1c1419", 0.96)
-	opponent_style.border_color = Color("#6b3c43")
+	opponent_style.bg_color = Color("#171212", 0.96)
+	opponent_style.border_color = Color("#633b3b")
 	opponent_style.border_width_left = 2
 	opponent_style.border_width_top = 2
 	opponent_style.border_width_right = 2
 	opponent_style.border_width_bottom = 2
 
 	combat_focus_style = occupied_style.duplicate()
-	combat_focus_style.border_color = Color("#d4a84f")
+	combat_focus_style.border_color = Color("#d9ceb8")
 	combat_focus_style.border_width_left = 3
 	combat_focus_style.border_width_top = 3
 	combat_focus_style.border_width_right = 3
 	combat_focus_style.border_width_bottom = 3
 
 	summon_focus_style = occupied_style.duplicate()
-	summon_focus_style.bg_color = Color("#172126")
-	summon_focus_style.border_color = Color("#3fb984")
+	summon_focus_style.bg_color = Color("#1d1b18")
+	summon_focus_style.border_color = Color("#d4cab8")
 	summon_focus_style.border_width_left = 3
 	summon_focus_style.border_width_top = 3
 	summon_focus_style.border_width_right = 3
 	summon_focus_style.border_width_bottom = 3
 
 	sacrifice_focus_style = occupied_style.duplicate()
-	sacrifice_focus_style.bg_color = Color("#2e151d")
-	sacrifice_focus_style.border_color = Color("#e05252")
+	sacrifice_focus_style.bg_color = Color("#241414")
+	sacrifice_focus_style.border_color = Color("#a84a4a")
 	sacrifice_focus_style.border_width_left = 3
 	sacrifice_focus_style.border_width_top = 3
 	sacrifice_focus_style.border_width_right = 3
 	sacrifice_focus_style.border_width_bottom = 3
 
 	drop_target_style = empty_style.duplicate()
-	drop_target_style.bg_color = Color("#142220", 0.85)
-	drop_target_style.border_color = Color("#3fb984")
+	drop_target_style.bg_color = Color("#1a1815", 0.88)
+	drop_target_style.border_color = Color("#b0a490")
 	drop_target_style.border_width_left = 2
 	drop_target_style.border_width_top = 2
 	drop_target_style.border_width_right = 2
 	drop_target_style.border_width_bottom = 2
 
 	drop_hover_style = empty_style.duplicate()
-	drop_hover_style.bg_color = Color("#1b302a", 0.96)
-	drop_hover_style.border_color = Color("#d4a84f")
+	drop_hover_style.bg_color = Color("#24211c", 0.96)
+	drop_hover_style.border_color = Color("#e8dfd1")
 	drop_hover_style.border_width_left = 3
 	drop_hover_style.border_width_top = 3
 	drop_hover_style.border_width_right = 3
@@ -180,8 +180,8 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		tooltip_text = ""
 		var numeral = ROMAN[slot_index] if slot_index >= 0 and slot_index < ROMAN.size() else str(slot_index + 1)
 		title_label.text = numeral
-		title_label.modulate = Color("#7c758f")
-		title_label.add_theme_font_size_override("font_size", 16)
+		title_label.modulate = Color("#70695f")
+		title_label.add_theme_font_size_override("font_size", 20)
 		title_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		art_texture.visible = false
 		art_texture.texture = null
@@ -192,7 +192,7 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 			action_btn.visible = true
 			action_btn.icon = null
 			action_btn.text = "Поставить"
-			action_btn.modulate = Color("#3fb984")
+			action_btn.modulate = Color("#e8dfd1")
 			action_btn.disabled = false
 		else:
 			action_btn.visible = false
@@ -203,9 +203,9 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		_is_drag_highlighted = false
 		_is_drag_hovered = false
 		title_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		title_label.add_theme_font_size_override("font_size", 13)
+		title_label.add_theme_font_size_override("font_size", 14)
 		title_label.text = creature.name
-		title_label.modulate = Color("#ece8f3")
+		title_label.modulate = Color("#ebe5dc")
 		tooltip_text = "%s (%s)\n%s" % [creature.name, creature.get("category", ""), creature.get("desc", "")]
 
 		var cid = str(creature.get("card_id", creature.get("id", "")))
@@ -222,8 +222,8 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		stats_row.visible = true
 		atk_label.text = str(atk)
 		hp_label.text = str(hp)
-		atk_label.modulate = Color("#51cf66") if atk > creature.base_atk else Color("#f2dede")
-		hp_label.modulate = Color("#51cf66") if hp > creature.current_hp else Color("#def2e2")
+		atk_label.modulate = Color("#e0cf9b") if atk > creature.base_atk else Color("#ebe5dc")
+		hp_label.modulate = Color("#e0cf9b") if hp > creature.current_hp else Color("#ebe5dc")
 
 		if is_player_slot:
 			add_theme_stylebox_override("panel", occupied_style)
@@ -246,8 +246,8 @@ func play_summon_anim() -> void:
 	z_index = 20
 	add_theme_stylebox_override("panel", summon_focus_style)
 
-	scale = Vector2(1.22, 1.22)
-	modulate = Color(1.2, 1.45, 1.35, 0.35)
+	scale = Vector2(1.18, 1.18)
+	modulate = Color(1.2, 1.18, 1.12, 0.35)
 
 	_anim_tween = create_tween()
 	_anim_tween.set_parallel(true)
@@ -267,12 +267,12 @@ func play_sacrifice_anim() -> void:
 	add_theme_stylebox_override("panel", sacrifice_focus_style)
 
 	_anim_tween = create_tween()
-	_anim_tween.tween_property(self, "scale", Vector2(1.12, 1.12), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_anim_tween.parallel().tween_property(self, "modulate", Color(1.4, 0.55, 0.65, 1.0), 0.16)
+	_anim_tween.tween_property(self, "scale", Vector2(1.1, 1.1), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_anim_tween.parallel().tween_property(self, "modulate", Color(1.2, 0.55, 0.55, 1.0), 0.16)
 	_anim_tween.tween_property(self, "scale", Vector2(0.95, 0.95), 0.16)
-	_anim_tween.tween_property(self, "scale", Vector2(1.06, 1.06), 0.14)
+	_anim_tween.tween_property(self, "scale", Vector2(1.04, 1.04), 0.14)
 	_anim_tween.tween_property(self, "scale", Vector2(0.68, 0.68), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_anim_tween.parallel().tween_property(self, "modulate", Color(0.85, 0.25, 0.4, 0.0), 0.45)
+	_anim_tween.parallel().tween_property(self, "modulate", Color(0.7, 0.25, 0.25, 0.0), 0.45)
 
 func set_combat_focus(active: bool) -> void:
 	if _is_sacrificing:
@@ -297,7 +297,7 @@ func play_attack_anim(upward: bool) -> void:
 func play_hit_anim() -> void:
 	var orig_mod = modulate
 	var tw = create_tween()
-	tw.tween_property(self, "modulate", Color(1.5, 0.5, 0.5, 1.0), 0.08)
+	tw.tween_property(self, "modulate", Color(1.4, 0.55, 0.55, 1.0), 0.08)
 	tw.tween_property(self, "modulate", orig_mod, 0.25)
 
 func _on_action_pressed() -> void:

@@ -51,6 +51,17 @@ func _run_headless_wraith_test() -> void:
 
 func _run_headless_ai_smoke_test() -> void:
 	_on_play_ai_selected("Некромант 1")
+	if OS.get_cmdline_user_args().has("--snap-board"):
+		var p1 = game_manager.game_state.players[1]
+		var p2 = game_manager.game_state.players[2]
+		p1.mana = 6
+		p1.souls = 3
+		p1.board[0] = game_manager._create_board_creature("bone_servant", 1)
+		p1.board[1] = game_manager._create_board_creature("wall_of_flesh", 1)
+		p1.board[2] = game_manager._create_board_creature("bone_king", 1)
+		p2.board[1] = game_manager._create_board_creature("whisper_of_darkness", 2)
+		p2.board[2] = game_manager._create_board_creature("mana_wraith", 2)
+		game_manager._broadcast_state()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var gt = current_game_table

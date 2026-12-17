@@ -8,42 +8,42 @@
 [ext_resource type="Texture2D" path="res://assets/icons/heart.png" id="6_hp"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stat"]
-content_margin_left = 7.0
-content_margin_top = 2.0
-content_margin_right = 7.0
-content_margin_bottom = 2.0
-bg_color = Color(0.11, 0.1, 0.14, 0.96)
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.08, 0.075, 0.07, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.28, 0.25, 0.34, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
+border_color = Color(0.28, 0.25, 0.23, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_discard_badge"]
 content_margin_left = 8.0
 content_margin_top = 3.0
 content_margin_right = 8.0
 content_margin_bottom = 3.0
-bg_color = Color(0.65, 0.16, 0.22, 0.95)
+bg_color = Color(0.55, 0.16, 0.16, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.95, 0.5, 0.55, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
+border_color = Color(0.86, 0.65, 0.6, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_left = 2
+corner_radius_bottom_right = 2
 
 [node name="CardView" type="PanelContainer"]
-custom_minimum_size = Vector2(200, 285)
-offset_right = 200.0
-offset_bottom = 285.0
-pivot_offset = Vector2(100, 142)
+custom_minimum_size = Vector2(204, 286)
+offset_right = 204.0
+offset_bottom = 286.0
+pivot_offset = Vector2(102, 143)
 script = ExtResource("1_script")
 
 [node name="Margin" type="MarginContainer" parent="."]
@@ -68,8 +68,8 @@ theme_override_constants/separation = 4
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.94, 0.92, 0.97, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.92, 0.89, 0.84, 1)
+theme_override_font_sizes/font_size = 12
 text = "Костяной Слуга"
 clip_text = true
 
@@ -83,14 +83,14 @@ alignment = 2
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.32, 0.78, 0.62, 1)
+theme_override_colors/font_color = Color(0.75, 0.72, 0.65, 1)
 theme_override_font_sizes/font_size = 13
 text = "0"
 
 [node name="ManaCostLabel" type="Label" parent="Margin/VBox/Header/CostBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.45, 0.75, 0.98, 1)
+theme_override_colors/font_color = Color(0.88, 0.85, 0.8, 1)
 theme_override_font_sizes/font_size = 15
 text = "1"
 
@@ -107,15 +107,15 @@ stretch_mode = 5
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.75, 0.75, 0.8, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.65, 0.62, 0.58, 1)
+theme_override_font_sizes/font_size = 12
 text = "/"
 
 [node name="SoulCostLabel" type="Label" parent="Margin/VBox/Header/CostBox"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.72, 0.62, 0.96, 1)
+theme_override_colors/font_color = Color(0.88, 0.85, 0.8, 1)
 theme_override_font_sizes/font_size = 15
 text = "1"
 
@@ -131,7 +131,7 @@ stretch_mode = 5
 
 [node name="ArtFrame" type="Control" parent="Margin/VBox"]
 clip_contents = true
-custom_minimum_size = Vector2(184, 118)
+custom_minimum_size = Vector2(188, 118)
 layout_mode = 2
 mouse_filter = 2
 
@@ -184,8 +184,8 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_discard_badge")
 [node name="Label" type="Label" parent="Margin/VBox/ArtFrame/DiscardBadge"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.96, 0.94, 0.9, 1)
+theme_override_font_sizes/font_size = 10
 text = "ЗАМЕНИТЬ"
 horizontal_alignment = 1
 
@@ -202,18 +202,18 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.64, 0.62, 0.72, 1)
+theme_override_colors/font_color = Color(0.62, 0.59, 0.54, 1)
 theme_override_font_sizes/font_size = 10
 text = "Скелет"
 horizontal_alignment = 1
 
 [node name="DescLabel" type="Label" parent="Margin/VBox"]
-custom_minimum_size = Vector2(180, 62)
+custom_minimum_size = Vector2(184, 58)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.84, 0.83, 0.89, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.84, 0.81, 0.76, 1)
+theme_override_font_sizes/font_size = 11
 text = "Описание способности."
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -225,7 +225,7 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="AtkBadge" type="PanelContainer" parent="Margin/VBox/Footer"]
-custom_minimum_size = Vector2(62, 30)
+custom_minimum_size = Vector2(68, 32)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_stat")
@@ -248,8 +248,8 @@ stretch_mode = 5
 [node name="AtkLabel" type="Label" parent="Margin/VBox/Footer/AtkBadge/HBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.95, 0.88, 0.88, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.92, 0.89, 0.84, 1)
+theme_override_font_sizes/font_size = 17
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -260,7 +260,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="HpBadge" type="PanelContainer" parent="Margin/VBox/Footer"]
-custom_minimum_size = Vector2(62, 30)
+custom_minimum_size = Vector2(68, 32)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_stat")
@@ -283,8 +283,8 @@ stretch_mode = 5
 [node name="HpLabel" type="Label" parent="Margin/VBox/Footer/HpBadge/HBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.88, 0.96, 0.9, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.92, 0.89, 0.84, 1)
+theme_override_font_sizes/font_size = 17
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1

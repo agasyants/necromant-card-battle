@@ -3,9 +3,9 @@ extends Control
 
 signal leave_to_lobby_requested
 
-# Верхний левый угол (кнопки помощи и меню)
-@onready var rules_btn: Button = $TopLeftTools/RulesBtn
-@onready var menu_btn: Button = $TopLeftTools/MenuBtn
+# Кнопки помощи и меню (внизу правой панели)
+@onready var rules_btn: Button = $RightPanel/VBox/ActionBox/ToolsRow/RulesBtn
+@onready var menu_btn: Button = $RightPanel/VBox/ActionBox/ToolsRow/MenuBtn
 @onready var rules_modal: PanelContainer = $RulesModal
 @onready var close_rules_btn: Button = $RulesModal/VBox/CloseRulesBtn
 
@@ -30,9 +30,9 @@ signal leave_to_lobby_requested
 @onready var opp_deck_count: Label = $CenterArena/OpponentBoardArea/OppDeck/VBox/CountLabel
 @onready var opp_slots_container: HBoxContainer = $CenterArena/OpponentBoardArea/OppSlotsContainer
 
-@onready var turn_banner: Label = $CenterArena/CombatDividerArea/TurnBanner
-@onready var action_banner: Label = $CenterArena/CombatDividerArea/ActionBanner
-@onready var target_hint_label: Label = $CenterArena/CombatDividerArea/TargetHintLabel
+@onready var turn_banner: Label = $CenterArena/CombatDividerArea/CenterCol/TurnBanner
+@onready var action_banner: Label = $CenterArena/CombatDividerArea/CenterCol/ActionBanner
+@onready var target_hint_label: Label = $CenterArena/CombatDividerArea/CenterCol/TargetHintLabel
 
 @onready var player_graveyard_count: Label = $CenterArena/PlayerBoardArea/PlayerGraveyard/VBox/CountLabel
 @onready var player_deck_icon: TextureRect = $CenterArena/PlayerBoardArea/PlayerDeck/VBox/Icon
@@ -40,10 +40,10 @@ signal leave_to_lobby_requested
 @onready var player_slots_container: HBoxContainer = $CenterArena/PlayerBoardArea/PlayerSlotsContainer
 
 # Крупная панель ресурсов игрока
-@onready var mana_box: PanelContainer = $CenterArena/PlayerResourceBar/ManaBox
-@onready var my_mana_label: Label = $CenterArena/PlayerResourceBar/ManaBox/HBox/ManaLabel
-@onready var souls_box: PanelContainer = $CenterArena/PlayerResourceBar/SoulsBox
-@onready var my_souls_label: Label = $CenterArena/PlayerResourceBar/SoulsBox/HBox/SoulsLabel
+@onready var mana_box: PanelContainer = $CenterArena/CombatDividerArea/ManaBox
+@onready var my_mana_label: Label = $CenterArena/CombatDividerArea/ManaBox/HBox/ManaLabel
+@onready var souls_box: PanelContainer = $CenterArena/CombatDividerArea/SoulsBox
+@onready var my_souls_label: Label = $CenterArena/CombatDividerArea/SoulsBox/HBox/SoulsLabel
 
 @onready var hand_container: Control = $CenterArena/HandContainer
 
@@ -191,52 +191,48 @@ func _make_flat_btn_style(bg: Color, border: Color, border_w: int = 1) -> StyleB
 	s.border_width_right = border_w
 	s.border_width_bottom = border_w
 	s.border_color = border
-	s.corner_radius_top_left = 5
-	s.corner_radius_top_right = 5
-	s.corner_radius_bottom_left = 5
-	s.corner_radius_bottom_right = 5
+	s.corner_radius_top_left = 2
+	s.corner_radius_top_right = 2
+	s.corner_radius_bottom_left = 2
+	s.corner_radius_bottom_right = 2
 	return s
 
 func _apply_btn_palette(btn: Button, bg: Color, border: Color, hover_bg: Color, hover_border: Color) -> void:
 	btn.add_theme_stylebox_override("normal", _make_flat_btn_style(bg, border))
 	btn.add_theme_stylebox_override("hover", _make_flat_btn_style(hover_bg, hover_border))
 	btn.add_theme_stylebox_override("pressed", _make_flat_btn_style(bg.darkened(0.25), hover_border))
-	btn.add_theme_stylebox_override("disabled", _make_flat_btn_style(Color("#121017"), Color("#23202d")))
+	btn.add_theme_stylebox_override("disabled", _make_flat_btn_style(Color("#100f0e"), Color("#262421")))
 
 func _setup_button_styles() -> void:
-	var std_bg = Color("#1b1824")
-	var std_border = Color("#3b354c")
-	var std_hover = Color("#262233")
-	var std_hborder = Color("#5d5378")
-	for btn in [rules_btn, menu_btn, close_rules_btn, discard_mode_btn, cancel_discard_btn, pay_cancel_btn, exit_to_lobby_btn]:
+	var std_bg = Color("#181614")
+	var std_border = Color("#4a453e")
+	var std_hover = Color("#24211d")
+	var std_hborder = Color("#877e71")
+	for btn in [rules_btn, menu_btn, close_rules_btn, discard_mode_btn, confirm_discard_btn, cancel_discard_btn, pay_mana_btn, pay_souls_btn, pay_cancel_btn, restart_btn, exit_to_lobby_btn]:
 		_apply_btn_palette(btn, std_bg, std_border, std_hover, std_hborder)
-	_apply_btn_palette(end_turn_btn, Color("#172621"), Color("#347056"), Color("#1e362e"), Color("#3fb984"))
-	_apply_btn_palette(confirm_discard_btn, Color("#182530"), Color("#3d688a"), Color("#203242"), Color("#58a6ff"))
-	_apply_btn_palette(pay_mana_btn, Color("#17222e"), Color("#375b7a"), Color("#1f2e40"), Color("#58a6ff"))
-	_apply_btn_palette(pay_souls_btn, Color("#211b2e"), Color("#524178"), Color("#2c233d"), Color("#a78bfa"))
-	_apply_btn_palette(restart_btn, Color("#242016"), Color("#6e5c34"), Color("#302a1d"), Color("#d4a84f"))
+	_apply_btn_palette(end_turn_btn, Color("#24211c"), Color("#877d6d"), Color("#302c25"), Color("#cfc4b0"))
 
 func _setup_progress_bars() -> void:
 	var bg = StyleBoxFlat.new()
-	bg.bg_color = Color("#100e15")
-	bg.corner_radius_top_left = 3
-	bg.corner_radius_top_right = 3
-	bg.corner_radius_bottom_left = 3
-	bg.corner_radius_bottom_right = 3
+	bg.bg_color = Color("#100f0e")
+	bg.corner_radius_top_left = 1
+	bg.corner_radius_top_right = 1
+	bg.corner_radius_bottom_left = 1
+	bg.corner_radius_bottom_right = 1
 	
 	var opp_fill = StyleBoxFlat.new()
-	opp_fill.bg_color = Color("#b84444")
-	opp_fill.corner_radius_top_left = 3
-	opp_fill.corner_radius_top_right = 3
-	opp_fill.corner_radius_bottom_left = 3
-	opp_fill.corner_radius_bottom_right = 3
+	opp_fill.bg_color = Color("#7d3838")
+	opp_fill.corner_radius_top_left = 1
+	opp_fill.corner_radius_top_right = 1
+	opp_fill.corner_radius_bottom_left = 1
+	opp_fill.corner_radius_bottom_right = 1
 	
 	var my_fill = StyleBoxFlat.new()
-	my_fill.bg_color = Color("#369c72")
-	my_fill.corner_radius_top_left = 3
-	my_fill.corner_radius_top_right = 3
-	my_fill.corner_radius_bottom_left = 3
-	my_fill.corner_radius_bottom_right = 3
+	my_fill.bg_color = Color("#a89d8a")
+	my_fill.corner_radius_top_left = 1
+	my_fill.corner_radius_top_right = 1
+	my_fill.corner_radius_bottom_left = 1
+	my_fill.corner_radius_bottom_right = 1
 	
 	opp_progress.add_theme_stylebox_override("background", bg)
 	opp_progress.add_theme_stylebox_override("fill", opp_fill)
@@ -245,36 +241,36 @@ func _setup_progress_bars() -> void:
 
 func _setup_scale_widget() -> void:
 	_scale_style_off = StyleBoxFlat.new()
-	_scale_style_off.bg_color = Color("#15131c")
+	_scale_style_off.bg_color = Color("#141311")
 	_scale_style_off.border_width_left = 1
 	_scale_style_off.border_width_top = 1
 	_scale_style_off.border_width_right = 1
 	_scale_style_off.border_width_bottom = 1
-	_scale_style_off.border_color = Color("#2e293b")
-	_scale_style_off.corner_radius_top_left = 4
-	_scale_style_off.corner_radius_top_right = 4
-	_scale_style_off.corner_radius_bottom_left = 4
-	_scale_style_off.corner_radius_bottom_right = 4
+	_scale_style_off.border_color = Color("#36322d")
+	_scale_style_off.corner_radius_top_left = 2
+	_scale_style_off.corner_radius_top_right = 2
+	_scale_style_off.corner_radius_bottom_left = 2
+	_scale_style_off.corner_radius_bottom_right = 2
 	
 	_scale_style_zero = _scale_style_off.duplicate()
-	_scale_style_zero.bg_color = Color("#221e2b")
-	_scale_style_zero.border_color = Color("#574f69")
+	_scale_style_zero.bg_color = Color("#211f1c")
+	_scale_style_zero.border_color = Color("#615a50")
 	
 	_scale_style_opp = _scale_style_off.duplicate()
-	_scale_style_opp.bg_color = Color("#4a2024")
-	_scale_style_opp.border_color = Color("#a8484e")
+	_scale_style_opp.bg_color = Color("#452020")
+	_scale_style_opp.border_color = Color("#874444")
 	
 	_scale_style_my = _scale_style_off.duplicate()
-	_scale_style_my.bg_color = Color("#194537")
-	_scale_style_my.border_color = Color("#3fb984")
+	_scale_style_my.bg_color = Color("#38342c")
+	_scale_style_my.border_color = Color("#968c7a")
 	
 	_scale_style_pointer = _scale_style_off.duplicate()
-	_scale_style_pointer.bg_color = Color("#b58d38")
+	_scale_style_pointer.bg_color = Color("#b5a78e")
 	_scale_style_pointer.border_width_left = 2
 	_scale_style_pointer.border_width_top = 2
 	_scale_style_pointer.border_width_right = 2
 	_scale_style_pointer.border_width_bottom = 2
-	_scale_style_pointer.border_color = Color("#f2e3bc")
+	_scale_style_pointer.border_color = Color("#f0e8da")
 	
 	for child in scale_segments_box.get_children():
 		child.queue_free()
@@ -282,12 +278,12 @@ func _setup_scale_widget() -> void:
 	
 	for val in range(-6, 7):
 		var cell = PanelContainer.new()
-		cell.custom_minimum_size = Vector2(36 if val == 0 or absi(val) == 6 else 28, 28)
+		cell.custom_minimum_size = Vector2(36 if val == 0 or absi(val) == 6 else 30, 30)
 		cell.add_theme_stylebox_override("panel", _scale_style_zero if val == 0 else _scale_style_off)
 		
 		if val == -6 or val == 0 or val == 6:
 			var icon_rect = TextureRect.new()
-			icon_rect.custom_minimum_size = Vector2(22, 22)
+			icon_rect.custom_minimum_size = Vector2(24, 24)
 			icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			icon_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -303,7 +299,7 @@ func _setup_scale_widget() -> void:
 			var lbl = Label.new()
 			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			lbl.add_theme_font_size_override("font_size", 11)
+			lbl.add_theme_font_size_override("font_size", 12)
 			lbl.text = str(absi(val))
 			cell.add_child(lbl)
 		scale_segments_box.add_child(cell)
@@ -336,14 +332,14 @@ func _update_scale_widget(my_score: int, opp_score: int) -> void:
 	
 	if diff == 0:
 		balance_label.text = "Равновесие (0)  |  Победа: отрыв > 5 или 30 очков"
-		balance_label.modulate = Color(0.88, 0.84, 0.95, 1.0)
+		balance_label.modulate = Color("#c4bcb0")
 	elif diff > 0:
 		var need = maxi(0, 6 - diff)
 		if need == 0:
 			balance_label.text = "ПОБЕДНЫЙ ПЕРЕВЕС (+%d)!" % diff
 		else:
 			balance_label.text = "Вы ведёте +%d (до перевеса >5: ещё %d)" % [diff, need]
-		balance_label.modulate = Color("#38d9a9")
+		balance_label.modulate = Color("#ebe4d8")
 	else:
 		var lead = -diff
 		var need = maxi(0, 6 - lead)
@@ -351,48 +347,48 @@ func _update_scale_widget(my_score: int, opp_score: int) -> void:
 			balance_label.text = "ВРАГ ПЕРЕВЕСИЛ (-%d)!" % lead
 		else:
 			balance_label.text = "Враг впереди на %d (до поражения: %d)" % [lead, need]
-		balance_label.modulate = Color("#ff6b6b")
+		balance_label.modulate = Color("#b86b6b")
 
 func _setup_timeline_styles() -> void:
 	step_wait_style = StyleBoxFlat.new()
 	step_wait_style.content_margin_left = 10
-	step_wait_style.content_margin_top = 7
+	step_wait_style.content_margin_top = 9
 	step_wait_style.content_margin_right = 10
-	step_wait_style.content_margin_bottom = 7
-	step_wait_style.bg_color = Color("#131119", 0.9)
+	step_wait_style.content_margin_bottom = 9
+	step_wait_style.bg_color = Color("#131210", 0.92)
 	step_wait_style.border_width_left = 1
 	step_wait_style.border_width_top = 1
 	step_wait_style.border_width_right = 1
 	step_wait_style.border_width_bottom = 1
-	step_wait_style.border_color = Color("#2e2938")
-	step_wait_style.corner_radius_top_left = 5
-	step_wait_style.corner_radius_top_right = 5
-	step_wait_style.corner_radius_bottom_left = 5
-	step_wait_style.corner_radius_bottom_right = 5
+	step_wait_style.border_color = Color("#36322d")
+	step_wait_style.corner_radius_top_left = 2
+	step_wait_style.corner_radius_top_right = 2
+	step_wait_style.corner_radius_bottom_left = 2
+	step_wait_style.corner_radius_bottom_right = 2
 
 	step_active_style = step_wait_style.duplicate()
-	step_active_style.bg_color = Color("#182124")
+	step_active_style.bg_color = Color("#1f1d19")
 	step_active_style.border_width_left = 2
 	step_active_style.border_width_top = 2
 	step_active_style.border_width_right = 2
 	step_active_style.border_width_bottom = 2
-	step_active_style.border_color = Color("#3fb984")
+	step_active_style.border_color = Color("#d9ceb8")
 
 	step_done_style = step_wait_style.duplicate()
-	step_done_style.bg_color = Color("#0f0d14", 0.65)
-	step_done_style.border_color = Color("#221e2b")
+	step_done_style.bg_color = Color("#0f0e0d", 0.65)
+	step_done_style.border_color = Color("#24221e")
 
 	step_combat_wait_style = step_wait_style.duplicate()
-	step_combat_wait_style.bg_color = Color("#191217", 0.9)
-	step_combat_wait_style.border_color = Color("#4a2d34")
+	step_combat_wait_style.bg_color = Color("#171111", 0.92)
+	step_combat_wait_style.border_color = Color("#4a2d2d")
 
 	step_combat_active_style = step_combat_wait_style.duplicate()
-	step_combat_active_style.bg_color = Color("#29141a")
+	step_combat_active_style.bg_color = Color("#261414")
 	step_combat_active_style.border_width_left = 2
 	step_combat_active_style.border_width_top = 2
 	step_combat_active_style.border_width_right = 2
 	step_combat_active_style.border_width_bottom = 2
-	step_combat_active_style.border_color = Color("#e05252")
+	step_combat_active_style.border_color = Color("#a84a4a")
 	step_combat_active_style.shadow_size = 6
 	step_combat_active_style.shadow_color = Color("#ff6b6b", 0.4)
 
@@ -488,19 +484,19 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	var turns_left = 3 - turn_in_cycle
 	if state.phase == "GAME_OVER":
 		countdown_value_label.text = "МАТЧ ЗАВЕРШЁН"
-		countdown_value_label.modulate = Color("#ffd43b")
+		countdown_value_label.modulate = Color("#d4c8b0")
 	elif state.phase == "BATTLE":
 		countdown_value_label.text = "ИДЁТ СРАЖЕНИЕ!"
-		countdown_value_label.modulate = Color("#ffd43b")
+		countdown_value_label.modulate = Color("#b86b6b")
 	elif turns_left > 1:
 		countdown_value_label.text = "Осталось: %d хода до боя" % turns_left
-		countdown_value_label.modulate = Color("#74c0fc")
+		countdown_value_label.modulate = Color("#d6cfc4")
 	elif turns_left == 1:
 		countdown_value_label.text = "Остался: 1 ход до боя!"
-		countdown_value_label.modulate = Color("#ffd43b")
+		countdown_value_label.modulate = Color("#e8dfd1")
 	else:
 		countdown_value_label.text = "СЛЕДУЮЩИЙ ШАГ — БОЙ!"
-		countdown_value_label.modulate = Color("#ff6b6b")
+		countdown_value_label.modulate = Color("#b86b6b")
 
 	var d1 = "X" if turn_in_cycle >= 1 else " "
 	var d2 = "X" if turn_in_cycle >= 2 else " "
@@ -524,23 +520,23 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	if state.phase == "PLANNING":
 		if is_my_turn:
 			turn_banner.text = "ВАШ ХОД (Ход %d из 3)" % turn_in_cycle
-			turn_banner.modulate = Color("#38d9a9")
+			turn_banner.modulate = Color("#ebe5dc")
 			end_turn_btn.disabled = false
 			end_turn_btn.text = "Завершить ход >>"
-			end_turn_btn.modulate = Color("#38d9a9")
+			end_turn_btn.modulate = Color("#ebe5dc")
 		else:
 			var opp_name = opp_data.get("name", "Оппонент")
 			turn_banner.text = "Ход оппонента (%s) | %d из 3" % [opp_name, turn_in_cycle]
-			turn_banner.modulate = Color("#adb5bd")
+			turn_banner.modulate = Color("#8f877b")
 			end_turn_btn.disabled = true
 			end_turn_btn.text = "Ожидание хода..."
-			end_turn_btn.modulate = Color("#868e96")
+			end_turn_btn.modulate = Color("#6e675e")
 	elif state.phase == "BATTLE":
 		turn_banner.text = "ФАЗА БОЯ! РАЗРЕШЕНИЕ СХВАТКИ"
-		turn_banner.modulate = Color("#ffd43b")
+		turn_banner.modulate = Color("#c97a7a")
 		end_turn_btn.disabled = true
 		end_turn_btn.text = "Идёт сражение..."
-		end_turn_btn.modulate = Color("#ffd43b")
+		end_turn_btn.modulate = Color("#a86565")
 	elif state.phase == "GAME_OVER":
 		turn_banner.text = "МАТЧ ОКОНЧЕН"
 		turn_banner.modulate = Color("#f03e3e")
@@ -587,41 +583,41 @@ func _update_turn_queue(state: Dictionary, cur_turn: int) -> void:
 	
 	if is_battle or cur_turn > 1:
 		step1_status.text = "Завершён"
-		step1_status.modulate = Color("#868e96")
+		step1_status.modulate = Color("#6e675e")
 		step1_panel.add_theme_stylebox_override("panel", step_done_style)
 	elif cur_turn == 1:
 		step1_status.text = "АКТИВЕН СЕЙЧАС"
-		step1_status.modulate = Color("#38d9a9")
+		step1_status.modulate = Color("#ebe5dc")
 		step1_panel.add_theme_stylebox_override("panel", step_active_style)
 	else:
 		step1_status.text = "Ожидание..."
-		step1_status.modulate = Color("#adb5bd")
+		step1_status.modulate = Color("#8f877b")
 		step1_panel.add_theme_stylebox_override("panel", step_wait_style)
 
 	if is_battle or cur_turn > 2:
 		step2_status.text = "Завершён"
-		step2_status.modulate = Color("#868e96")
+		step2_status.modulate = Color("#6e675e")
 		step2_panel.add_theme_stylebox_override("panel", step_done_style)
 	elif cur_turn == 2:
 		step2_status.text = "АКТИВЕН СЕЙЧАС"
-		step2_status.modulate = Color("#38d9a9")
+		step2_status.modulate = Color("#ebe5dc")
 		step2_panel.add_theme_stylebox_override("panel", step_active_style)
 	else:
 		step2_status.text = "Ожидание..."
-		step2_status.modulate = Color("#adb5bd")
+		step2_status.modulate = Color("#8f877b")
 		step2_panel.add_theme_stylebox_override("panel", step_wait_style)
 
 	if is_battle:
 		step3_status.text = "Завершён"
-		step3_status.modulate = Color("#868e96")
+		step3_status.modulate = Color("#6e675e")
 		step3_panel.add_theme_stylebox_override("panel", step_done_style)
 	elif cur_turn == 3:
 		step3_status.text = "АКТИВЕН СЕЙЧАС"
-		step3_status.modulate = Color("#38d9a9")
+		step3_status.modulate = Color("#ebe5dc")
 		step3_panel.add_theme_stylebox_override("panel", step_active_style)
 	else:
 		step3_status.text = "Ожидание..."
-		step3_status.modulate = Color("#adb5bd")
+		step3_status.modulate = Color("#8f877b")
 		step3_panel.add_theme_stylebox_override("panel", step_wait_style)
 
 	if is_battle:
@@ -665,18 +661,17 @@ func _layout_hand_fan() -> void:
 	if area_h <= 10.0:
 		area_h = 335.0
 	
-	var card_w = 200.0
-	var card_h = 285.0
+	var card_w = 204.0
+	var card_h = 286.0
 	
-	var max_step = 192.0
+	var max_step = 210.0
 	var step_x = max_step
 	if count > 1:
-		step_x = minf(max_step, (area_w - card_w - 48.0) / float(count - 1))
+		step_x = minf(max_step, (area_w - card_w - 40.0) / float(count - 1))
 	
 	var center_x = area_w * 0.5
 	var max_t = float(maxi(0, count - 1)) * 0.5
-	var max_sag = max_t * max_t * 3.5
-	# Карты целиком помещаются над нижним краем экрана даже на краях веера
+	var max_sag = max_t * max_t * 3.0
 	var base_y = clampf(area_h - card_h - max_sag - 14.0, 6.0, maxf(10.0, area_h - card_h - 14.0))
 	
 	for i in range(count):
@@ -686,8 +681,8 @@ func _layout_hand_fan() -> void:
 		var t = float(i) - float(count - 1) * 0.5
 		var pos_x = center_x + t * step_x - card_w * 0.5
 		var playable_lift = -10.0 if cv.is_playable else 0.0
-		var pos_y = base_y + absf(t) * absf(t) * 3.5 + playable_lift
-		var rot_deg = t * 2.6
+		var pos_y = base_y + absf(t) * absf(t) * 3.0 + playable_lift
+		var rot_deg = t * 2.2
 		cv.set_fan_pose(Vector2(pos_x, pos_y), rot_deg, i)
 
 # Пошаговая визуализация ударов и урона

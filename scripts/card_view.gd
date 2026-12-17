@@ -60,9 +60,9 @@ var playable_style: StyleBoxFlat
 var discard_selected_style: StyleBoxFlat
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(200, 285)
-	size = Vector2(200, 285)
-	pivot_offset = Vector2(100, 142)
+	custom_minimum_size = Vector2(204, 286)
+	size = Vector2(204, 286)
+	pivot_offset = Vector2(102, 143)
 	_set_children_mouse_ignore($Margin)
 	if is_preview_mode:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -92,47 +92,47 @@ func _setup_styles_for_category(cat_color: Color) -> void:
 	base_color = cat_color
 
 	default_style = StyleBoxFlat.new()
-	default_style.bg_color = Color("#181620", 0.98)
+	default_style.bg_color = Color("#151412", 0.98)
 	default_style.border_width_left = 1
 	default_style.border_width_top = 3
 	default_style.border_width_right = 1
 	default_style.border_width_bottom = 1
-	default_style.border_color = Color("#453f54")
-	default_style.corner_radius_top_left = 6
-	default_style.corner_radius_top_right = 6
-	default_style.corner_radius_bottom_left = 6
-	default_style.corner_radius_bottom_right = 6
+	default_style.border_color = Color("#4a453e")
+	default_style.corner_radius_top_left = 2
+	default_style.corner_radius_top_right = 2
+	default_style.corner_radius_bottom_left = 2
+	default_style.corner_radius_bottom_right = 2
 
 	unplayable_style = default_style.duplicate()
-	unplayable_style.bg_color = Color("#141219", 0.94)
-	unplayable_style.border_color = Color("#312d3c")
+	unplayable_style.bg_color = Color("#11100e", 0.94)
+	unplayable_style.border_color = Color("#302d28")
 	unplayable_style.border_width_top = 2
 
 	playable_style = default_style.duplicate()
-	playable_style.bg_color = Color("#1a1824", 0.99)
+	playable_style.bg_color = Color("#181613", 0.99)
 	playable_style.border_width_left = 2
 	playable_style.border_width_top = 3
 	playable_style.border_width_right = 2
 	playable_style.border_width_bottom = 2
-	playable_style.border_color = cat_color.lerp(Color("#d4a84f"), 0.35)
+	playable_style.border_color = Color("#968b78")
 
 	hover_style = playable_style.duplicate()
-	hover_style.bg_color = Color("#221f2e")
+	hover_style.bg_color = Color("#211e1a")
 	hover_style.border_width_left = 2
 	hover_style.border_width_top = 3
 	hover_style.border_width_right = 2
 	hover_style.border_width_bottom = 2
-	hover_style.border_color = Color("#e8c574")
+	hover_style.border_color = Color("#e3dacb")
 	hover_style.shadow_size = 10
-	hover_style.shadow_color = Color(0, 0, 0, 0.55)
+	hover_style.shadow_color = Color(0, 0, 0, 0.6)
 
 	discard_selected_style = playable_style.duplicate()
 	discard_selected_style.border_width_left = 2
 	discard_selected_style.border_width_top = 3
 	discard_selected_style.border_width_right = 2
 	discard_selected_style.border_width_bottom = 2
-	discard_selected_style.border_color = Color("#e05252")
-	discard_selected_style.bg_color = Color("#26171d")
+	discard_selected_style.border_color = Color("#a84a4a")
+	discard_selected_style.bg_color = Color("#211515")
 
 func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_discarded: bool = false, affordable_flag: bool = true) -> void:
 	card_data = data
@@ -147,11 +147,8 @@ func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_d
 	title_label.text = data.get("name", "Карта")
 	
 	var cat_name = data.get("category", "")
-	var spaced_cat = ""
-	for i in range(cat_name.length()):
-		spaced_cat += cat_name[i] + " "
-	category_label.text = spaced_cat.strip_edges()
-	category_label.modulate = cat_color
+	category_label.text = cat_name
+	category_label.modulate = Color("#8f877b")
 	
 	_setup_cost_display(data.get("pay_mode", "MANA"), data.get("mana_cost", 0), data.get("soul_cost", 0))
 	desc_label.text = data.get("desc", "")
@@ -170,8 +167,8 @@ func _setup_cost_display(pay_mode: String, m: int, s: int) -> void:
 	soul_cost_label.visible = false
 	soul_icon.visible = false
 	
-	var mana_col = Color("#74c0fc") if is_affordable else Color("#ff6b6b")
-	var soul_col = Color("#b197fc") if is_affordable else Color("#ff6b6b")
+	var mana_col = Color("#ebe5dc") if is_affordable else Color("#b85c5c")
+	var soul_col = Color("#ebe5dc") if is_affordable else Color("#b85c5c")
 	
 	if pay_mode == "MANA":
 		if m == 0:
@@ -195,8 +192,8 @@ func _setup_cost_display(pay_mode: String, m: int, s: int) -> void:
 		mana_cost_label.text = str(m)
 		soul_cost_label.text = str(s)
 		sep_label.text = "/" if pay_mode == "OR" else "+"
-		mana_cost_label.modulate = Color("#ffd43b") if is_affordable else Color("#ff6b6b")
-		soul_cost_label.modulate = Color("#ffd43b") if is_affordable else Color("#ff6b6b")
+		mana_cost_label.modulate = mana_col
+		soul_cost_label.modulate = soul_col
 
 func _apply_visual_state() -> void:
 	if is_discard_mode:
@@ -301,8 +298,8 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	preview.is_preview_mode = true
 	preview._pending_preview_data = card_data
 	wrapper.add_child(preview)
-	preview.size = Vector2(200, 285)
-	preview.position = Vector2(-100, -142)
+	preview.size = Vector2(204, 286)
+	preview.position = Vector2(-102, -143)
 	preview.rotation_degrees = -4.0
 	preview.modulate = Color(1.06, 1.06, 1.06, 0.94)
 	set_drag_preview(wrapper)
