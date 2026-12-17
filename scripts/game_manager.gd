@@ -128,12 +128,19 @@ func _draw_card(player_id: int) -> void:
 func play_draw_fx(player_id: int, card_name: String) -> void:
 	draw_card_fx_requested.emit(player_id, card_name)
 
-# Начало хода игрока: мана растёт на +1 без предела
+# Начало хода игрока: мана растёт на +1 без предела (+ бонус от Обелисков Маны)
 func _start_player_turn(player_id: int) -> void:
 	game_state.active_player_id = player_id
 	var p = game_state.players[player_id]
 	p.turns_taken += 1
 	p.mana += 1
+	var obelisk_bonus = 0
+	for c in p.board:
+		if c != null and c.card_id == "mana_obelisk":
+			obelisk_bonus += 1
+	if obelisk_bonus > 0:
+		p.mana += obelisk_bonus
+		_add_log("[color=#339af0]Обелиск Маны даёт +%d доп. маны игроку %s![/color]" % [obelisk_bonus, p.name])
 	p.has_discarded_this_turn = false
 	_draw_card(player_id)
 
@@ -268,11 +275,11 @@ func _trigger_on_play(player_id: int, slot_idx: int, creature: Dictionary) -> St
 			opp.score -= 1
 			p.score += 1
 			_add_log("[color=#b197fc]Шёпот Тьмы похищает 1 очко у %s и передает %s![/color]" % [opp.name, p.name])
-			fx_note = "украл 1 ⭐"
+			fx_note = "украл 1 очко"
 		else:
 			p.score += 1
 			_add_log("[color=#b197fc]Шёпот Тьмы приносит +1 очко игроку %s![/color]" % p.name)
-			fx_note = "+1 ⭐"
+			fx_note = "+1 очко"
 		_check_win_condition()
 		
 	elif creature.card_id == "shadow_assassin":
@@ -280,10 +287,18 @@ func _trigger_on_play(player_id: int, slot_idx: int, creature: Dictionary) -> St
 		if opp_c != null:
 			opp_c.current_hp -= 2
 			_add_log("[color=#b197fc]Тень Склепа наносит 2 урона вражескому %s![/color]" % opp_c.name)
-			fx_note = "-2 ❤️ по %s" % opp_c.name
+			fx_note = "-2 HP по %s" % opp_c.name
 			if opp_c.current_hp <= 0:
 				_kill_creature(opp_id, slot_idx, "от Тени Склепа")
 				_check_win_condition()
+	elif creature.card_id == "bone_alchemist":
+		p.mana += 2
+		_add_log("[color=#74c0fc]Алхимик Костей синтезирует +2 маны![/color]")
+		fx_note = "+2 маны"
+	elif creature.card_id == "death_knight":
+		p.souls += 1
+		_add_log("[color=#ff8787]Рыцарь Смерти дарует +1 душу при выходе![/color]")
+		fx_note = "+1 душа"
 	return fx_note
 
 # Механика замены/сброса карт из руки с мгновенным добором новых
@@ -368,11 +383,12 @@ func rpc_request_sacrifice(slot_idx: int) -> void:
 	var gen = _match_generation
 	var creature = p.board[slot_idx]
 	var c_name = creature.name
-	var souls_gain = 2 if creature.get("card_id", "") == "bone_servant" else 1
+	var cid = creature.get("card_id", "")
+	var souls_gain = 2 if cid in ["bone_servant", "bone_vessel", "death_knight"] else 1
 	
 	_is_animating_sacrifice = true
-	_add_log("[color=#ff6b6b]%s приносит в жертву %s (+%d 💀)![/color]" % [p.name, c_name, souls_gain])
-	rpc("play_action_banner", sender_id, "%s приносит в жертву «%s» (+%d 💀)!" % [p.name, c_name, souls_gain], Color("#ff6b6b"))
+	_add_log("[color=#ff6b6b]%s приносит в жертву %s (+%d душ)![/color]" % [p.name, c_name, souls_gain])
+	rpc("play_action_banner", sender_id, "%s приносит в жертву «%s» (+%d душ)!" % [p.name, c_name, souls_gain], Color("#ff6b6b"))
 	rpc("play_sacrifice_fx", sender_id, slot_idx, c_name, souls_gain)
 	
 	await get_tree().create_timer(1.05).timeout
@@ -394,9 +410,12 @@ func _kill_creature(player_id: int, slot_idx: int, cause: String = "") -> void:
 	p.souls += 1 # Смерть своего существа дает душу владельцу
 	_add_log("Душа существа %s освобождена (+1 душа)." % c.name)
 	
-	if c.card_id == "bone_servant":
+	if c.card_id == "bone_servant" or c.card_id == "bone_vessel" or c.card_id == "death_knight":
 		p.souls += 1
-		_add_log("[color=#ffd43b]Эффект Костяного Слуги: дополнительная душа (+1)![/color]")
+		_add_log("[color=#ffd43b]Эффект %s: дополнительная душа (+1 душа)![/color]" % c.name)
+	elif c.card_id == "mana_wraith":
+		p.mana += 2
+		_add_log("[color=#22b8cf]Пожиратель Эфира высвобождает +2 маны![/color]")
 	elif c.card_id == "heap_of_bones":
 		p.board[slot_idx] = _create_board_creature("bone_servant", player_id)
 		_add_log("[color=#adb5bd]Из обломков Кучки Костей собирается Костяной Слуга (1/1)![/color]")
@@ -482,7 +501,7 @@ func _resolve_combat_phase() -> void:
 			c1.current_hp -= s2.atk
 			c2.current_hp -= s1.atk
 			
-			_add_log("⚔️ Слот %d: [color=#74c0fc]%s[/color] (%d⚔) и [color=#ff8787]%s[/color] (%d⚔) сражаются!" % [slot + 1, c1.name, s1.atk, c2.name, s2.atk])
+			_add_log("Слот %d: [color=#74c0fc]%s[/color] (АТК %d) и [color=#ff8787]%s[/color] (АТК %d) сражаются!" % [slot + 1, c1.name, s1.atk, c2.name, s2.atk])
 			
 			var c1_died = c1.current_hp <= 0
 			var c2_died = c2.current_hp <= 0
@@ -495,17 +514,17 @@ func _resolve_combat_phase() -> void:
 			# ВНИМАНИЕ: Смерть карты НЕ дает очков врагу! Очки — ТОЛЬКО прямой урон по склепу!
 			if c1_died and p1.board[slot] != null and p1.board[slot].inst_id == c1.inst_id:
 				_kill_creature(p1.id, slot, "в бою")
-				_add_log("[color=#ff6b6b]💀 %s повержен![/color]" % c1.name)
+				_add_log("[color=#ff6b6b]%s повержен![/color]" % c1.name)
 			if c2_died and p2.board[slot] != null and p2.board[slot].inst_id == c2.inst_id:
 				_kill_creature(p2.id, slot, "в бою")
-				_add_log("[color=#ff6b6b]💀 %s повержен![/color]" % c2.name)
+				_add_log("[color=#ff6b6b]%s повержен![/color]" % c2.name)
 				
 		elif c1 != null and c2 == null:
 			var s1 = get_effective_stats(p1.id, slot)
 			if s1.atk > 0:
 				p1.score += s1.atk
 				clash_data.direct_p1_dmg = s1.atk
-				_add_log("[color=#ffd43b]💥 %s прорывает ряд и бьет по склепу! (+%d очков игроку %s)[/color]" % [c1.name, s1.atk, p1.name])
+				_add_log("[color=#ffd43b]%s прорывает ряд и бьёт по склепу! (+%d очков игроку %s)[/color]" % [c1.name, s1.atk, p1.name])
 				rpc("play_slot_combat_fx", slot, clash_data)
 				
 		elif c2 != null and c1 == null:
@@ -513,7 +532,7 @@ func _resolve_combat_phase() -> void:
 			if s2.atk > 0:
 				p2.score += s2.atk
 				clash_data.direct_p2_dmg = s2.atk
-				_add_log("[color=#ffd43b]💥 %s прорывает ряд и бьет по склепу! (+%d очков игроку %s)[/color]" % [c2.name, s2.atk, p2.name])
+				_add_log("[color=#ffd43b]%s прорывает ряд и бьёт по склепу! (+%d очков игроку %s)[/color]" % [c2.name, s2.atk, p2.name])
 				rpc("play_slot_combat_fx", slot, clash_data)
 		
 		await get_tree().create_timer(0.85).timeout

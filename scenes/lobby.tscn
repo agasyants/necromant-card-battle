@@ -115,7 +115,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.3, 0.9, 0.7, 1)
 theme_override_font_sizes/font_size = 11
-text = "❓ Как соединиться"
+text = "Как соединиться"
 
 [node name="WifiApBtn" type="Button" parent="Panel/VBox/ToolsRow"]
 custom_minimum_size = Vector2(0, 32)
@@ -123,7 +123,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.45, 0.8, 1, 1)
 theme_override_font_sizes/font_size = 11
-text = "📡 Wi-Fi без инета (Win)"
+text = "Wi-Fi без инета (Win)"
 
 [node name="FirewallBtn" type="Button" parent="Panel/VBox/ToolsRow"]
 custom_minimum_size = Vector2(0, 32)
@@ -131,7 +131,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.75, 0.35, 1)
 theme_override_font_sizes/font_size = 11
-text = "🛡️ Разрешить Брандмауэр"
+text = "Разрешить Брандмауэр"
 
 [node name="HSeparator1" type="HSeparator" parent="Panel/VBox"]
 layout_mode = 2
@@ -164,7 +164,7 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.8, 0.35, 1)
 theme_override_font_sizes/font_size = 13
-text = "👑 Ноутбук 1: Создать сервер (Хост)"
+text = "Ноутбук 1: Создать сервер (Хост)"
 
 [node name="HBox" type="HBoxContainer" parent="Panel/VBox/HostSection/VBox"]
 layout_mode = 2
@@ -204,13 +204,13 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(85, 24)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "🔄 Обновить"
+text = "Обновить"
 
 [node name="CopyIpBtn" type="Button" parent="Panel/VBox/HostSection/VBox/IpBox"]
 custom_minimum_size = Vector2(95, 24)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "Копировать 📋"
+text = "Копировать"
 
 [node name="DiscoverySection" type="PanelContainer" parent="Panel/VBox"]
 layout_mode = 2
@@ -224,7 +224,7 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.65, 0.95, 1)
 theme_override_font_sizes/font_size = 12
-text = "📡 Автопоиск серверов поблизости (Wi-Fi / Bluetooth / LAN):"
+text = "Автопоиск серверов поблизости (Wi-Fi / Bluetooth / LAN):"
 
 [node name="DiscoveryList" type="VBoxContainer" parent="Panel/VBox/DiscoverySection/VBox"]
 layout_mode = 2
@@ -248,7 +248,7 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.8, 1, 1)
 theme_override_font_sizes/font_size = 13
-text = "⚔ Ноутбук 2: Подключиться вручную по IP"
+text = "Ноутбук 2: Подключиться вручную по IP"
 
 [node name="HBox" type="HBoxContainer" parent="Panel/VBox/JoinSection/VBox"]
 layout_mode = 2
@@ -294,7 +294,7 @@ custom_minimum_size = Vector2(120, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.45, 0.45, 1)
 theme_override_font_sizes/font_size = 12
-text = "Отмена ✖"
+text = "Отмена"
 
 [node name="StatusLabel" type="Label" parent="Panel/VBox"]
 layout_mode = 2
@@ -334,7 +334,7 @@ theme_override_constants/separation = 10
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.9, 0.7, 1)
 theme_override_font_sizes/font_size = 16
-text = "📡 СПОСОБЫ СОЕДИНЕНИЯ ДВУХ НОУТБУКОВ"
+text = "СПОСОБЫ СОЕДИНЕНИЯ ДВУХ НОУТБУКОВ"
 horizontal_alignment = 1
 
 [node name="Text" type="RichTextLabel" parent="InstructionModal/VBox"]
@@ -347,20 +347,20 @@ text = "[color=#ff6b6b][b]Почему ранее не подключалось:
 2. Многие телефоны при раздаче Wi-Fi включают [b]AP Isolation[/b] (запрещают ноутбукам видеть друг друга напрямую).
 
 [color=#38d9a9][b]Способ 1 (ЛУЧШИЙ без интернета и телефона): Встроенный Wi-Fi Direct[/b][/color]
-1. На ОБА ноутбука нажмите [b]«🛡️ Разрешить Брандмауэр»[/b] (разрешите доступ Админа).
-2. На Ноутбуке 1 нажмите кнопку [b]«📡 Wi-Fi без инета (Win)»[/b] — откроется окно с точкой [b]NecromantBattle[/b] (пароль: [b]12345678[/b]). Не закрывайте это окно!
+1. На ОБА ноутбука нажмите [b]«Разрешить Брандмауэр»[/b] (разрешите доступ Админа).
+2. На Ноутбуке 1 нажмите кнопку [b]«Wi-Fi без инета (Win)»[/b] — откроется окно с точкой [b]NecromantBattle[/b] (пароль: [b]12345678[/b]). Не закрывайте это окно!
 3. На Ноутбуке 2 подключитесь к Wi-Fi [b]NecromantBattle[/b].
 4. Ноутбук 1 жмёт [b]«Создать лобби»[/b]. Ноутбук 2 увидит игру в блоке [b]Автопоиска[/b] и зайдёт в 1 клик!
 
 [color=#74c0fc][b]Способ 2: Через Bluetooth (Личная сеть / PAN)[/b][/color]
 1. Сопрягите оба ноутбука в Параметрах Bluetooth Windows.
 2. Нажмите [b]Win + R[/b], введите [b]control printers[/b] и нажмите Enter.
-3. ПКМ по второму ноутбуку ➔ [b]Подключаться через[/b] ➔ [b]Точка доступа / Прямое подключение[/b] (либо через иконку Bluetooth в трее ➔ «Присоединиться к личной сети»).
-4. Нажмите [b]«🔄 Обновить»[/b] в лобби (появится IP вида [b]169.254.x.x[/b]) — далее Хост и Автопоиск.
+3. ПКМ по второму ноутбуку -> [b]Подключаться через[/b] -> [b]Точка доступа / Прямое подключение[/b] (либо через иконку Bluetooth в трее -> «Присоединиться к личной сети»).
+4. Нажмите [b]«Обновить»[/b] в лобби (появится IP вида [b]169.254.x.x[/b]) — далее Хост и Автопоиск.
 [i](На некоторых версиях Windows 11 Microsoft убрал PAN-сервер; если не пускает — используйте Способ 1 или кабель.)[/i]
 
 [color=#ffd43b][b]Способ 3: Обычный сетевой кабель (LAN) или Radmin VPN (если есть инет)[/b][/color]
-• Кабель: просто воткните патч-корд в оба ноута, нажмите «🔄 Обновить» и используйте Автопоиск.
+* Кабель: просто воткните патч-корд в оба ноута, нажмите «Обновить» и используйте Автопоиск.
 • Если есть мобильный интернет, но телефон режет прямое соединение — поставьте [b]Radmin VPN[/b] или [b]ZeroTier[/b] и подключайтесь по выданному IP."
 
 [node name="CloseBtn" type="Button" parent="InstructionModal/VBox"]

@@ -7,17 +7,31 @@ signal drag_started(card_data: Dictionary)
 signal drag_ended()
 
 @onready var title_label: Label = $Margin/VBox/Header/TitleLabel
-@onready var cost_label: Label = $Margin/VBox/Header/CostLabel
+@onready var free_label: Label = $Margin/VBox/Header/CostBox/FreeLabel
+@onready var mana_cost_label: Label = $Margin/VBox/Header/CostBox/ManaCostLabel
+@onready var mana_icon: TextureRect = $Margin/VBox/Header/CostBox/ManaIcon
+@onready var sep_label: Label = $Margin/VBox/Header/CostBox/SepLabel
+@onready var soul_cost_label: Label = $Margin/VBox/Header/CostBox/SoulCostLabel
+@onready var soul_icon: TextureRect = $Margin/VBox/Header/CostBox/SoulIcon
+
 @onready var art_texture: TextureRect = $Margin/VBox/ArtFrame/ArtTexture
 @onready var art_placeholder: CenterContainer = $Margin/VBox/ArtFrame/ArtPlaceholder
-@onready var icon_label: Label = $Margin/VBox/ArtFrame/ArtPlaceholder/IconLabel
+@onready var icon_texture: TextureRect = $Margin/VBox/ArtFrame/ArtPlaceholder/IconTexture
 @onready var discard_badge: PanelContainer = $Margin/VBox/ArtFrame/DiscardBadge
 @onready var category_label: Label = $Margin/VBox/CategoryRibbon/CategoryLabel
 @onready var desc_label: Label = $Margin/VBox/DescBox/DescLabel
-@onready var atk_label: Label = $Margin/VBox/Footer/AtkBadge/AtkLabel
-@onready var hp_label: Label = $Margin/VBox/Footer/HpBadge/HpLabel
+@onready var atk_label: Label = $Margin/VBox/Footer/AtkBadge/HBox/AtkLabel
+@onready var hp_label: Label = $Margin/VBox/Footer/HpBadge/HBox/HpLabel
 
 const CARD_PREVIEW_SCENE = preload("res://scenes/card_view.tscn")
+const ICON_SKULL = preload("res://assets/icons/skull.png")
+const ICON_SOUL = preload("res://assets/icons/soul.png")
+const ICON_MANA = preload("res://assets/icons/mana.png")
+const ICON_CROWN = preload("res://assets/icons/crown.png")
+const ICON_CRYPT = preload("res://assets/icons/crypt.png")
+const ICON_DECK = preload("res://assets/icons/deck.png")
+
+static var _art_cache: Dictionary = {}
 
 var card_data: Dictionary = {}
 var is_playable: bool = false
@@ -53,7 +67,7 @@ func _ready() -> void:
 	if is_preview_mode:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if not _pending_preview_data.is_empty():
-			setup(_pending_preview_data, true, false, false)
+			setup(_pending_preview_data, true, false, false, true)
 		return
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
@@ -144,34 +158,50 @@ func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_d
 	category_label.text = spaced_cat.strip_edges()
 	category_label.modulate = cat_color
 	
-	var cost_text = ""
-	var pay_mode = data.get("pay_mode", "MANA")
-	var m = data.get("mana_cost", 0)
-	var s = data.get("soul_cost", 0)
-	
-	if pay_mode == "MANA":
-		cost_text = "%d 🔮" % m
-		cost_label.modulate = Color("#74c0fc") if is_affordable else Color("#ff6b6b")
-	elif pay_mode == "SOULS":
-		cost_text = "%d 💀" % s
-		cost_label.modulate = Color("#b197fc") if is_affordable else Color("#ff6b6b")
-	elif pay_mode == "OR":
-		cost_text = "%d🔮/%d💀" % [m, s]
-		cost_label.modulate = Color("#ffd43b") if is_affordable else Color("#ff6b6b")
-	elif pay_mode == "AND":
-		cost_text = "%d🔮+%d💀" % [m, s]
-		cost_label.modulate = Color("#ff922b") if is_affordable else Color("#ff6b6b")
-		
-	cost_label.text = cost_text
+	_setup_cost_display(data.get("pay_mode", "MANA"), data.get("mana_cost", 0), data.get("soul_cost", 0))
 	desc_label.text = data.get("desc", "")
 	
-	var atk = data.get("attack", 0)
-	var hp = data.get("health", 1)
-	atk_label.text = "%d ⚔" % atk
-	hp_label.text = "%d ❤️" % hp
+	atk_label.text = str(data.get("attack", 0))
+	hp_label.text = str(data.get("health", 1))
 	
 	_setup_card_art(data)
 	_apply_visual_state()
+
+func _setup_cost_display(pay_mode: String, m: int, s: int) -> void:
+	free_label.visible = false
+	mana_cost_label.visible = false
+	mana_icon.visible = false
+	sep_label.visible = false
+	soul_cost_label.visible = false
+	soul_icon.visible = false
+	
+	var mana_col = Color("#74c0fc") if is_affordable else Color("#ff6b6b")
+	var soul_col = Color("#b197fc") if is_affordable else Color("#ff6b6b")
+	
+	if pay_mode == "MANA":
+		if m == 0:
+			free_label.visible = true
+		else:
+			mana_cost_label.visible = true
+			mana_icon.visible = true
+			mana_cost_label.text = str(m)
+			mana_cost_label.modulate = mana_col
+	elif pay_mode == "SOULS":
+		soul_cost_label.visible = true
+		soul_icon.visible = true
+		soul_cost_label.text = str(s)
+		soul_cost_label.modulate = soul_col
+	elif pay_mode == "OR" or pay_mode == "AND":
+		mana_cost_label.visible = true
+		mana_icon.visible = true
+		sep_label.visible = true
+		soul_cost_label.visible = true
+		soul_icon.visible = true
+		mana_cost_label.text = str(m)
+		soul_cost_label.text = str(s)
+		sep_label.text = "/" if pay_mode == "OR" else "+"
+		mana_cost_label.modulate = Color("#ffd43b") if is_affordable else Color("#ff6b6b")
+		soul_cost_label.modulate = Color("#ffd43b") if is_affordable else Color("#ff6b6b")
 
 func _apply_visual_state() -> void:
 	if is_discard_mode:
@@ -190,10 +220,34 @@ func _apply_visual_state() -> void:
 			modulate = Color(0.88, 0.88, 0.94, 1.0) if _is_hovered else Color(0.46, 0.46, 0.54, 0.92)
 			add_theme_stylebox_override("panel", hover_style if _is_hovered else unplayable_style)
 
+static func _load_art_texture(path: String) -> Texture2D:
+	if path.is_empty():
+		return null
+	if _art_cache.has(path):
+		return _art_cache[path]
+	var tex: Texture2D = null
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	elif FileAccess.file_exists(path):
+		var abs_path = ProjectSettings.globalize_path(path)
+		var img = Image.load_from_file(abs_path)
+		if img and not img.is_empty():
+			tex = ImageTexture.create_from_image(img)
+	if tex != null:
+		_art_cache[path] = tex
+	return tex
+
 func _setup_card_art(data: Dictionary) -> void:
-	var art_path = data.get("art", "")
-	if art_path != "" and ResourceLoader.exists(art_path):
-		var tex = load(art_path) as Texture2D
+	var candidates: Array[String] = []
+	var explicit_art = str(data.get("art", ""))
+	if explicit_art != "":
+		candidates.append(explicit_art)
+	var cid = str(data.get("id", data.get("card_id", "")))
+	if cid != "":
+		candidates.append("res://assets/cards/%s.png" % cid)
+	
+	for path in candidates:
+		var tex = _load_art_texture(path)
 		if tex:
 			art_texture.texture = tex
 			art_texture.visible = true
@@ -210,23 +264,19 @@ func _setup_card_art(data: Dictionary) -> void:
 	art_texture.visible = false
 	art_placeholder.visible = true
 	
-	var custom_icon = data.get("art_icon", "")
-	if custom_icon != "":
-		icon_label.text = custom_icon
+	var cat = data.get("category", "")
+	if cat == "Скелет" or cat == "Зомби":
+		icon_texture.texture = ICON_SKULL
+	elif cat == "Призрак" or cat == "Культист":
+		icon_texture.texture = ICON_SOUL
+	elif cat == "Элита":
+		icon_texture.texture = ICON_CROWN
+	elif cat == "Реликвия":
+		icon_texture.texture = ICON_MANA
+	elif cat == "Плоть":
+		icon_texture.texture = ICON_CRYPT
 	else:
-		var cat = data.get("category", "")
-		if cat == "Скелет":
-			icon_label.text = "💀"
-		elif cat == "Призрак":
-			icon_label.text = "👻"
-		elif cat == "Плоть":
-			icon_label.text = "🥩"
-		elif cat == "Элита":
-			icon_label.text = "👑"
-		elif cat == "Зомби":
-			icon_label.text = "🧟"
-		else:
-			icon_label.text = "🎴"
+		icon_texture.texture = ICON_DECK
 
 func set_art_texture(texture: Texture2D) -> void:
 	if texture:
@@ -276,7 +326,6 @@ func _notification(what: int) -> void:
 		_apply_visual_state()
 		drag_ended.emit()
 
-# Клик по карте
 func _gui_input(event: InputEvent) -> void:
 	if is_preview_mode:
 		return

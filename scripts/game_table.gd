@@ -13,9 +13,9 @@ signal leave_to_lobby_requested
 @onready var opp_name_label: Label = $CenterArena/ScaleHUD/HBox/OppSide/TopRow/NameLabel
 @onready var opp_score_label: Label = $CenterArena/ScaleHUD/HBox/OppSide/TopRow/ScoreLabel
 @onready var opp_progress: ProgressBar = $CenterArena/ScaleHUD/HBox/OppSide/OppProgress
-@onready var opp_mana_label: Label = $CenterArena/ScaleHUD/HBox/OppSide/ResRow/ManaLabel
-@onready var opp_souls_label: Label = $CenterArena/ScaleHUD/HBox/OppSide/ResRow/SoulsLabel
-@onready var opp_hand_label: Label = $CenterArena/ScaleHUD/HBox/OppSide/ResRow/HandCountLabel
+@onready var opp_mana_label: Label = $CenterArena/ScaleHUD/HBox/OppSide/ResRow/ManaGroup/ManaLabel
+@onready var opp_souls_label: Label = $CenterArena/ScaleHUD/HBox/OppSide/ResRow/SoulGroup/SoulsLabel
+@onready var opp_hand_label: Label = $CenterArena/ScaleHUD/HBox/OppSide/ResRow/HandGroup/HandCountLabel
 
 @onready var scale_segments_box: HBoxContainer = $CenterArena/ScaleHUD/HBox/ScaleCenter/ScaleSegments
 @onready var balance_label: Label = $CenterArena/ScaleHUD/HBox/ScaleCenter/BalanceLabel
@@ -26,6 +26,7 @@ signal leave_to_lobby_requested
 
 # Игровое поле
 @onready var opp_graveyard_count: Label = $CenterArena/OpponentBoardArea/OppGraveyard/VBox/CountLabel
+@onready var opp_deck_icon: TextureRect = $CenterArena/OpponentBoardArea/OppDeck/VBox/Icon
 @onready var opp_deck_count: Label = $CenterArena/OpponentBoardArea/OppDeck/VBox/CountLabel
 @onready var opp_slots_container: HBoxContainer = $CenterArena/OpponentBoardArea/OppSlotsContainer
 
@@ -34,13 +35,14 @@ signal leave_to_lobby_requested
 @onready var target_hint_label: Label = $CenterArena/CombatDividerArea/TargetHintLabel
 
 @onready var player_graveyard_count: Label = $CenterArena/PlayerBoardArea/PlayerGraveyard/VBox/CountLabel
+@onready var player_deck_icon: TextureRect = $CenterArena/PlayerBoardArea/PlayerDeck/VBox/Icon
 @onready var player_deck_count: Label = $CenterArena/PlayerBoardArea/PlayerDeck/VBox/CountLabel
 @onready var player_slots_container: HBoxContainer = $CenterArena/PlayerBoardArea/PlayerSlotsContainer
 
 # Крупная панель ресурсов игрока
 @onready var mana_box: PanelContainer = $CenterArena/PlayerResourceBar/ManaBox
 @onready var my_mana_label: Label = $CenterArena/PlayerResourceBar/ManaBox/HBox/ManaLabel
-@onready var my_mana_pips: Label = $CenterArena/PlayerResourceBar/ManaBox/HBox/ManaPips
+@onready var my_mana_pips_box: HBoxContainer = $CenterArena/PlayerResourceBar/ManaBox/HBox/ManaPipsBox
 @onready var souls_box: PanelContainer = $CenterArena/PlayerResourceBar/SoulsBox
 @onready var my_souls_label: Label = $CenterArena/PlayerResourceBar/SoulsBox/HBox/SoulsLabel
 
@@ -89,6 +91,10 @@ signal leave_to_lobby_requested
 const SLOT_VIEW_SCENE = preload("res://scenes/slot_view.tscn")
 const CARD_VIEW_SCENE = preload("res://scenes/card_view.tscn")
 const FLOATING_TEXT_SCENE = preload("res://scenes/floating_text.tscn")
+const ICON_MANA = preload("res://assets/icons/mana.png")
+const ICON_SKULL = preload("res://assets/icons/skull.png")
+const ICON_BALANCE = preload("res://assets/icons/balance.png")
+const ICON_CROWN = preload("res://assets/icons/crown.png")
 
 var local_player_id: int = 1
 var selected_card_for_play: Dictionary = {}
@@ -155,6 +161,7 @@ func _ready() -> void:
 	discard_bar.visible = false
 	
 	_create_slots()
+	_apply_deck_back_art()
 	
 	var gm = get_node_or_null("/root/Main/GameManager") as GameManager
 	if gm:
@@ -165,6 +172,12 @@ func _ready() -> void:
 		gm.sacrifice_fx_requested.connect(_on_sacrifice_fx_requested)
 		gm.action_banner_requested.connect(_on_action_banner_requested)
 		_on_game_state_updated(gm.game_state)
+
+func _apply_deck_back_art() -> void:
+	var back_tex = CardView._load_art_texture("res://assets/ui/card_back.png")
+	if back_tex != null:
+		opp_deck_icon.texture = back_tex
+		player_deck_icon.texture = back_tex
 
 func _setup_progress_bars() -> void:
 	var bg = StyleBoxFlat.new()
@@ -235,19 +248,27 @@ func _setup_scale_widget() -> void:
 		cell.custom_minimum_size = Vector2(36 if val == 0 or absi(val) == 6 else 30, 26)
 		cell.add_theme_stylebox_override("panel", _scale_style_zero if val == 0 else _scale_style_off)
 		
-		var lbl = Label.new()
-		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_size_override("font_size", 11)
-		if val == -6:
-			lbl.text = "☠"
-		elif val == 6:
-			lbl.text = "🏆"
-		elif val == 0:
-			lbl.text = "⚖"
+		if val == -6 or val == 0 or val == 6:
+			var icon_rect = TextureRect.new()
+			icon_rect.custom_minimum_size = Vector2(16, 16)
+			icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			icon_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			if val == -6:
+				icon_rect.texture = ICON_SKULL
+			elif val == 6:
+				icon_rect.texture = ICON_CROWN
+			else:
+				icon_rect.texture = ICON_BALANCE
+			cell.add_child(icon_rect)
 		else:
+			var lbl = Label.new()
+			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			lbl.add_theme_font_size_override("font_size", 11)
 			lbl.text = str(absi(val))
-		cell.add_child(lbl)
+			cell.add_child(lbl)
 		scale_segments_box.add_child(cell)
 		scale_cells.append(cell)
 
@@ -259,40 +280,40 @@ func _update_scale_widget(my_score: int, opp_score: int) -> void:
 	for idx in range(scale_cells.size()):
 		var val = idx - 6
 		var cell = scale_cells[idx]
-		var lbl = cell.get_child(0) as Label
+		var child = cell.get_child(0) as Control
 		if val == clamped:
 			cell.add_theme_stylebox_override("panel", _scale_style_pointer)
-			lbl.modulate = Color("#111111")
+			child.modulate = Color("#111111") if child is Label else Color.WHITE
 		elif val == 0:
 			cell.add_theme_stylebox_override("panel", _scale_style_zero)
-			lbl.modulate = Color.WHITE
+			child.modulate = Color.WHITE
 		elif val < 0 and clamped <= val:
 			cell.add_theme_stylebox_override("panel", _scale_style_opp)
-			lbl.modulate = Color.WHITE
+			child.modulate = Color.WHITE
 		elif val > 0 and clamped >= val:
 			cell.add_theme_stylebox_override("panel", _scale_style_my)
-			lbl.modulate = Color.WHITE
+			child.modulate = Color.WHITE
 		else:
 			cell.add_theme_stylebox_override("panel", _scale_style_off)
-			lbl.modulate = Color(0.6, 0.6, 0.7, 1.0)
+			child.modulate = Color(0.6, 0.6, 0.7, 1.0)
 	
 	if diff == 0:
-		balance_label.text = "⚖ Равновесие (0) • Победа: отрыв > 5 или 30 очков"
+		balance_label.text = "Равновесие (0)  |  Победа: отрыв > 5 или 30 очков"
 		balance_label.modulate = Color(0.88, 0.84, 0.95, 1.0)
 	elif diff > 0:
 		var need = maxi(0, 6 - diff)
 		if need == 0:
-			balance_label.text = "🏆 ПОБЕДНЫЙ ПЕРЕВЕС (+%d)!" % diff
+			balance_label.text = "ПОБЕДНЫЙ ПЕРЕВЕС (+%d)!" % diff
 		else:
-			balance_label.text = "▲ Вы ведёте +%d (до перевеса >5: ещё %d)" % [diff, need]
+			balance_label.text = "Вы ведёте +%d (до перевеса >5: ещё %d)" % [diff, need]
 		balance_label.modulate = Color("#38d9a9")
 	else:
 		var lead = -diff
 		var need = maxi(0, 6 - lead)
 		if need == 0:
-			balance_label.text = "☠ ВРАГ ПЕРЕВЕСИЛ (-%d)!" % lead
+			balance_label.text = "ВРАГ ПЕРЕВЕСИЛ (-%d)!" % lead
 		else:
-			balance_label.text = "▼ Враг впереди на %d (до поражения: %d)" % [lead, need]
+			balance_label.text = "Враг впереди на %d (до поражения: %d)" % [lead, need]
 		balance_label.modulate = Color("#ff6b6b")
 
 func _setup_timeline_styles() -> void:
@@ -395,16 +416,16 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	
 	# 1. Верхняя шкала и оппонент
 	if not opp_data.is_empty():
-		opp_name_label.text = "💀 " + opp_data.get("name", "Оппонент")
+		opp_name_label.text = opp_data.get("name", "Оппонент")
 		opp_score_label.text = "%d / 30" % opp_score
 		opp_progress.value = clampi(opp_score, 0, 30)
-		opp_mana_label.text = "Мана: %d 🔮" % opp_data.get("mana", 0)
-		opp_souls_label.text = "Души: %d 💀" % opp_data.get("souls", 0)
-		opp_hand_label.text = "Рука: %d 🎴" % opp_data.get("hand", []).size()
+		opp_mana_label.text = "Мана: %d" % opp_data.get("mana", 0)
+		opp_souls_label.text = "Души: %d" % opp_data.get("souls", 0)
+		opp_hand_label.text = "Рука: %d" % opp_data.get("hand", []).size()
 		opp_deck_count.text = str(opp_data.get("deck", []).size())
-		opp_graveyard_count.text = "%d 💀" % opp_data.get("graveyard_count", 0)
+		opp_graveyard_count.text = str(opp_data.get("graveyard_count", 0))
 	
-	my_name_label.text = "🧙 " + my_data.get("name", "Вы")
+	my_name_label.text = my_data.get("name", "Вы")
 	my_score_label.text = "%d / 30" % my_score
 	my_progress.value = clampi(my_score, 0, 30)
 	_update_scale_widget(my_score, opp_score)
@@ -414,12 +435,7 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	var cur_souls = my_data.get("souls", 0)
 	
 	my_mana_label.text = str(cur_mana)
-	if cur_mana <= 0:
-		my_mana_pips.text = "—"
-	elif cur_mana <= 8:
-		my_mana_pips.text = ("◆ ".repeat(cur_mana)).strip_edges()
-	else:
-		my_mana_pips.text = "◆ × %d" % cur_mana
+	_update_mana_pips(cur_mana)
 	my_souls_label.text = str(cur_souls)
 	
 	if _last_mana != -1 and cur_mana > _last_mana:
@@ -430,17 +446,17 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	_last_souls = cur_souls
 	
 	player_deck_count.text = str(my_data.get("deck", []).size())
-	player_graveyard_count.text = "%d 💀" % my_data.get("graveyard_count", 0)
+	player_graveyard_count.text = str(my_data.get("graveyard_count", 0))
 	
 	# 3. Правая панель: Таймлайн и обратный отсчет до боя
-	round_title_label.text = "⚔️  ЦИКЛ БОЯ № %d" % round_num
+	round_title_label.text = "ЦИКЛ БОЯ #%d" % round_num
 	
 	var turns_left = 3 - turn_in_cycle
 	if state.phase == "GAME_OVER":
-		countdown_value_label.text = "🏆 МАТЧ ЗАВЕРШЁН"
+		countdown_value_label.text = "МАТЧ ЗАВЕРШЁН"
 		countdown_value_label.modulate = Color("#ffd43b")
 	elif state.phase == "BATTLE":
-		countdown_value_label.text = "⚔️ ИДЁТ СРАЖЕНИЕ!"
+		countdown_value_label.text = "ИДЁТ СРАЖЕНИЕ!"
 		countdown_value_label.modulate = Color("#ffd43b")
 	elif turns_left > 1:
 		countdown_value_label.text = "Осталось: %d хода до боя" % turns_left
@@ -449,13 +465,13 @@ func _on_game_state_updated(state: Dictionary) -> void:
 		countdown_value_label.text = "Остался: 1 ход до боя!"
 		countdown_value_label.modulate = Color("#ffd43b")
 	else:
-		countdown_value_label.text = "СЛЕДУЮЩИЙ ШАГ — БОЙ! ⚔️"
+		countdown_value_label.text = "СЛЕДУЮЩИЙ ШАГ — БОЙ!"
 		countdown_value_label.modulate = Color("#ff6b6b")
 
-	var d1 = "●" if turn_in_cycle >= 1 else "○"
-	var d2 = "●" if turn_in_cycle >= 2 else "○"
-	var d3 = "●" if turn_in_cycle >= 3 else "○"
-	cycle_progress_label.text = "[%s 1] ➔ [%s 2] ➔ [%s 3] ➔ ⚔️ БОЙ" % [d1, d2, d3]
+	var d1 = "X" if turn_in_cycle >= 1 else " "
+	var d2 = "X" if turn_in_cycle >= 2 else " "
+	var d3 = "X" if turn_in_cycle >= 3 else " "
+	cycle_progress_label.text = "[%s 1] -> [%s 2] -> [%s 3] -> БОЙ" % [d1, d2, d3]
 	
 	_update_turn_queue(state, turn_in_cycle)
 	
@@ -463,30 +479,30 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	if not is_in_discard_mode:
 		discard_mode_btn.disabled = not is_my_turn or has_discarded or my_data.get("hand", []).is_empty()
 		if has_discarded:
-			discard_mode_btn.text = "Заменено ✓"
+			discard_mode_btn.text = "Заменено"
 			discard_mode_btn.modulate = Color("#868e96")
 		else:
-			discard_mode_btn.text = "Замена карт 🔄 (1 раз в ход)"
+			discard_mode_btn.text = "Замена карт (1 раз в ход)"
 			discard_mode_btn.modulate = Color("#ced4da")
 	
 	if state.phase != "GAME_OVER":
 		game_over_panel.visible = false
 	if state.phase == "PLANNING":
 		if is_my_turn:
-			turn_banner.text = "★ ВАШ ХОД (Ход %d из 3) ★" % turn_in_cycle
+			turn_banner.text = "ВАШ ХОД (Ход %d из 3)" % turn_in_cycle
 			turn_banner.modulate = Color("#38d9a9")
 			end_turn_btn.disabled = false
-			end_turn_btn.text = "Завершить ход ➔"
+			end_turn_btn.text = "Завершить ход >>"
 			end_turn_btn.modulate = Color("#38d9a9")
 		else:
 			var opp_name = opp_data.get("name", "Оппонент")
-			turn_banner.text = "Ход оппонента (%s) • %d из 3" % [opp_name, turn_in_cycle]
+			turn_banner.text = "Ход оппонента (%s) | %d из 3" % [opp_name, turn_in_cycle]
 			turn_banner.modulate = Color("#adb5bd")
 			end_turn_btn.disabled = true
 			end_turn_btn.text = "Ожидание хода..."
 			end_turn_btn.modulate = Color("#868e96")
 	elif state.phase == "BATTLE":
-		turn_banner.text = "⚔️ ФАЗА БОЯ! РАЗРЕШЕНИЕ СХВАТКИ ⚔️"
+		turn_banner.text = "ФАЗА БОЯ! РАЗРЕШЕНИЕ СХВАТКИ"
 		turn_banner.modulate = Color("#ffd43b")
 		end_turn_btn.disabled = true
 		end_turn_btn.text = "Идёт сражение..."
@@ -517,6 +533,32 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	# 5. Обновление веера карт в руке
 	_update_hand(my_data.get("hand", []), cur_mana, cur_souls, is_my_turn)
 
+func _update_mana_pips(cur_mana: int) -> void:
+	for child in my_mana_pips_box.get_children():
+		child.queue_free()
+	if cur_mana <= 0:
+		var empty_lbl = Label.new()
+		empty_lbl.text = "0"
+		empty_lbl.add_theme_color_override("font_color", Color("#868e96"))
+		empty_lbl.add_theme_font_size_override("font_size", 12)
+		my_mana_pips_box.add_child(empty_lbl)
+		return
+	var icons_count = mini(cur_mana, 8)
+	for i in range(icons_count):
+		var icon_rect = TextureRect.new()
+		icon_rect.custom_minimum_size = Vector2(14, 14)
+		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon_rect.texture = ICON_MANA
+		my_mana_pips_box.add_child(icon_rect)
+	if cur_mana > 8:
+		var extra_lbl = Label.new()
+		extra_lbl.text = "+%d" % (cur_mana - 8)
+		extra_lbl.add_theme_color_override("font_color", Color("#74c0fc"))
+		extra_lbl.add_theme_font_size_override("font_size", 13)
+		my_mana_pips_box.add_child(extra_lbl)
+
 func _update_turn_queue(state: Dictionary, cur_turn: int) -> void:
 	var starter_id = state.get("cycle_starter_id", state.get("p1_id", 1))
 	var second_id = _get_opponent_id(state, starter_id)
@@ -536,11 +578,11 @@ func _update_turn_queue(state: Dictionary, cur_turn: int) -> void:
 	var is_battle = (state.phase == "BATTLE")
 	
 	if is_battle or cur_turn > 1:
-		step1_status.text = "Завершён ✓"
+		step1_status.text = "Завершён"
 		step1_status.modulate = Color("#868e96")
 		step1_panel.add_theme_stylebox_override("panel", step_done_style)
 	elif cur_turn == 1:
-		step1_status.text = "АКТИВЕН СЕЙЧАС ▶"
+		step1_status.text = "АКТИВЕН СЕЙЧАС"
 		step1_status.modulate = Color("#38d9a9")
 		step1_panel.add_theme_stylebox_override("panel", step_active_style)
 	else:
@@ -549,11 +591,11 @@ func _update_turn_queue(state: Dictionary, cur_turn: int) -> void:
 		step1_panel.add_theme_stylebox_override("panel", step_wait_style)
 
 	if is_battle or cur_turn > 2:
-		step2_status.text = "Завершён ✓"
+		step2_status.text = "Завершён"
 		step2_status.modulate = Color("#868e96")
 		step2_panel.add_theme_stylebox_override("panel", step_done_style)
 	elif cur_turn == 2:
-		step2_status.text = "АКТИВЕН СЕЙЧАС ▶"
+		step2_status.text = "АКТИВЕН СЕЙЧАС"
 		step2_status.modulate = Color("#38d9a9")
 		step2_panel.add_theme_stylebox_override("panel", step_active_style)
 	else:
@@ -562,11 +604,11 @@ func _update_turn_queue(state: Dictionary, cur_turn: int) -> void:
 		step2_panel.add_theme_stylebox_override("panel", step_wait_style)
 
 	if is_battle:
-		step3_status.text = "Завершён ✓"
+		step3_status.text = "Завершён"
 		step3_status.modulate = Color("#868e96")
 		step3_panel.add_theme_stylebox_override("panel", step_done_style)
 	elif cur_turn == 3:
-		step3_status.text = "АКТИВЕН СЕЙЧАС ▶"
+		step3_status.text = "АКТИВЕН СЕЙЧАС"
 		step3_status.modulate = Color("#38d9a9")
 		step3_panel.add_theme_stylebox_override("panel", step_active_style)
 	else:
@@ -659,16 +701,16 @@ func _on_combat_fx_requested(slot_idx: int, clash_data: Dictionary) -> void:
 		var my_dmg = clash_data.c1_dmg if is_p1 else clash_data.c2_dmg
 		var opp_dmg = clash_data.c2_dmg if is_p1 else clash_data.c1_dmg
 		
-		_spawn_floating_text("-%d ❤️" % opp_dmg, Color("#ff6b6b"), o_slot.global_position + Vector2(102, 42))
-		_spawn_floating_text("-%d ❤️" % my_dmg, Color("#ff6b6b"), p_slot.global_position + Vector2(102, 42))
+		_spawn_floating_text("-%d" % opp_dmg, Color("#ff6b6b"), o_slot.global_position + Vector2(102, 42))
+		_spawn_floating_text("-%d" % my_dmg, Color("#ff6b6b"), p_slot.global_position + Vector2(102, 42))
 		
 		var my_died = clash_data.c1_died if is_p1 else clash_data.c2_died
 		var opp_died = clash_data.c2_died if is_p1 else clash_data.c1_died
 		
 		if my_died:
-			_spawn_floating_text("💀 ПАЛ! (+1 Душа)", Color("#38d9a9"), p_slot.global_position + Vector2(102, 110))
+			_spawn_floating_text("ПАЛ! (+1 Душа)", Color("#38d9a9"), p_slot.global_position + Vector2(102, 110))
 		if opp_died:
-			_spawn_floating_text("💀 ПАЛ! (+1 Душа)", Color("#38d9a9"), o_slot.global_position + Vector2(102, 110))
+			_spawn_floating_text("ПАЛ! (+1 Душа)", Color("#38d9a9"), o_slot.global_position + Vector2(102, 110))
 			
 	elif (is_p1 and clash_data.direct_p1_dmg > 0) or (not is_p1 and clash_data.direct_p2_dmg > 0):
 		var dmg = clash_data.direct_p1_dmg if is_p1 else clash_data.direct_p2_dmg
@@ -687,10 +729,10 @@ func _on_combat_fx_requested(slot_idx: int, clash_data: Dictionary) -> void:
 func _on_draw_card_fx_requested(player_id: int, card_name: String) -> void:
 	if player_id == local_player_id:
 		var deck_pos = $CenterArena/PlayerBoardArea/PlayerDeck.global_position + Vector2(58, 30)
-		_spawn_floating_text("+1 🎴 %s" % card_name, Color("#4dabf7"), deck_pos)
+		_spawn_floating_text("+1 карта: %s" % card_name, Color("#4dabf7"), deck_pos)
 	else:
 		var deck_pos = $CenterArena/OpponentBoardArea/OppDeck.global_position + Vector2(58, 30)
-		_spawn_floating_text("+1 🎴 Оппонент взял карту", Color("#ffd43b"), deck_pos, 1.25)
+		_spawn_floating_text("+1 карта: Оппонент", Color("#ffd43b"), deck_pos, 1.25)
 
 func _on_summon_fx_requested(player_id: int, slot_idx: int, card_name: String, extra_text: String) -> void:
 	if slot_idx < 0 or slot_idx >= 5:
@@ -699,17 +741,17 @@ func _on_summon_fx_requested(player_id: int, slot_idx: int, card_name: String, e
 	var slot = player_slot_views[slot_idx] if is_mine else opp_slot_views[slot_idx]
 	slot.play_summon_anim()
 	
-	var prefix = "✨ Призыв: " if is_mine else "⚡ Выставлен: "
+	var prefix = "Призыв: " if is_mine else "Выставлен: "
 	var col = Color("#38d9a9") if is_mine else Color("#ffd43b")
 	var label_txt = prefix + card_name
 	if extra_text != "":
 		label_txt += " (%s)" % extra_text
 	_spawn_floating_text(label_txt, col, slot.global_position + Vector2(102, 24), 1.35)
 	
-	if extra_text.begins_with("-2 ❤️"):
+	if extra_text.begins_with("-2 "):
 		var target_slot = opp_slot_views[slot_idx] if is_mine else player_slot_views[slot_idx]
 		target_slot.play_hit_anim()
-		_spawn_floating_text("-2 ❤️", Color("#ff6b6b"), target_slot.global_position + Vector2(102, 50), 1.1)
+		_spawn_floating_text("-2", Color("#ff6b6b"), target_slot.global_position + Vector2(102, 50), 1.1)
 
 func _on_sacrifice_fx_requested(player_id: int, slot_idx: int, card_name: String, souls_gain: int) -> void:
 	if slot_idx < 0 or slot_idx >= 5:
@@ -719,8 +761,8 @@ func _on_sacrifice_fx_requested(player_id: int, slot_idx: int, card_name: String
 	var souls_lbl = my_souls_label if is_mine else opp_souls_label
 	
 	slot.play_sacrifice_anim()
-	_spawn_floating_text("💀 ЖЕРТВА: %s!" % card_name, Color("#ff4d6d"), slot.global_position + Vector2(102, 58), 1.35)
-	_spawn_floating_text("+%d 💀 Душ!" % souls_gain, Color("#b197fc"), souls_lbl.global_position + Vector2(20, -10), 1.35)
+	_spawn_floating_text("ЖЕРТВА: %s!" % card_name, Color("#ff4d6d"), slot.global_position + Vector2(102, 58), 1.35)
+	_spawn_floating_text("+%d душ!" % souls_gain, Color("#b197fc"), souls_lbl.global_position + Vector2(20, -10), 1.35)
 
 func _on_action_banner_requested(_player_id: int, txt: String, accent_color: Color) -> void:
 	action_banner.text = txt
@@ -839,8 +881,8 @@ func _on_card_dropped_on_slot(slot_idx: int, card_data: Dictionary) -> void:
 		var can_souls = p.souls >= s
 		if can_mana and can_souls:
 			pay_dialog_label.text = "Как оплатить карту «%s»?" % card_data.name
-			pay_mana_btn.text = "Маной (%d 🔮)" % m
-			pay_souls_btn.text = "Душами (%d 💀)" % s
+			pay_mana_btn.text = "Маной (%d)" % m
+			pay_souls_btn.text = "Душами (%d)" % s
 			pay_dialog.visible = true
 			return
 		elif can_mana:
@@ -873,8 +915,8 @@ func _on_card_clicked(card_data: Dictionary) -> void:
 		
 		if can_mana and can_souls:
 			pay_dialog_label.text = "Как оплатить карту «%s»?" % card_data.name
-			pay_mana_btn.text = "Маной (%d 🔮)" % m
-			pay_souls_btn.text = "Душами (%d 💀)" % s
+			pay_mana_btn.text = "Маной (%d)" % m
+			pay_souls_btn.text = "Душами (%d)" % s
 			pay_dialog.visible = true
 			return
 		elif can_mana:
@@ -898,7 +940,7 @@ func _confirm_payment(choice: String) -> void:
 		return
 	
 	is_targeting_slot = true
-	target_hint_label.text = "➔ Выберите пустой слот на вашем поле для карты «%s»" % selected_card_for_play.name
+	target_hint_label.text = "Выберите пустой слот на вашем поле для карты «%s»" % selected_card_for_play.name
 	target_hint_label.visible = true
 	
 	var gm = get_node_or_null("/root/Main/GameManager") as GameManager
@@ -962,15 +1004,15 @@ func _show_game_over(state: Dictionary) -> void:
 	var opp_score = state.players.get(opp_id, {}).get("score", 0)
 	
 	if winner_id == local_player_id:
-		game_over_title.text = "🏆 ПОБЕДА НЕКРОМАНТА!"
+		game_over_title.text = "ПОБЕДА НЕКРОМАНТА!"
 		game_over_title.modulate = Color("#ffd43b")
 		game_over_details.text = "%s\nИтоговый счёт: %d против %d" % [win_reason, my_score, opp_score]
 	elif winner_id == -1:
-		game_over_title.text = "💀 НИЧЬЯ!"
+		game_over_title.text = "НИЧЬЯ!"
 		game_over_title.modulate = Color("#adb5bd")
 		game_over_details.text = "%s\nИтоговый счёт: %d - %d" % [win_reason, my_score, opp_score]
 	else:
-		game_over_title.text = "☠️ ПОРАЖЕНИЕ"
+		game_over_title.text = "ПОРАЖЕНИЕ"
 		game_over_title.modulate = Color("#e03131")
 		game_over_details.text = "%s\nИтоговый счёт: %d против %d" % [win_reason, my_score, opp_score]
 	

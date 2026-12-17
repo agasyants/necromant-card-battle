@@ -27,6 +27,14 @@ func _ready() -> void:
 	
 	NetworkManager.peer_disconnected.connect(_on_peer_disconnected)
 	NetworkManager.server_disconnected.connect(_on_server_disconnected)
+	if OS.get_cmdline_user_args().has("--test-ai"):
+		call_deferred("_run_headless_ai_smoke_test")
+
+func _run_headless_ai_smoke_test() -> void:
+	_on_play_ai_selected("Тест-Некромант")
+	await get_tree().process_frame
+	print("AI_SMOKE_TEST_OK hand_views=", current_game_table.hand_card_views.size(), " slots=", current_game_table.player_slot_views.size())
+	get_tree().quit(0)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:

@@ -6,10 +6,16 @@ signal sacrifice_clicked(slot_idx: int)
 signal card_dropped(slot_idx: int, card_data: Dictionary)
 
 @onready var title_label: Label = $Margin/VBox/TitleLabel
+@onready var art_frame: PanelContainer = $Margin/VBox/ArtFrame
+@onready var art_texture: TextureRect = $Margin/VBox/ArtFrame/ArtTexture
 @onready var category_label: Label = $Margin/VBox/CategoryLabel
 @onready var desc_label: Label = $Margin/VBox/DescLabel
-@onready var stats_label: Label = $Margin/VBox/StatsLabel
+@onready var stats_row: HBoxContainer = $Margin/VBox/StatsRow
+@onready var atk_label: Label = $Margin/VBox/StatsRow/AtkLabel
+@onready var hp_label: Label = $Margin/VBox/StatsRow/HpLabel
 @onready var action_btn: Button = $Margin/VBox/ActionButton
+
+const ICON_SOUL = preload("res://assets/icons/soul.png")
 
 var slot_index: int = 0
 var is_player_slot: bool = true
@@ -161,13 +167,16 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		_reset_visual_transform()
 		title_label.text = "Слот %d" % (slot_index + 1)
 		title_label.modulate = Color("#6c757d")
+		art_frame.visible = false
+		art_texture.texture = null
 		category_label.text = ""
 		desc_label.text = ""
-		stats_label.text = ""
+		stats_row.visible = false
 		_refresh_empty_style()
 		
 		if is_player_slot and is_targeting:
 			action_btn.visible = true
+			action_btn.icon = null
 			action_btn.text = "Выбрать слот"
 			action_btn.modulate = Color("#38d9a9")
 			action_btn.disabled = false
@@ -184,21 +193,30 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		category_label.text = creature.category
 		desc_label.text = creature.desc
 		
+		var cid = str(creature.get("card_id", creature.get("id", "")))
+		var tex = CardView._load_art_texture("res://assets/cards/%s.png" % cid) if cid != "" else null
+		if tex:
+			art_texture.texture = tex
+			art_frame.visible = true
+		else:
+			art_texture.texture = null
+			art_frame.visible = false
+		
 		var atk = eff_stats.get("atk", creature.base_atk)
 		var hp = eff_stats.get("hp", creature.current_hp)
-		
-		stats_label.text = "%d ⚔ | %d ❤️" % [atk, hp]
-		if atk > creature.base_atk or hp > creature.current_hp:
-			stats_label.modulate = Color("#51cf66")
-		else:
-			stats_label.modulate = Color.WHITE
+		stats_row.visible = true
+		atk_label.text = str(atk)
+		hp_label.text = str(hp)
+		atk_label.modulate = Color("#51cf66") if atk > creature.base_atk else Color.WHITE
+		hp_label.modulate = Color("#51cf66") if hp > creature.current_hp else Color.WHITE
 		
 		if is_player_slot:
 			add_theme_stylebox_override("panel", occupied_style)
 			if is_my_turn and not _is_sacrificing:
 				action_btn.visible = true
-				action_btn.text = "Жертва 💀"
-				action_btn.modulate = Color("#ff6b6b")
+				action_btn.icon = ICON_SOUL
+				action_btn.text = "В жертву"
+				action_btn.modulate = Color("#ff8787")
 				action_btn.disabled = false
 			else:
 				action_btn.visible = false
@@ -240,7 +258,6 @@ func play_sacrifice_anim() -> void:
 	
 	var orig_x = position.x
 	_anim_tween = create_tween()
-	# Фаза 1 (0.0 - 0.45с): Алая вспышка, дрожь и увеличение перед алтарем
 	_anim_tween.set_parallel(true)
 	_anim_tween.tween_property(self, "modulate", Color(2.0, 0.45, 0.55, 1.0), 0.18)
 	_anim_tween.tween_property(self, "scale", Vector2(1.14, 1.14), 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -248,7 +265,6 @@ func play_sacrifice_anim() -> void:
 	_anim_tween.chain().tween_property(self, "position:x", orig_x - 7.0, 0.05)
 	_anim_tween.chain().tween_property(self, "position:x", orig_x + 5.0, 0.05)
 	_anim_tween.chain().tween_property(self, "position:x", orig_x, 0.05)
-	# Фаза 2 (0.45 - 1.0с): Призрачно-фиолетовое растворение и сжатие
 	_anim_tween.chain().set_parallel(true)
 	_anim_tween.tween_property(self, "scale", Vector2(0.7, 0.7), 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	_anim_tween.tween_property(self, "modulate", Color(0.75, 0.45, 1.35, 0.0), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
@@ -272,7 +288,6 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 	if data is Dictionary and data.has("card_data"):
 		card_dropped.emit(slot_index, data.card_data)
 
-# Визуальная анимация выпада при атаке
 func play_attack_anim(is_upward: bool) -> void:
 	var delta_y = -32.0 if is_upward else 32.0
 	var orig_y = position.y
@@ -280,11 +295,10 @@ func play_attack_anim(is_upward: bool) -> void:
 	tween.tween_property(self, "position:y", orig_y + delta_y, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(self, "position:y", orig_y, 0.28).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 
-# Визуальная анимация получения удара
 func play_hit_anim() -> void:
 	var orig_pos = position
 	var tween = create_tween()
-	modulate = Color(2.0, 0.4, 0.4) # Вспышка красным
+	modulate = Color(2.0, 0.4, 0.4)
 	tween.tween_property(self, "position:x", orig_pos.x + 8.0, 0.05)
 	tween.tween_property(self, "position:x", orig_pos.x - 8.0, 0.05)
 	tween.tween_property(self, "position:x", orig_pos.x, 0.05)

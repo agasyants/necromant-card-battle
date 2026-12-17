@@ -221,14 +221,14 @@ func _on_discovered_hosts_updated(hosts: Dictionary) -> void:
 		row.add_theme_constant_override("separation", 8)
 		
 		var lbl = Label.new()
-		lbl.text = "🏰 %s  (%s:%d)" % [h_name, h_ip, h_port]
+		lbl.text = "%s (%s:%d)" % [h_name, h_ip, h_port]
 		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lbl.add_theme_color_override("font_color", Color("#38d9a9"))
 		lbl.add_theme_font_size_override("font_size", 12)
 		row.add_child(lbl)
 		
 		var btn = Button.new()
-		btn.text = "Войти ➔"
+		btn.text = "Войти"
 		btn.custom_minimum_size = Vector2(95, 26)
 		btn.add_theme_font_size_override("font_size", 11)
 		btn.pressed.connect(func(): _connect_to(h_ip, h_port))

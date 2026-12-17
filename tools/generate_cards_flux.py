@@ -1,0 +1,475 @@
+import argparse
+import collections
+import json
+import os
+import random
+import sys
+import urllib.parse
+import urllib.request
+
+from PIL import Image
+
+sys.path.append(r"C:\Users\agasy\.gemini\antigravity\scratch\comfy_api")
+from comfy_client import ComfyAPI
+
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+CARDS_OUT_DIR = os.path.join(PROJECT_ROOT, "assets", "cards")
+UI_OUT_DIR = os.path.join(PROJECT_ROOT, "assets", "ui")
+ICONS_OUT_DIR = os.path.join(PROJECT_ROOT, "assets", "icons")
+
+STYLE_PREFIX = (
+    "1990s retro dark fantasy anime OVA cel-shaded illustration, dramatic chiaroscuro lighting, "
+    "hand-inked linework, Berserk 1997 and Vampire Hunter D aesthetic, rich deep shadows, "
+    "clean composition, no text, no watermark, no card frame, no borders. "
+)
+
+ICON_PREFIX = (
+    "1990s retro dark fantasy anime cel-shaded RPG UI emblem icon, single centered object with wide margin around it, "
+    "thick bold black ink outer contour outline, vivid saturated cel colors, flat solid pure white background #FFFFFF, "
+    "no background scenery, no floor, no drop shadow, no frame, no text, no watermark. "
+)
+
+ASSETS = {
+    "bone_vessel": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 110101,
+        "prompt": STYLE_PREFIX
+        + "A fragile glowing skull and scattered ribcage bones bound with pale cyan necromantic runes on a dark stone altar, swirling faint emerald soul wisps rising into darkness.",
+    },
+    "grave_rat": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 110102,
+        "prompt": STYLE_PREFIX
+        + "A fierce gaunt undead crypt rat with glowing amber eyes and exposed ribs, crouching on mossy tombstones under moonlight and eerie mist.",
+    },
+    "bone_servant": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 110103,
+        "prompt": STYLE_PREFIX
+        + "A hooded skeletal acolyte servant holding a flickering iron lantern and rusted dagger, tattered dark purple robes, glowing pale blue eye sockets in a stone crypt.",
+    },
+    "heap_of_bones": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 110104,
+        "prompt": STYLE_PREFIX
+        + "A towering jagged mound of ancient skulls and tangled bleached bones trembling with eerie teal necromantic sparks inside a dark dungeon archway.",
+    },
+    "mana_obelisk": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 110105,
+        "prompt": STYLE_PREFIX
+        + "An ancient carved obsidian obelisk pillar levitating slightly above a rune circle, pulsating with brilliant sapphire blue mana crystals and arcane lightning arcs.",
+    },
+    "bone_alchemist": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 110106,
+        "prompt": STYLE_PREFIX
+        + "A sinister gaunt necromancer alchemist in a plague-mask hood pouring glowing cyan liquid mana from a glass alembic into a skull chalice, dark arcane laboratory.",
+    },
+    "whisper_of_darkness": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 110107,
+        "prompt": STYLE_PREFIX
+        + "An ethereal translucent shadow wraith emerging from swirling violet smoke, elongated clawed spectral hands reaching toward a faint golden soul flame.",
+    },
+    "mana_wraith": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 110108,
+        "prompt": STYLE_PREFIX
+        + "A majestic floating astral phantom made of crackling azure energy and tattered shroud ribbons, devouring bright blue mana orbs in midnight darkness.",
+    },
+    "crypt_ghoul": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 110109,
+        "prompt": STYLE_PREFIX
+        + "A hunched ferocious plague ghoul with toxic green glowing veins and jagged claws lunging through poisonous emerald mist in a catacomb.",
+    },
+    "shadow_assassin": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 110110,
+        "prompt": STYLE_PREFIX
+        + "A sleek ghostly assassin phantom shrouded in dark indigo cloak, wielding twin curved amethyst shadow daggers, vanishing into dark purple wisps.",
+    },
+    "wall_of_flesh": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 110111,
+        "prompt": STYLE_PREFIX
+        + "A monstrous living gothic barricade of fused dark-fantasy armor plates, heavy iron chains, and crimson sinew guarding a crypt corridor, dramatic torchlight.",
+    },
+    "bone_golem": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 110112,
+        "prompt": STYLE_PREFIX
+        + "A colossal towering bone golem assembled from giant beast skulls and massive rib-plates, glowing fiery core inside its chest cavity, heavy dramatic low-angle shot.",
+    },
+    "death_knight": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 110113,
+        "prompt": STYLE_PREFIX
+        + "A menacing undead death knight in spiked blackened plate armor and crimson cape, glowing red visor eyes, raising a colossal runed greatsword amidst falling embers.",
+    },
+    "bone_king": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 777101,
+        "prompt": STYLE_PREFIX
+        + "An imposing Bone King lich sitting on a jagged obsidian throne of skulls, wearing a tarnished golden crown and tattered crimson royal cloak, glowing cyan eyes, clutching a spectral runed staff, swirling emerald necromantic mist.",
+    },
+    "card_back": {
+        "dir": UI_OUT_DIR,
+        "w": 640,
+        "h": 896,
+        "seed": 110201,
+        "prompt": STYLE_PREFIX
+        + "Ornate symmetrical dark gothic tarot card back design, twin crowned skulls facing each other inside intricate silver and obsidian filigree, glowing arcane violet and cyan runes, vertical emblem.",
+    },
+    "table_bg": {
+        "dir": UI_OUT_DIR,
+        "w": 1280,
+        "h": 704,
+        "seed": 110202,
+        "prompt": STYLE_PREFIX
+        + "Moody dark obsidian stone crypt dungeon floor and summoning table seen from steep high angle, faint subtle etched purple necromantic rune circle on dark tiles, dim atmospheric shadows at edges, very dark muted low-contrast palette suitable as game background, no characters, no objects.",
+    },
+    "icon_mana": {
+        "dir": ICONS_OUT_DIR,
+        "filename": "mana.png",
+        "cutout": True,
+        "w": 640,
+        "h": 640,
+        "seed": 110301,
+        "prompt": ICON_PREFIX + "A faceted glowing sapphire blue arcane crystal mana gem shard with sharp cyan cel highlights.",
+    },
+    "icon_soul": {
+        "dir": ICONS_OUT_DIR,
+        "filename": "soul.png",
+        "cutout": True,
+        "w": 640,
+        "h": 640,
+        "seed": 110302,
+        "prompt": ICON_PREFIX + "A mystical glowing violet purple ethereal soul flame spirit wisp rising cleanly in a compact teardrop shape.",
+    },
+    "icon_attack": {
+        "dir": ICONS_OUT_DIR,
+        "filename": "attack.png",
+        "cutout": True,
+        "w": 640,
+        "h": 640,
+        "seed": 110303,
+        "prompt": ICON_PREFIX + "Crossed gothic steel medieval swords pointing upward with crimson ruby hilts and gleaming silver blades.",
+    },
+    "icon_heart": {
+        "dir": ICONS_OUT_DIR,
+        "filename": "heart.png",
+        "cutout": True,
+        "w": 640,
+        "h": 640,
+        "seed": 110304,
+        "prompt": ICON_PREFIX + "A faceted crimson ruby blood heart emblem clasped by tiny dark wrought iron wings.",
+    },
+    "icon_crypt": {
+        "dir": ICONS_OUT_DIR,
+        "filename": "crypt.png",
+        "cutout": True,
+        "w": 640,
+        "h": 640,
+        "seed": 110305,
+        "prompt": ICON_PREFIX + "A dark gothic carved stone tomb coffin sarcophagus emblem with a glowing purple cross rune.",
+    },
+    "icon_deck": {
+        "dir": ICONS_OUT_DIR,
+        "filename": "deck.png",
+        "cutout": True,
+        "w": 640,
+        "h": 640,
+        "seed": 110306,
+        "prompt": ICON_PREFIX + "A small angled stack of three dark purple arcane tarot cards bound in silver filigree with a glowing cyan rune.",
+    },
+    "icon_crown": {
+        "dir": ICONS_OUT_DIR,
+        "filename": "crown.png",
+        "cutout": True,
+        "w": 640,
+        "h": 640,
+        "seed": 110307,
+        "prompt": ICON_PREFIX + "An ornate spiky golden bone king royal crown set with glowing violet amethyst jewels.",
+    },
+    "icon_skull": {
+        "dir": ICONS_OUT_DIR,
+        "filename": "skull.png",
+        "cutout": True,
+        "w": 640,
+        "h": 640,
+        "seed": 110308,
+        "prompt": ICON_PREFIX + "A dramatic front-facing ivory human skull with glowing emerald cyan eye sockets.",
+    },
+    "icon_balance": {
+        "dir": ICONS_OUT_DIR,
+        "filename": "balance.png",
+        "cutout": True,
+        "w": 640,
+        "h": 640,
+        "seed": 110309,
+        "prompt": ICON_PREFIX + "Antique ornate golden scales of balance with a blue orb on one pan and a crimson orb on the other.",
+    },
+    "icon_necromancer": {
+        "dir": ICONS_OUT_DIR,
+        "filename": "necromancer.png",
+        "cutout": True,
+        "w": 640,
+        "h": 640,
+        "seed": 110310,
+        "prompt": ICON_PREFIX + "Head-and-shoulders emblem bust of a dark hooded necromancer mage with glowing cyan eyes in dark violet cloak.",
+    },
+    "icon_lich": {
+        "dir": ICONS_OUT_DIR,
+        "filename": "lich.png",
+        "cutout": True,
+        "w": 640,
+        "h": 640,
+        "seed": 110311,
+        "prompt": ICON_PREFIX + "Head-and-shoulders emblem bust of an evil crowned skeletal lich archmage with glowing red eyes and crimson mantle.",
+    },
+}
+
+
+def find_comfy_server() -> str:
+    for addr in ("127.0.0.1:8000", "127.0.0.1:8188"):
+        try:
+            urllib.request.urlopen(f"http://{addr}/system_stats", timeout=2)
+            return addr
+        except Exception:
+            continue
+    raise RuntimeError("ComfyUI не отвечает ни на 127.0.0.1:8000, ни на 127.0.0.1:8188")
+
+
+def download_image(server_addr: str, img_info: dict, dest_path: str, cutout: bool = False) -> None:
+    params = urllib.parse.urlencode(
+        {
+            "filename": img_info["filename"],
+            "subfolder": img_info.get("subfolder", ""),
+            "type": img_info.get("type", "output"),
+        }
+    )
+    url = f"http://{server_addr}/view?{params}"
+    os.makedirs(os.path.dirname(dest_path), exist_ok=True)
+    raw_path = dest_path + ".raw.png" if cutout else dest_path
+    urllib.request.urlretrieve(url, raw_path)
+    if cutout:
+        cutout_icon_png(raw_path, dest_path)
+
+
+def cutout_icon_png(src_path: str, dest_path: str, target_size: int = 256) -> None:
+    """Убирает сплошной светлый фон от краев методом заливки с сохранением контура и мягким сглаживанием."""
+    img = Image.open(src_path).convert("RGBA")
+    w, h = img.size
+    px = img.load()
+
+    # Усредняем цвет фоновых углов
+    corners = [px[2, 2], px[w - 3, 2], px[2, h - 3], px[w - 3, h - 3]]
+    bg_r = sum(c[0] for c in corners) / 4.0
+    bg_g = sum(c[1] for c in corners) / 4.0
+    bg_b = sum(c[2] for c in corners) / 4.0
+
+    def color_dist(p) -> float:
+        return ((p[0] - bg_r) ** 2 + (p[1] - bg_g) ** 2 + (p[2] - bg_b) ** 2) ** 0.5
+
+    # BFS-заливка от всех 4 границ изображения
+    bg_mask = bytearray(w * h)
+    q = collections.deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            if color_dist(px[x, y]) < 52.0:
+                idx = y * w + x
+                bg_mask[idx] = 1
+                q.append((x, y))
+    for y in range(1, h - 1):
+        for x in (0, w - 1):
+            if color_dist(px[x, y]) < 52.0:
+                idx = y * w + x
+                bg_mask[idx] = 1
+                q.append((x, y))
+
+    while q:
+        cx, cy = q.popleft()
+        for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+            if 0 <= nx < w and 0 <= ny < h:
+                nidx = ny * w + nx
+                if not bg_mask[nidx]:
+                    p = px[nx, ny]
+                    # Чуть шире порог по ярко-белым пикселям с малым насыщением
+                    luma = 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]
+                    sat = max(p[0], p[1], p[2]) - min(p[0], p[1], p[2])
+                    if color_dist(p) < 55.0 or (luma > 220 and sat < 24):
+                        bg_mask[nidx] = 1
+                        q.append((nx, ny))
+
+    for y in range(h):
+        for x in range(w):
+            if bg_mask[y * w + x]:
+                r, g, b, _ = px[x, y]
+                px[x, y] = (r, g, b, 0)
+            else:
+                # 1px анти-алиас на границе с фоном
+                adj_bg = False
+                for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                    if 0 <= nx < w and 0 <= ny < h and bg_mask[ny * w + nx]:
+                        adj_bg = True
+                        break
+                if adj_bg:
+                    r, g, b, _ = px[x, y]
+                    d = color_dist((r, g, b))
+                    if d < 90.0:
+                        alpha = int(max(40, min(255, (d / 90.0) * 255)))
+                        px[x, y] = (r, g, b, alpha)
+
+    bbox = img.getbbox()
+    if bbox:
+        cropped = img.crop(bbox)
+        cw, ch = cropped.size
+        side = int(max(cw, ch) * 1.12)
+        square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+        square.paste(cropped, ((side - cw) // 2, (side - ch) // 2), cropped)
+        img = square
+
+    out_img = img.resize((target_size, target_size), Image.Resampling.LANCZOS)
+    out_img.save(dest_path)
+    if os.path.exists(src_path) and src_path != dest_path:
+        os.remove(src_path)
+
+
+def generate_one(server_addr: str, key: str, cfg: dict, random_seed: bool = False) -> str:
+    api = ComfyAPI(server_address=server_addr)
+
+    ckpt = api.add_node("UnetLoaderGGUF", unet_name="flux1-dev-Q6_K.gguf")
+    clip = api.add_node(
+        "DualCLIPLoader",
+        clip_name1="t5xxl_fp8_e4m3fn.safetensors",
+        clip_name2="clip_l.safetensors",
+        type="flux",
+        device="default",
+    )
+    vae = api.add_node("VAELoader", vae_name="ae.safetensors")
+
+    lora1 = api.add_node(
+        "LoraLoader",
+        model=ckpt.out(0),
+        clip=clip.out(0),
+        lora_name="Retro_Sci-fi_90s_anime_style_Flux-000031.safetensors",
+        strength_model=0.55,
+        strength_clip=0.55,
+    )
+    lora2 = api.add_node(
+        "LoraLoader",
+        model=lora1.out(0),
+        clip=lora1.out(1),
+        lora_name="RetroAnimeFluxV1.safetensors",
+        strength_model=0.90,
+        strength_clip=0.90,
+    )
+
+    pos = api.add_node("CLIPTextEncode", clip=lora2.out(1), text=cfg["prompt"])
+    neg = api.add_node("CLIPTextEncode", clip=lora2.out(1), text="")
+    guid = api.add_node("FluxGuidance", conditioning=pos.out(0), guidance=3.5)
+    lat = api.add_node("EmptyLatentImage", width=cfg["w"], height=cfg["h"], batch_size=1)
+
+    seed = random.randint(1, 2**31 - 1) if random_seed else cfg["seed"]
+    samp = api.add_node(
+        "KSampler",
+        model=lora2.out(0),
+        positive=guid.out(0),
+        negative=neg.out(0),
+        latent_image=lat.out(0),
+        seed=seed,
+        steps=22,
+        cfg=1.0,
+        sampler_name="euler",
+        scheduler="simple",
+        denoise=1.0,
+    )
+    dec = api.add_node("VAEDecode", samples=samp.out(0), vae=vae.out(0))
+    save = api.add_node("SaveImage", images=dec.out(0), filename_prefix=f"necro_cards/{key}")
+
+    print(f"[{key}] Запуск генерации ({cfg['w']}x{cfg['h']}, seed={seed})...")
+    hist = api.execute(poll_interval=1.0)
+    outputs = hist.get("outputs", {})
+    for node_out in outputs.values():
+        imgs = node_out.get("images", [])
+        if imgs:
+            fname = cfg.get("filename", f"{key}.png")
+            dest = os.path.join(cfg["dir"], fname)
+            download_image(server_addr, imgs[0], dest, cutout=cfg.get("cutout", False))
+            print(f"[{key}] Сохранено -> {dest}")
+            return dest
+    raise RuntimeError(f"Не найдены выходные изображения для {key}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Генератор артов карт через RetroAnime FLUX (ComfyUI)")
+    parser.add_argument("--list", action="store_true", help="Показать список всех ассетов")
+    parser.add_argument("--only", nargs="+", help="Сгенерировать только указанные ID")
+    parser.add_argument("--missing", action="store_true", help="Генерировать только отсутствующие файлы")
+    parser.add_argument("--all", action="store_true", help="Перегенерировать все карты и рубашку")
+    parser.add_argument("--random-seed", action="store_true", help="Использовать случайный сид вместо фиксированного")
+    args = parser.parse_args()
+
+    if args.list:
+        for k, v in ASSETS.items():
+            fname = v.get("filename", f"{k}.png")
+            dest = os.path.join(v["dir"], fname)
+            exists = "OK" if os.path.exists(dest) else "MISSING"
+            print(f"{k:22s} [{exists:7s}] {v['w']}x{v['h']} -> {dest}")
+        return
+
+    keys = list(ASSETS.keys())
+    if args.only:
+        unknown = [k for k in args.only if k not in ASSETS]
+        if unknown:
+            print("Неизвестные ключи:", unknown)
+            sys.exit(1)
+        keys = args.only
+    elif args.missing:
+        keys = [k for k, v in ASSETS.items() if not os.path.exists(os.path.join(v["dir"], v.get("filename", f"{k}.png")))]
+        if not keys:
+            print("Все файлы уже существуют!")
+            return
+    elif not args.all:
+        parser.print_help()
+        return
+
+    server_addr = find_comfy_server()
+    print(f"Подключено к ComfyUI: http://{server_addr}")
+    for i, key in enumerate(keys, 1):
+        print(f"=== ({i}/{len(keys)}) ===")
+        generate_one(server_addr, key, ASSETS[key], random_seed=args.random_seed)
+
+
+if __name__ == "__main__":
+    main()

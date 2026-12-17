@@ -1,6 +1,11 @@
-[gd_scene load_steps=7 format=3 uid="uid://c6cardviewuid"]
+[gd_scene load_steps=11 format=3 uid="uid://c6cardviewuid"]
 
 [ext_resource type="Script" path="res://scripts/card_view.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/mana.png" id="2_mana"]
+[ext_resource type="Texture2D" path="res://assets/icons/soul.png" id="3_soul"]
+[ext_resource type="Texture2D" path="res://assets/icons/skull.png" id="4_skull"]
+[ext_resource type="Texture2D" path="res://assets/icons/attack.png" id="5_atk"]
+[ext_resource type="Texture2D" path="res://assets/icons/heart.png" id="6_hp"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_art"]
 bg_color = Color(0.07, 0.05, 0.1, 1)
@@ -31,6 +36,8 @@ corner_radius_bottom_left = 5
 corner_radius_bottom_right = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_atk"]
+content_margin_left = 6.0
+content_margin_right = 6.0
 bg_color = Color(0.45, 0.12, 0.15, 0.92)
 border_width_left = 1
 border_width_top = 1
@@ -43,6 +50,8 @@ corner_radius_bottom_left = 5
 corner_radius_bottom_right = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp"]
+content_margin_left = 6.0
+content_margin_right = 6.0
 bg_color = Color(0.12, 0.35, 0.18, 0.92)
 border_width_left = 1
 border_width_top = 1
@@ -93,21 +102,71 @@ theme_override_constants/separation = 5
 [node name="Header" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 4
 
 [node name="TitleLabel" type="Label" parent="Margin/VBox/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = "Костяной Слуга"
 clip_text = true
 
-[node name="CostLabel" type="Label" parent="Margin/VBox/Header"]
+[node name="CostBox" type="HBoxContainer" parent="Margin/VBox/Header"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.831373, 0.231373, 1)
+theme_override_constants/separation = 3
+alignment = 2
+
+[node name="FreeLabel" type="Label" parent="Margin/VBox/Header/CostBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.22, 0.85, 0.65, 1)
+theme_override_font_sizes/font_size = 11
+text = "БЕСПЛ."
+
+[node name="ManaCostLabel" type="Label" parent="Margin/VBox/Header/CostBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.45, 0.75, 0.99, 1)
 theme_override_font_sizes/font_size = 14
-text = "1 🔮"
+text = "1"
+
+[node name="ManaIcon" type="TextureRect" parent="Margin/VBox/Header/CostBox"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_mana")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SepLabel" type="Label" parent="Margin/VBox/Header/CostBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.8, 0.8, 0.85, 1)
+theme_override_font_sizes/font_size = 12
+text = "/"
+
+[node name="SoulCostLabel" type="Label" parent="Margin/VBox/Header/CostBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7, 0.59, 0.99, 1)
+theme_override_font_sizes/font_size = 14
+text = "1"
+
+[node name="SoulIcon" type="TextureRect" parent="Margin/VBox/Header/CostBox"]
+visible = false
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_soul")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="ArtFrame" type="PanelContainer" parent="Margin/VBox"]
 clip_contents = true
@@ -127,13 +186,13 @@ stretch_mode = 6
 layout_mode = 2
 mouse_filter = 2
 
-[node name="IconLabel" type="Label" parent="Margin/VBox/ArtFrame/ArtPlaceholder"]
+[node name="IconTexture" type="TextureRect" parent="Margin/VBox/ArtFrame/ArtPlaceholder"]
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 46
-text = "💀"
-horizontal_alignment = 1
-vertical_alignment = 1
+texture = ExtResource("4_skull")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="DiscardBadge" type="PanelContainer" parent="Margin/VBox/ArtFrame"]
 visible = false
@@ -148,7 +207,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 11
-text = "✓ ЗАМЕНИТЬ"
+text = "ЗАМЕНИТЬ"
 horizontal_alignment = 1
 
 [node name="CategoryRibbon" type="HBoxContainer" parent="Margin/VBox"]
@@ -189,17 +248,32 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="AtkBadge" type="PanelContainer" parent="Margin/VBox/Footer"]
-custom_minimum_size = Vector2(58, 28)
+custom_minimum_size = Vector2(60, 28)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_atk")
 
-[node name="AtkLabel" type="Label" parent="Margin/VBox/Footer/AtkBadge"]
+[node name="HBox" type="HBoxContainer" parent="Margin/VBox/Footer/AtkBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="AtkIcon" type="TextureRect" parent="Margin/VBox/Footer/AtkBadge/HBox"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_atk")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AtkLabel" type="Label" parent="Margin/VBox/Footer/AtkBadge/HBox"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.9, 1)
-theme_override_font_sizes/font_size = 13
-text = "1 ⚔"
+theme_override_font_sizes/font_size = 14
+text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -209,16 +283,31 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="HpBadge" type="PanelContainer" parent="Margin/VBox/Footer"]
-custom_minimum_size = Vector2(58, 28)
+custom_minimum_size = Vector2(60, 28)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_hp")
 
-[node name="HpLabel" type="Label" parent="Margin/VBox/Footer/HpBadge"]
+[node name="HBox" type="HBoxContainer" parent="Margin/VBox/Footer/HpBadge"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="HpIcon" type="TextureRect" parent="Margin/VBox/Footer/HpBadge/HBox"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_hp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HpLabel" type="Label" parent="Margin/VBox/Footer/HpBadge/HBox"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.9, 1, 0.9, 1)
-theme_override_font_sizes/font_size = 13
-text = "1 ❤️"
+theme_override_font_sizes/font_size = 14
+text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1

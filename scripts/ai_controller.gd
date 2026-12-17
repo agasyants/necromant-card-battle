@@ -25,7 +25,7 @@ func _take_turn() -> void:
 	is_thinking = true
 	var gen = game_manager._match_generation
 	var ai_name = game_manager.game_state.players.get(ai_id, {}).get("name", "ИИ")
-	game_manager.rpc("play_action_banner", ai_id, "🤖 %s обдумывает ход..." % ai_name, Color("#ffd43b"))
+	game_manager.rpc("play_action_banner", ai_id, "%s обдумывает ход..." % ai_name, Color("#ffd43b"))
 	await get_tree().create_timer(1.0).timeout
 	
 	if gen != game_manager._match_generation or not game_manager.is_ai_mode or game_manager.game_state.phase != "PLANNING" or game_manager.game_state.active_player_id != ai_id:
@@ -100,12 +100,12 @@ func _take_turn() -> void:
 			break
 		
 		playable_cards.sort_custom(func(a, b):
-			var score_a = a.attack * 2 + a.health + a.mana_cost + a.soul_cost
-			var score_b = b.attack * 2 + b.health + b.mana_cost + b.soul_cost
-			return score_a > score_b
+			var val_a = a.attack * 2 + a.health + a.mana_cost + a.soul_cost + (3 if a.id == "mana_obelisk" or a.id == "bone_alchemist" else 0)
+			var val_b = b.attack * 2 + b.health + b.mana_cost + b.soul_cost + (3 if b.id == "mana_obelisk" or b.id == "bone_alchemist" else 0)
+			return val_a > val_b
 		)
 		var chosen_card = playable_cards[0]
-		var target_slot = _choose_best_slot(empty_slots, opp_board)
+		var target_slot = _choose_best_slot(empty_slots, opp_board, chosen_card)
 		
 		var pay_mode = chosen_card.pay_mode
 		var pay_choice = "MANA"
@@ -146,7 +146,15 @@ func _can_afford(card: Dictionary, mana: int, souls: int) -> bool:
 		return mana >= m or souls >= s
 	return false
 
-func _choose_best_slot(empty_slots: Array[int], opp_board: Array) -> int:
+func _choose_best_slot(empty_slots: Array[int], opp_board: Array, chosen_card: Dictionary = {}) -> int:
+	var card_atk = chosen_card.get("attack", 1)
+	# Если карта защитная (0 атаки), ставим её напротив сильного врага или в пустой слот
+	if card_atk == 0:
+		for slot_idx in empty_slots:
+			if slot_idx < opp_board.size() and opp_board[slot_idx] != null:
+				return slot_idx
+		return empty_slots[0]
+	
 	for slot_idx in empty_slots:
 		if slot_idx < opp_board.size() and opp_board[slot_idx] != null:
 			if opp_board[slot_idx].base_atk >= 2:
@@ -162,7 +170,7 @@ func _try_sacrifice_for_value(ai_data: Dictionary) -> bool:
 	var board = ai_data.get("board", [])
 	for i in range(board.size()):
 		var c = board[i]
-		if c != null and c.card_id == "bone_servant" and ai_data.get("souls", 0) < 2:
+		if c != null and (c.card_id == "bone_vessel" or c.card_id == "bone_servant" or c.card_id == "grave_rat") and ai_data.get("souls", 0) < 3:
 			game_manager.rpc_request_sacrifice(i)
 			return true
 	return false
