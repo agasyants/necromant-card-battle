@@ -24,9 +24,10 @@ STYLE_PREFIX = (
 )
 
 ICON_PREFIX = (
-    "1990s retro dark fantasy anime cel-shaded RPG UI emblem icon, single centered object with wide margin around it, "
-    "thick bold black ink outer contour outline, vivid saturated cel colors, flat solid pure white background #FFFFFF, "
-    "no background scenery, no floor, no drop shadow, no frame, no text, no watermark. "
+    "Minimalist clean 1990s retro anime game UI icon emblem, simple bold iconic silhouette, "
+    "centered inside canvas with wide generous white empty margin on all four sides, not cropped, "
+    "thick clean black ink outline, flat two-tone cel shading, low detail, high readability at small sizes, "
+    "flat solid pure white background #FFFFFF, no background texture, no frame, no text, no watermark. "
 )
 
 ASSETS = {
@@ -50,9 +51,9 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 110103,
+        "seed": 210103,
         "prompt": STYLE_PREFIX
-        + "A hooded skeletal acolyte servant holding a flickering iron lantern and rusted dagger, tattered dark purple robes, glowing pale blue eye sockets in a stone crypt.",
+        + "A hunched frail ragged skeletal servant acolyte wearing a torn moth-eaten dark hood, holding a small flickering rusted iron lantern in one bony hand and a tiny notched bone dagger in the other, timid crouching posture inside a dim crypt.",
     },
     "heap_of_bones": {
         "dir": CARDS_OUT_DIR,
@@ -82,17 +83,17 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 110107,
+        "seed": 210107,
         "prompt": STYLE_PREFIX
-        + "An ethereal translucent shadow wraith emerging from swirling violet smoke, elongated clawed spectral hands reaching toward a faint golden soul flame.",
+        + "A clear distinct phantom wraith assassin silhouette draped in a tattered dark violet hooded cloak, two piercing glowing white eyes inside the shadow of the hood, reaching ghostly claw hands across eerie twilight mist toward a pale floating soul orb.",
     },
     "mana_wraith": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 110108,
+        "seed": 210108,
         "prompt": STYLE_PREFIX
-        + "A majestic floating astral phantom made of crackling azure energy and tattered shroud ribbons, devouring bright blue mana orbs in midnight darkness.",
+        + "A sleek spectral arcane phantom vampire in tattered midnight blue shroud and skeletal ribcage, draining ribbons of glowing sapphire mana energy into outstretched clawed hands, dark void background.",
     },
     "crypt_ghoul": {
         "dir": CARDS_OUT_DIR,
@@ -114,9 +115,9 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 110111,
+        "seed": 210111,
         "prompt": STYLE_PREFIX
-        + "A monstrous living gothic barricade of fused dark-fantasy armor plates, heavy iron chains, and crimson sinew guarding a crypt corridor, dramatic torchlight.",
+        + "A grotesque massive organic wall of fused crimson human flesh, exposed pulsing muscles, tangled sinew, trapped grimacing faces, pale staring eyes, and protruding ribs filling an entire stone dungeon archway like an impenetrable biological barrier, no armor, no knight, Berserk eclipse horror style.",
     },
     "bone_golem": {
         "dir": CARDS_OUT_DIR,
@@ -138,9 +139,9 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 777101,
+        "seed": 277101,
         "prompt": STYLE_PREFIX
-        + "An imposing Bone King lich sitting on a jagged obsidian throne of skulls, wearing a tarnished golden crown and tattered crimson royal cloak, glowing cyan eyes, clutching a spectral runed staff, swirling emerald necromantic mist.",
+        + "Medium wide shot with headroom above crown, an imposing undead Bone King lich sitting imperiously on a massive dark throne built of skulls and spines, full spiky golden crown visible with empty space above it, tattered crimson royal cloak, glowing icy cyan eyes, gripping a skeletal scepter inside a vast shadowy obsidian cathedral.",
     },
     "card_back": {
         "dir": UI_OUT_DIR,
@@ -154,9 +155,8 @@ ASSETS = {
         "dir": UI_OUT_DIR,
         "w": 1280,
         "h": 704,
-        "seed": 110202,
-        "prompt": STYLE_PREFIX
-        + "Moody dark obsidian stone crypt dungeon floor and summoning table seen from steep high angle, faint subtle etched purple necromantic rune circle on dark tiles, dim atmospheric shadows at edges, very dark muted low-contrast palette suitable as game background, no characters, no objects.",
+        "seed": 410202,
+        "prompt": "Seamless overhead flat dark charcoal stone slab surface texture, macro top-down tabletop material, fine dark slate stone grain and delicate subtle cracks, uniform muted dark obsidian grey-violet color across the whole image, no characters, no legs, no shoes, no pillars, no rubble, no glowing bright dots, no debris, no borders, no perspective, 1990s anime background texture.",
     },
     "icon_mana": {
         "dir": ICONS_OUT_DIR,
@@ -173,8 +173,8 @@ ASSETS = {
         "cutout": True,
         "w": 640,
         "h": 640,
-        "seed": 110302,
-        "prompt": ICON_PREFIX + "A mystical glowing violet purple ethereal soul flame spirit wisp rising cleanly in a compact teardrop shape.",
+        "seed": 210302,
+        "prompt": ICON_PREFIX + "A single clean bold glowing violet-purple teardrop soul flame wisp, simple smooth iconic shape, no stone, no frame, wide white margin above and around.",
     },
     "icon_attack": {
         "dir": ICONS_OUT_DIR,
@@ -182,8 +182,8 @@ ASSETS = {
         "cutout": True,
         "w": 640,
         "h": 640,
-        "seed": 110303,
-        "prompt": ICON_PREFIX + "Crossed gothic steel medieval swords pointing upward with crimson ruby hilts and gleaming silver blades.",
+        "seed": 210303,
+        "prompt": ICON_PREFIX + "Two simple crossed sturdy silver broadswords with clean dark hilts forming an X, thick black outline, minimal details, no gems, wide margin around tips and hilts.",
     },
     "icon_heart": {
         "dir": ICONS_OUT_DIR,
@@ -191,8 +191,8 @@ ASSETS = {
         "cutout": True,
         "w": 640,
         "h": 640,
-        "seed": 110304,
-        "prompt": ICON_PREFIX + "A faceted crimson ruby blood heart emblem clasped by tiny dark wrought iron wings.",
+        "seed": 310304,
+        "prompt": ICON_PREFIX + "One solid symmetrical crimson ruby heart icon enclosed completely inside an unbroken thick black ink outline, soft pink shine highlight safely inside the red surface, completely plain, no cracks, no wings, wide white margin.",
     },
     "icon_crypt": {
         "dir": ICONS_OUT_DIR,
@@ -227,8 +227,8 @@ ASSETS = {
         "cutout": True,
         "w": 640,
         "h": 640,
-        "seed": 110308,
-        "prompt": ICON_PREFIX + "A dramatic front-facing ivory human skull with glowing emerald cyan eye sockets.",
+        "seed": 210308,
+        "prompt": ICON_PREFIX + "Minimalist simple stylized ivory skull icon, smooth clean shapes, simple dark eye sockets and nasal hole, minimal jaw teeth, thick bold black ink outline, wide white margin.",
     },
     "icon_balance": {
         "dir": ICONS_OUT_DIR,
@@ -245,8 +245,8 @@ ASSETS = {
         "cutout": True,
         "w": 640,
         "h": 640,
-        "seed": 110310,
-        "prompt": ICON_PREFIX + "Head-and-shoulders emblem bust of a dark hooded necromancer mage with glowing cyan eyes in dark violet cloak.",
+        "seed": 210310,
+        "prompt": ICON_PREFIX + "Full head with generous empty white space above top of pointed dark purple hood, minimalist bust icon of a hooded necromancer with two glowing cyan eyes inside shadow, thick bold outline, wide white margin on all sides.",
     },
     "icon_lich": {
         "dir": ICONS_OUT_DIR,
@@ -254,8 +254,8 @@ ASSETS = {
         "cutout": True,
         "w": 640,
         "h": 640,
-        "seed": 110311,
-        "prompt": ICON_PREFIX + "Head-and-shoulders emblem bust of an evil crowned skeletal lich archmage with glowing red eyes and crimson mantle.",
+        "seed": 210311,
+        "prompt": ICON_PREFIX + "Full head and full golden crown with wide empty white space above the crown points, minimalist bust icon of a skeletal lich king with glowing red eyes and crimson cloak collar, thick bold outline, wide white margin on all sides.",
     },
 }
 
@@ -324,10 +324,10 @@ def cutout_icon_png(src_path: str, dest_path: str, target_size: int = 256) -> No
                 nidx = ny * w + nx
                 if not bg_mask[nidx]:
                     p = px[nx, ny]
-                    # Чуть шире порог по ярко-белым пикселям с малым насыщением
+                    # Чуть шире порог по светлой бумаге/белому с низким насыщением
                     luma = 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]
                     sat = max(p[0], p[1], p[2]) - min(p[0], p[1], p[2])
-                    if color_dist(p) < 55.0 or (luma > 220 and sat < 24):
+                    if color_dist(p) < 55.0 or (luma > 222 and sat < 38):
                         bg_mask[nidx] = 1
                         q.append((nx, ny))
 
@@ -337,18 +337,39 @@ def cutout_icon_png(src_path: str, dest_path: str, target_size: int = 256) -> No
                 r, g, b, _ = px[x, y]
                 px[x, y] = (r, g, b, 0)
             else:
-                # 1px анти-алиас на границе с фоном
-                adj_bg = False
-                for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
-                    if 0 <= nx < w and 0 <= ny < h and bg_mask[ny * w + nx]:
-                        adj_bg = True
-                        break
+                adj_bg = any(
+                    0 <= nx < w and 0 <= ny < h and bg_mask[ny * w + nx]
+                    for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+                )
                 if adj_bg:
                     r, g, b, _ = px[x, y]
                     d = color_dist((r, g, b))
                     if d < 90.0:
                         alpha = int(max(40, min(255, (d / 90.0) * 255)))
                         px[x, y] = (r, g, b, alpha)
+
+    # Убираем изолированные мелкие соринки на фоне (< 220 пикселей)
+    visited = bytearray(w * h)
+    for sy in range(h):
+        for sx in range(w):
+            idx = sy * w + sx
+            if not visited[idx] and px[sx, sy][3] > 25:
+                comp = []
+                cq = collections.deque([(sx, sy)])
+                visited[idx] = 1
+                while cq:
+                    cx, cy = cq.popleft()
+                    comp.append((cx, cy))
+                    for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+                        if 0 <= nx < w and 0 <= ny < h:
+                            nidx = ny * w + nx
+                            if not visited[nidx] and px[nx, ny][3] > 25:
+                                visited[nidx] = 1
+                                cq.append((nx, ny))
+                if len(comp) < 220:
+                    for cx, cy in comp:
+                        r, g, b, _ = px[cx, cy]
+                        px[cx, cy] = (r, g, b, 0)
 
     bbox = img.getbbox()
     if bbox:

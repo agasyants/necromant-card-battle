@@ -111,7 +111,7 @@ const CARDS: Dictionary = {
 		"pay_mode": "MANA",
 		"attack": 2,
 		"health": 2,
-		"desc": "При смерти: дарует +2 маны владельцу.",
+		"desc": "При нанесении урона дарует владельцу столько же маны.",
 		"color": Color("#22b8cf"),
 		"art": "",
 		"art_icon": ""

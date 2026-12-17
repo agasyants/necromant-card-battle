@@ -42,7 +42,6 @@ signal leave_to_lobby_requested
 # Крупная панель ресурсов игрока
 @onready var mana_box: PanelContainer = $CenterArena/PlayerResourceBar/ManaBox
 @onready var my_mana_label: Label = $CenterArena/PlayerResourceBar/ManaBox/HBox/ManaLabel
-@onready var my_mana_pips_box: HBoxContainer = $CenterArena/PlayerResourceBar/ManaBox/HBox/ManaPipsBox
 @onready var souls_box: PanelContainer = $CenterArena/PlayerResourceBar/SoulsBox
 @onready var my_souls_label: Label = $CenterArena/PlayerResourceBar/SoulsBox/HBox/SoulsLabel
 
@@ -135,6 +134,7 @@ func _ready() -> void:
 	_setup_timeline_styles()
 	_setup_scale_widget()
 	_setup_progress_bars()
+	_setup_button_styles()
 	
 	rules_btn.pressed.connect(func(): rules_modal.visible = not rules_modal.visible)
 	close_rules_btn.pressed.connect(func(): rules_modal.visible = false)
@@ -179,27 +179,64 @@ func _apply_deck_back_art() -> void:
 		opp_deck_icon.texture = back_tex
 		player_deck_icon.texture = back_tex
 
+func _make_flat_btn_style(bg: Color, border: Color, border_w: int = 1) -> StyleBoxFlat:
+	var s = StyleBoxFlat.new()
+	s.content_margin_left = 10
+	s.content_margin_top = 6
+	s.content_margin_right = 10
+	s.content_margin_bottom = 6
+	s.bg_color = bg
+	s.border_width_left = border_w
+	s.border_width_top = border_w
+	s.border_width_right = border_w
+	s.border_width_bottom = border_w
+	s.border_color = border
+	s.corner_radius_top_left = 5
+	s.corner_radius_top_right = 5
+	s.corner_radius_bottom_left = 5
+	s.corner_radius_bottom_right = 5
+	return s
+
+func _apply_btn_palette(btn: Button, bg: Color, border: Color, hover_bg: Color, hover_border: Color) -> void:
+	btn.add_theme_stylebox_override("normal", _make_flat_btn_style(bg, border))
+	btn.add_theme_stylebox_override("hover", _make_flat_btn_style(hover_bg, hover_border))
+	btn.add_theme_stylebox_override("pressed", _make_flat_btn_style(bg.darkened(0.25), hover_border))
+	btn.add_theme_stylebox_override("disabled", _make_flat_btn_style(Color("#121017"), Color("#23202d")))
+
+func _setup_button_styles() -> void:
+	var std_bg = Color("#1b1824")
+	var std_border = Color("#3b354c")
+	var std_hover = Color("#262233")
+	var std_hborder = Color("#5d5378")
+	for btn in [rules_btn, menu_btn, close_rules_btn, discard_mode_btn, cancel_discard_btn, pay_cancel_btn, exit_to_lobby_btn]:
+		_apply_btn_palette(btn, std_bg, std_border, std_hover, std_hborder)
+	_apply_btn_palette(end_turn_btn, Color("#172621"), Color("#347056"), Color("#1e362e"), Color("#3fb984"))
+	_apply_btn_palette(confirm_discard_btn, Color("#182530"), Color("#3d688a"), Color("#203242"), Color("#58a6ff"))
+	_apply_btn_palette(pay_mana_btn, Color("#17222e"), Color("#375b7a"), Color("#1f2e40"), Color("#58a6ff"))
+	_apply_btn_palette(pay_souls_btn, Color("#211b2e"), Color("#524178"), Color("#2c233d"), Color("#a78bfa"))
+	_apply_btn_palette(restart_btn, Color("#242016"), Color("#6e5c34"), Color("#302a1d"), Color("#d4a84f"))
+
 func _setup_progress_bars() -> void:
 	var bg = StyleBoxFlat.new()
-	bg.bg_color = Color("#130f1a")
-	bg.corner_radius_top_left = 4
-	bg.corner_radius_top_right = 4
-	bg.corner_radius_bottom_left = 4
-	bg.corner_radius_bottom_right = 4
+	bg.bg_color = Color("#100e15")
+	bg.corner_radius_top_left = 3
+	bg.corner_radius_top_right = 3
+	bg.corner_radius_bottom_left = 3
+	bg.corner_radius_bottom_right = 3
 	
 	var opp_fill = StyleBoxFlat.new()
-	opp_fill.bg_color = Color("#e03131")
-	opp_fill.corner_radius_top_left = 4
-	opp_fill.corner_radius_top_right = 4
-	opp_fill.corner_radius_bottom_left = 4
-	opp_fill.corner_radius_bottom_right = 4
+	opp_fill.bg_color = Color("#b84444")
+	opp_fill.corner_radius_top_left = 3
+	opp_fill.corner_radius_top_right = 3
+	opp_fill.corner_radius_bottom_left = 3
+	opp_fill.corner_radius_bottom_right = 3
 	
 	var my_fill = StyleBoxFlat.new()
-	my_fill.bg_color = Color("#20c997")
-	my_fill.corner_radius_top_left = 4
-	my_fill.corner_radius_top_right = 4
-	my_fill.corner_radius_bottom_left = 4
-	my_fill.corner_radius_bottom_right = 4
+	my_fill.bg_color = Color("#369c72")
+	my_fill.corner_radius_top_left = 3
+	my_fill.corner_radius_top_right = 3
+	my_fill.corner_radius_bottom_left = 3
+	my_fill.corner_radius_bottom_right = 3
 	
 	opp_progress.add_theme_stylebox_override("background", bg)
 	opp_progress.add_theme_stylebox_override("fill", opp_fill)
@@ -208,36 +245,36 @@ func _setup_progress_bars() -> void:
 
 func _setup_scale_widget() -> void:
 	_scale_style_off = StyleBoxFlat.new()
-	_scale_style_off.bg_color = Color("#171320")
+	_scale_style_off.bg_color = Color("#15131c")
 	_scale_style_off.border_width_left = 1
 	_scale_style_off.border_width_top = 1
 	_scale_style_off.border_width_right = 1
 	_scale_style_off.border_width_bottom = 1
-	_scale_style_off.border_color = Color("#342b47")
+	_scale_style_off.border_color = Color("#2e293b")
 	_scale_style_off.corner_radius_top_left = 4
 	_scale_style_off.corner_radius_top_right = 4
 	_scale_style_off.corner_radius_bottom_left = 4
 	_scale_style_off.corner_radius_bottom_right = 4
 	
 	_scale_style_zero = _scale_style_off.duplicate()
-	_scale_style_zero.bg_color = Color("#2a2438")
-	_scale_style_zero.border_color = Color("#8e7ab5")
+	_scale_style_zero.bg_color = Color("#221e2b")
+	_scale_style_zero.border_color = Color("#574f69")
 	
 	_scale_style_opp = _scale_style_off.duplicate()
-	_scale_style_opp.bg_color = Color("#8c1d24")
-	_scale_style_opp.border_color = Color("#ff6b6b")
+	_scale_style_opp.bg_color = Color("#4a2024")
+	_scale_style_opp.border_color = Color("#a8484e")
 	
 	_scale_style_my = _scale_style_off.duplicate()
-	_scale_style_my.bg_color = Color("#0f6b56")
-	_scale_style_my.border_color = Color("#38d9a9")
+	_scale_style_my.bg_color = Color("#194537")
+	_scale_style_my.border_color = Color("#3fb984")
 	
 	_scale_style_pointer = _scale_style_off.duplicate()
-	_scale_style_pointer.bg_color = Color("#ffd43b")
+	_scale_style_pointer.bg_color = Color("#b58d38")
 	_scale_style_pointer.border_width_left = 2
 	_scale_style_pointer.border_width_top = 2
 	_scale_style_pointer.border_width_right = 2
 	_scale_style_pointer.border_width_bottom = 2
-	_scale_style_pointer.border_color = Color("#ffffff")
+	_scale_style_pointer.border_color = Color("#f2e3bc")
 	
 	for child in scale_segments_box.get_children():
 		child.queue_free()
@@ -245,12 +282,12 @@ func _setup_scale_widget() -> void:
 	
 	for val in range(-6, 7):
 		var cell = PanelContainer.new()
-		cell.custom_minimum_size = Vector2(36 if val == 0 or absi(val) == 6 else 30, 26)
+		cell.custom_minimum_size = Vector2(36 if val == 0 or absi(val) == 6 else 28, 28)
 		cell.add_theme_stylebox_override("panel", _scale_style_zero if val == 0 else _scale_style_off)
 		
 		if val == -6 or val == 0 or val == 6:
 			var icon_rect = TextureRect.new()
-			icon_rect.custom_minimum_size = Vector2(16, 16)
+			icon_rect.custom_minimum_size = Vector2(22, 22)
 			icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			icon_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -319,45 +356,43 @@ func _update_scale_widget(my_score: int, opp_score: int) -> void:
 func _setup_timeline_styles() -> void:
 	step_wait_style = StyleBoxFlat.new()
 	step_wait_style.content_margin_left = 10
-	step_wait_style.content_margin_top = 8
+	step_wait_style.content_margin_top = 7
 	step_wait_style.content_margin_right = 10
-	step_wait_style.content_margin_bottom = 8
-	step_wait_style.bg_color = Color("#110e17", 0.85)
+	step_wait_style.content_margin_bottom = 7
+	step_wait_style.bg_color = Color("#131119", 0.9)
 	step_wait_style.border_width_left = 1
 	step_wait_style.border_width_top = 1
 	step_wait_style.border_width_right = 1
 	step_wait_style.border_width_bottom = 1
-	step_wait_style.border_color = Color("#2c223a")
-	step_wait_style.corner_radius_top_left = 6
-	step_wait_style.corner_radius_top_right = 6
-	step_wait_style.corner_radius_bottom_left = 6
-	step_wait_style.corner_radius_bottom_right = 6
+	step_wait_style.border_color = Color("#2e2938")
+	step_wait_style.corner_radius_top_left = 5
+	step_wait_style.corner_radius_top_right = 5
+	step_wait_style.corner_radius_bottom_left = 5
+	step_wait_style.corner_radius_bottom_right = 5
 
 	step_active_style = step_wait_style.duplicate()
-	step_active_style.bg_color = Color("#1c162b")
+	step_active_style.bg_color = Color("#182124")
 	step_active_style.border_width_left = 2
 	step_active_style.border_width_top = 2
 	step_active_style.border_width_right = 2
 	step_active_style.border_width_bottom = 2
-	step_active_style.border_color = Color("#38d9a9")
-	step_active_style.shadow_size = 4
-	step_active_style.shadow_color = Color("#38d9a9", 0.3)
+	step_active_style.border_color = Color("#3fb984")
 
 	step_done_style = step_wait_style.duplicate()
-	step_done_style.bg_color = Color("#0c0912", 0.6)
-	step_done_style.border_color = Color("#1c1724")
+	step_done_style.bg_color = Color("#0f0d14", 0.65)
+	step_done_style.border_color = Color("#221e2b")
 
 	step_combat_wait_style = step_wait_style.duplicate()
-	step_combat_wait_style.bg_color = Color("#190c10", 0.9)
-	step_combat_wait_style.border_color = Color("#4a1f26")
+	step_combat_wait_style.bg_color = Color("#191217", 0.9)
+	step_combat_wait_style.border_color = Color("#4a2d34")
 
 	step_combat_active_style = step_combat_wait_style.duplicate()
-	step_combat_active_style.bg_color = Color("#2b0e15")
+	step_combat_active_style.bg_color = Color("#29141a")
 	step_combat_active_style.border_width_left = 2
 	step_combat_active_style.border_width_top = 2
 	step_combat_active_style.border_width_right = 2
 	step_combat_active_style.border_width_bottom = 2
-	step_combat_active_style.border_color = Color("#ff6b6b")
+	step_combat_active_style.border_color = Color("#e05252")
 	step_combat_active_style.shadow_size = 6
 	step_combat_active_style.shadow_color = Color("#ff6b6b", 0.4)
 
@@ -435,7 +470,6 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	var cur_souls = my_data.get("souls", 0)
 	
 	my_mana_label.text = str(cur_mana)
-	_update_mana_pips(cur_mana)
 	my_souls_label.text = str(cur_souls)
 	
 	if _last_mana != -1 and cur_mana > _last_mana:
@@ -533,32 +567,6 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	# 5. Обновление веера карт в руке
 	_update_hand(my_data.get("hand", []), cur_mana, cur_souls, is_my_turn)
 
-func _update_mana_pips(cur_mana: int) -> void:
-	for child in my_mana_pips_box.get_children():
-		child.queue_free()
-	if cur_mana <= 0:
-		var empty_lbl = Label.new()
-		empty_lbl.text = "0"
-		empty_lbl.add_theme_color_override("font_color", Color("#868e96"))
-		empty_lbl.add_theme_font_size_override("font_size", 12)
-		my_mana_pips_box.add_child(empty_lbl)
-		return
-	var icons_count = mini(cur_mana, 8)
-	for i in range(icons_count):
-		var icon_rect = TextureRect.new()
-		icon_rect.custom_minimum_size = Vector2(14, 14)
-		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		icon_rect.texture = ICON_MANA
-		my_mana_pips_box.add_child(icon_rect)
-	if cur_mana > 8:
-		var extra_lbl = Label.new()
-		extra_lbl.text = "+%d" % (cur_mana - 8)
-		extra_lbl.add_theme_color_override("font_color", Color("#74c0fc"))
-		extra_lbl.add_theme_font_size_override("font_size", 13)
-		my_mana_pips_box.add_child(extra_lbl)
-
 func _update_turn_queue(state: Dictionary, cur_turn: int) -> void:
 	var starter_id = state.get("cycle_starter_id", state.get("p1_id", 1))
 	var second_id = _get_opponent_id(state, starter_id)
@@ -653,20 +661,23 @@ func _layout_hand_fan() -> void:
 	var area_w = hand_container.size.x
 	var area_h = hand_container.size.y
 	if area_w <= 10.0:
-		area_w = 1420.0
+		area_w = 1480.0
 	if area_h <= 10.0:
-		area_h = 388.0
+		area_h = 335.0
 	
-	var card_w = 220.0
-	var card_h = 310.0
+	var card_w = 200.0
+	var card_h = 285.0
 	
-	var max_step = 205.0
+	var max_step = 192.0
 	var step_x = max_step
 	if count > 1:
-		step_x = minf(max_step, (area_w - card_w - 40.0) / float(count - 1))
+		step_x = minf(max_step, (area_w - card_w - 48.0) / float(count - 1))
 	
 	var center_x = area_w * 0.5
-	var base_y = maxf(24.0, area_h - card_h + 18.0)
+	var max_t = float(maxi(0, count - 1)) * 0.5
+	var max_sag = max_t * max_t * 3.5
+	# Карты целиком помещаются над нижним краем экрана даже на краях веера
+	var base_y = clampf(area_h - card_h - max_sag - 14.0, 6.0, maxf(10.0, area_h - card_h - 14.0))
 	
 	for i in range(count):
 		var cv = hand_card_views[i]
@@ -674,9 +685,9 @@ func _layout_hand_fan() -> void:
 			continue
 		var t = float(i) - float(count - 1) * 0.5
 		var pos_x = center_x + t * step_x - card_w * 0.5
-		var playable_lift = -14.0 if cv.is_playable else 0.0
-		var pos_y = base_y + absf(t) * absf(t) * 6.5 + playable_lift
-		var rot_deg = t * 3.5
+		var playable_lift = -10.0 if cv.is_playable else 0.0
+		var pos_y = base_y + absf(t) * absf(t) * 3.5 + playable_lift
+		var rot_deg = t * 2.6
 		cv.set_fan_pose(Vector2(pos_x, pos_y), rot_deg, i)
 
 # Пошаговая визуализация ударов и урона
@@ -701,16 +712,16 @@ func _on_combat_fx_requested(slot_idx: int, clash_data: Dictionary) -> void:
 		var my_dmg = clash_data.c1_dmg if is_p1 else clash_data.c2_dmg
 		var opp_dmg = clash_data.c2_dmg if is_p1 else clash_data.c1_dmg
 		
-		_spawn_floating_text("-%d" % opp_dmg, Color("#ff6b6b"), o_slot.global_position + Vector2(102, 42))
-		_spawn_floating_text("-%d" % my_dmg, Color("#ff6b6b"), p_slot.global_position + Vector2(102, 42))
+		_spawn_floating_text("-%d" % opp_dmg, Color("#ff6b6b"), o_slot.global_position + Vector2(92, 36))
+		_spawn_floating_text("-%d" % my_dmg, Color("#ff6b6b"), p_slot.global_position + Vector2(92, 36))
 		
 		var my_died = clash_data.c1_died if is_p1 else clash_data.c2_died
 		var opp_died = clash_data.c2_died if is_p1 else clash_data.c1_died
 		
 		if my_died:
-			_spawn_floating_text("ПАЛ! (+1 Душа)", Color("#38d9a9"), p_slot.global_position + Vector2(102, 110))
+			_spawn_floating_text("ПАЛ! (+1 Душа)", Color("#38d9a9"), p_slot.global_position + Vector2(92, 95))
 		if opp_died:
-			_spawn_floating_text("ПАЛ! (+1 Душа)", Color("#38d9a9"), o_slot.global_position + Vector2(102, 110))
+			_spawn_floating_text("ПАЛ! (+1 Душа)", Color("#38d9a9"), o_slot.global_position + Vector2(92, 95))
 			
 	elif (is_p1 and clash_data.direct_p1_dmg > 0) or (not is_p1 and clash_data.direct_p2_dmg > 0):
 		var dmg = clash_data.direct_p1_dmg if is_p1 else clash_data.direct_p2_dmg

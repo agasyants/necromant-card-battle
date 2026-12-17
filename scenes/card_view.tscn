@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://c6cardviewuid"]
+[gd_scene load_steps=9 format=3 uid="uid://c6cardviewuid"]
 
 [ext_resource type="Script" path="res://scripts/card_view.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/icons/mana.png" id="2_mana"]
@@ -7,92 +7,52 @@
 [ext_resource type="Texture2D" path="res://assets/icons/attack.png" id="5_atk"]
 [ext_resource type="Texture2D" path="res://assets/icons/heart.png" id="6_hp"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_art"]
-bg_color = Color(0.07, 0.05, 0.1, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stat"]
+content_margin_left = 7.0
+content_margin_top = 2.0
+content_margin_right = 7.0
+content_margin_bottom = 2.0
+bg_color = Color(0.11, 0.1, 0.14, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.28, 0.21, 0.38, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_left = 5
-corner_radius_bottom_right = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_desc"]
-content_margin_left = 6.0
-content_margin_top = 4.0
-content_margin_right = 6.0
-content_margin_bottom = 4.0
-bg_color = Color(0.06, 0.05, 0.08, 0.85)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.2, 0.15, 0.28, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_left = 5
-corner_radius_bottom_right = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_atk"]
-content_margin_left = 6.0
-content_margin_right = 6.0
-bg_color = Color(0.45, 0.12, 0.15, 0.92)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.85, 0.25, 0.3, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_left = 5
-corner_radius_bottom_right = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp"]
-content_margin_left = 6.0
-content_margin_right = 6.0
-bg_color = Color(0.12, 0.35, 0.18, 0.92)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.25, 0.8, 0.35, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_left = 5
-corner_radius_bottom_right = 5
+border_color = Color(0.28, 0.25, 0.34, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_discard_badge"]
 content_margin_left = 8.0
 content_margin_top = 3.0
 content_margin_right = 8.0
 content_margin_bottom = 3.0
-bg_color = Color(0.75, 0.15, 0.22, 0.95)
+bg_color = Color(0.65, 0.16, 0.22, 0.95)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 0.55, 0.6, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_left = 6
-corner_radius_bottom_right = 6
+border_color = Color(0.95, 0.5, 0.55, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
 
 [node name="CardView" type="PanelContainer"]
-custom_minimum_size = Vector2(220, 310)
-offset_right = 220.0
-offset_bottom = 310.0
-pivot_offset = Vector2(110, 155)
+custom_minimum_size = Vector2(200, 285)
+offset_right = 200.0
+offset_bottom = 285.0
+pivot_offset = Vector2(100, 142)
 script = ExtResource("1_script")
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
+theme_override_constants/margin_top = 7
 theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_bottom = 7
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
@@ -108,6 +68,7 @@ theme_override_constants/separation = 4
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.94, 0.92, 0.97, 1)
 theme_override_font_sizes/font_size = 13
 text = "Костяной Слуга"
 clip_text = true
@@ -122,19 +83,19 @@ alignment = 2
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.22, 0.85, 0.65, 1)
-theme_override_font_sizes/font_size = 11
-text = "БЕСПЛ."
+theme_override_colors/font_color = Color(0.32, 0.78, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "0"
 
 [node name="ManaCostLabel" type="Label" parent="Margin/VBox/Header/CostBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.45, 0.75, 0.99, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.45, 0.75, 0.98, 1)
+theme_override_font_sizes/font_size = 15
 text = "1"
 
 [node name="ManaIcon" type="TextureRect" parent="Margin/VBox/Header/CostBox"]
-custom_minimum_size = Vector2(16, 16)
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -146,21 +107,21 @@ stretch_mode = 5
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.8, 0.8, 0.85, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.75, 0.75, 0.8, 1)
+theme_override_font_sizes/font_size = 13
 text = "/"
 
 [node name="SoulCostLabel" type="Label" parent="Margin/VBox/Header/CostBox"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.7, 0.59, 0.99, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.72, 0.62, 0.96, 1)
+theme_override_font_sizes/font_size = 15
 text = "1"
 
 [node name="SoulIcon" type="TextureRect" parent="Margin/VBox/Header/CostBox"]
 visible = false
-custom_minimum_size = Vector2(16, 16)
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -168,22 +129,31 @@ texture = ExtResource("3_soul")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ArtFrame" type="PanelContainer" parent="Margin/VBox"]
+[node name="ArtFrame" type="Control" parent="Margin/VBox"]
 clip_contents = true
-custom_minimum_size = Vector2(198, 128)
+custom_minimum_size = Vector2(184, 118)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_art")
 
 [node name="ArtTexture" type="TextureRect" parent="Margin/VBox/ArtFrame"]
 visible = false
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
 [node name="ArtPlaceholder" type="CenterContainer" parent="Margin/VBox/ArtFrame"]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="IconTexture" type="TextureRect" parent="Margin/VBox/ArtFrame/ArtPlaceholder"]
@@ -196,9 +166,18 @@ stretch_mode = 5
 
 [node name="DiscardBadge" type="PanelContainer" parent="Margin/VBox/ArtFrame"]
 visible = false
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 8
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -45.0
+offset_top = -28.0
+offset_right = 45.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_discard_badge")
 
@@ -210,57 +189,55 @@ theme_override_font_sizes/font_size = 11
 text = "ЗАМЕНИТЬ"
 horizontal_alignment = 1
 
-[node name="CategoryRibbon" type="HBoxContainer" parent="Margin/VBox"]
+[node name="CategoryRibbon" type="Control" parent="Margin/VBox"]
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="CategoryLabel" type="Label" parent="Margin/VBox/CategoryRibbon"]
-layout_mode = 2
-size_flags_horizontal = 3
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.72, 0.72, 0.82, 1)
+theme_override_colors/font_color = Color(0.64, 0.62, 0.72, 1)
 theme_override_font_sizes/font_size = 10
-text = "С К Е Л Е Т"
+text = "Скелет"
 horizontal_alignment = 1
 
-[node name="DescBox" type="PanelContainer" parent="Margin/VBox"]
-clip_contents = true
-custom_minimum_size = Vector2(198, 72)
+[node name="DescLabel" type="Label" parent="Margin/VBox"]
+custom_minimum_size = Vector2(180, 62)
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_desc")
-
-[node name="DescLabel" type="Label" parent="Margin/VBox/DescBox"]
-custom_minimum_size = Vector2(182, 56)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-mouse_filter = 2
+theme_override_colors/font_color = Color(0.84, 0.83, 0.89, 1)
 theme_override_font_sizes/font_size = 12
-text = "При смерти: дарует +1 доп. душу (всего +2)."
+text = "Описание способности."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+clip_text = true
 
 [node name="Footer" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
 mouse_filter = 2
 
 [node name="AtkBadge" type="PanelContainer" parent="Margin/VBox/Footer"]
-custom_minimum_size = Vector2(60, 28)
+custom_minimum_size = Vector2(62, 30)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_atk")
+theme_override_styles/panel = SubResource("StyleBoxFlat_stat")
 
 [node name="HBox" type="HBoxContainer" parent="Margin/VBox/Footer/AtkBadge"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 5
 alignment = 1
 
 [node name="AtkIcon" type="TextureRect" parent="Margin/VBox/Footer/AtkBadge/HBox"]
-custom_minimum_size = Vector2(16, 16)
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -271,8 +248,8 @@ stretch_mode = 5
 [node name="AtkLabel" type="Label" parent="Margin/VBox/Footer/AtkBadge/HBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.9, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.95, 0.88, 0.88, 1)
+theme_override_font_sizes/font_size = 16
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -283,19 +260,19 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="HpBadge" type="PanelContainer" parent="Margin/VBox/Footer"]
-custom_minimum_size = Vector2(60, 28)
+custom_minimum_size = Vector2(62, 30)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hp")
+theme_override_styles/panel = SubResource("StyleBoxFlat_stat")
 
 [node name="HBox" type="HBoxContainer" parent="Margin/VBox/Footer/HpBadge"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 5
 alignment = 1
 
 [node name="HpIcon" type="TextureRect" parent="Margin/VBox/Footer/HpBadge/HBox"]
-custom_minimum_size = Vector2(16, 16)
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -306,8 +283,8 @@ stretch_mode = 5
 [node name="HpLabel" type="Label" parent="Margin/VBox/Footer/HpBadge/HBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.9, 1, 0.9, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.88, 0.96, 0.9, 1)
+theme_override_font_sizes/font_size = 16
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1

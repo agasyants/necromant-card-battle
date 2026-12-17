@@ -413,9 +413,6 @@ func _kill_creature(player_id: int, slot_idx: int, cause: String = "") -> void:
 	if c.card_id == "bone_servant" or c.card_id == "bone_vessel" or c.card_id == "death_knight":
 		p.souls += 1
 		_add_log("[color=#ffd43b]Эффект %s: дополнительная душа (+1 душа)![/color]" % c.name)
-	elif c.card_id == "mana_wraith":
-		p.mana += 2
-		_add_log("[color=#22b8cf]Пожиратель Эфира высвобождает +2 маны![/color]")
 	elif c.card_id == "heap_of_bones":
 		p.board[slot_idx] = _create_board_creature("bone_servant", player_id)
 		_add_log("[color=#adb5bd]Из обломков Кучки Костей собирается Костяной Слуга (1/1)![/color]")
@@ -503,6 +500,13 @@ func _resolve_combat_phase() -> void:
 			
 			_add_log("Слот %d: [color=#74c0fc]%s[/color] (АТК %d) и [color=#ff8787]%s[/color] (АТК %d) сражаются!" % [slot + 1, c1.name, s1.atk, c2.name, s2.atk])
 			
+			if c1.card_id == "mana_wraith" and s1.atk > 0:
+				p1.mana += s1.atk
+				_add_log("[color=#22b8cf]%s поглощает +%d маны из нанесённого урона![/color]" % [c1.name, s1.atk])
+			if c2.card_id == "mana_wraith" and s2.atk > 0:
+				p2.mana += s2.atk
+				_add_log("[color=#22b8cf]%s поглощает +%d маны из нанесённого урона![/color]" % [c2.name, s2.atk])
+			
 			var c1_died = c1.current_hp <= 0
 			var c2_died = c2.current_hp <= 0
 			
@@ -525,6 +529,9 @@ func _resolve_combat_phase() -> void:
 				p1.score += s1.atk
 				clash_data.direct_p1_dmg = s1.atk
 				_add_log("[color=#ffd43b]%s прорывает ряд и бьёт по склепу! (+%d очков игроку %s)[/color]" % [c1.name, s1.atk, p1.name])
+				if c1.card_id == "mana_wraith":
+					p1.mana += s1.atk
+					_add_log("[color=#22b8cf]%s поглощает +%d маны из удара по склепу![/color]" % [c1.name, s1.atk])
 				rpc("play_slot_combat_fx", slot, clash_data)
 				
 		elif c2 != null and c1 == null:
@@ -533,6 +540,9 @@ func _resolve_combat_phase() -> void:
 				p2.score += s2.atk
 				clash_data.direct_p2_dmg = s2.atk
 				_add_log("[color=#ffd43b]%s прорывает ряд и бьёт по склепу! (+%d очков игроку %s)[/color]" % [c2.name, s2.atk, p2.name])
+				if c2.card_id == "mana_wraith":
+					p2.mana += s2.atk
+					_add_log("[color=#22b8cf]%s поглощает +%d маны из удара по склепу![/color]" % [c2.name, s2.atk])
 				rpc("play_slot_combat_fx", slot, clash_data)
 		
 		await get_tree().create_timer(0.85).timeout

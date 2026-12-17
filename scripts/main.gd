@@ -29,11 +29,46 @@ func _ready() -> void:
 	NetworkManager.server_disconnected.connect(_on_server_disconnected)
 	if OS.get_cmdline_user_args().has("--test-ai"):
 		call_deferred("_run_headless_ai_smoke_test")
+	elif OS.get_cmdline_user_args().has("--test-wraith"):
+		call_deferred("_run_headless_wraith_test")
+
+func _run_headless_wraith_test() -> void:
+	game_manager.start_match(1, "P1", 2, "P2", true)
+	var p1 = game_manager.game_state.players[1]
+	var p2 = game_manager.game_state.players[2]
+	var start_mana = p1.mana
+	p1.board[0] = game_manager._create_board_creature("mana_wraith", 1) # АТК 2
+	p2.board[0] = null # Прямой удар (+2 маны)
+	p1.board[1] = game_manager._create_board_creature("mana_wraith", 1) # АТК 2
+	p2.board[1] = game_manager._create_board_creature("bone_vessel", 2) # Удар по существу (+2 маны)
+	await game_manager._resolve_combat_phase()
+	# Всего +4 маны с урона, +1 мана с начала следующего цикла (т.к. starter чередуется на P2 -> P1 не ходил, если starter был P1)
+	var gained = p1.mana - start_mana
+	print("WRAITH_COMBAT_TEST p1_mana_before=%d after=%d gained=%d p1_score=%d" % [start_mana, p1.mana, gained, p1.score])
+	assert(gained == 4, "Expected +4 mana from mana_wraith damage!")
+	print("WRAITH_COMBAT_OK")
+	get_tree().quit(0)
 
 func _run_headless_ai_smoke_test() -> void:
-	_on_play_ai_selected("Тест-Некромант")
+	_on_play_ai_selected("Некромант 1")
 	await get_tree().process_frame
-	print("AI_SMOKE_TEST_OK hand_views=", current_game_table.hand_card_views.size(), " slots=", current_game_table.player_slot_views.size())
+	await get_tree().process_frame
+	var gt = current_game_table
+	var hc = gt.hand_container
+	var min_y := 9999.0
+	var max_y := -9999.0
+	for cv in gt.hand_card_views:
+		min_y = minf(min_y, cv.position.y)
+		max_y = maxf(max_y, cv.position.y + cv.size.y)
+	print("AI_SMOKE_TEST_OK hand_views=%d slots=%d hand_h=%.1f card_y=%.1f..%.1f" % [gt.hand_card_views.size(), gt.player_slot_views.size(), hc.size.y, min_y, max_y])
+	var args = OS.get_cmdline_user_args()
+	var snap_idx = args.find("--snap")
+	if snap_idx != -1 and snap_idx + 1 < args.size():
+		await get_tree().create_timer(0.4).timeout
+		var img = get_viewport().get_texture().get_image()
+		if img:
+			img.save_png(args[snap_idx + 1])
+			print("SNAP_SAVED=", args[snap_idx + 1])
 	get_tree().quit(0)
 
 func _unhandled_input(event: InputEvent) -> void:

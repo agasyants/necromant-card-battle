@@ -19,7 +19,7 @@ signal drag_ended()
 @onready var icon_texture: TextureRect = $Margin/VBox/ArtFrame/ArtPlaceholder/IconTexture
 @onready var discard_badge: PanelContainer = $Margin/VBox/ArtFrame/DiscardBadge
 @onready var category_label: Label = $Margin/VBox/CategoryRibbon/CategoryLabel
-@onready var desc_label: Label = $Margin/VBox/DescBox/DescLabel
+@onready var desc_label: Label = $Margin/VBox/DescLabel
 @onready var atk_label: Label = $Margin/VBox/Footer/AtkBadge/HBox/AtkLabel
 @onready var hp_label: Label = $Margin/VBox/Footer/HpBadge/HBox/HpLabel
 
@@ -60,9 +60,9 @@ var playable_style: StyleBoxFlat
 var discard_selected_style: StyleBoxFlat
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(220, 310)
-	size = Vector2(220, 310)
-	pivot_offset = Vector2(110, 155)
+	custom_minimum_size = Vector2(200, 285)
+	size = Vector2(200, 285)
+	pivot_offset = Vector2(100, 142)
 	_set_children_mouse_ignore($Margin)
 	if is_preview_mode:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -90,54 +90,49 @@ func set_fan_pose(pos: Vector2, rot_deg: float, z: int) -> void:
 
 func _setup_styles_for_category(cat_color: Color) -> void:
 	base_color = cat_color
-	
+
 	default_style = StyleBoxFlat.new()
-	default_style.bg_color = Color("#14101c")
-	default_style.border_width_left = 2
-	default_style.border_width_top = 2
-	default_style.border_width_right = 2
-	default_style.border_width_bottom = 2
-	default_style.border_color = cat_color.lerp(Color("#3a304a"), 0.5)
-	default_style.corner_radius_top_left = 10
-	default_style.corner_radius_top_right = 10
-	default_style.corner_radius_bottom_left = 10
-	default_style.corner_radius_bottom_right = 10
-	default_style.shadow_size = 6
-	default_style.shadow_color = Color(0, 0, 0, 0.55)
-	
+	default_style.bg_color = Color("#181620", 0.98)
+	default_style.border_width_left = 1
+	default_style.border_width_top = 3
+	default_style.border_width_right = 1
+	default_style.border_width_bottom = 1
+	default_style.border_color = Color("#453f54")
+	default_style.corner_radius_top_left = 6
+	default_style.corner_radius_top_right = 6
+	default_style.corner_radius_bottom_left = 6
+	default_style.corner_radius_bottom_right = 6
+
 	unplayable_style = default_style.duplicate()
-	unplayable_style.bg_color = Color("#0c0a11")
-	unplayable_style.border_color = Color("#241e2e")
-	unplayable_style.shadow_size = 2
-	
+	unplayable_style.bg_color = Color("#141219", 0.94)
+	unplayable_style.border_color = Color("#312d3c")
+	unplayable_style.border_width_top = 2
+
 	playable_style = default_style.duplicate()
-	playable_style.bg_color = Color("#151a24")
-	playable_style.border_color = Color("#20c997")
-	playable_style.border_width_left = 3
+	playable_style.bg_color = Color("#1a1824", 0.99)
+	playable_style.border_width_left = 2
 	playable_style.border_width_top = 3
-	playable_style.border_width_right = 3
-	playable_style.border_width_bottom = 3
-	playable_style.shadow_color = Color("#20c997", 0.55)
-	playable_style.shadow_size = 14
-	
-	hover_style = default_style.duplicate()
-	hover_style.border_color = Color("#74c0fc")
-	hover_style.border_width_left = 3
+	playable_style.border_width_right = 2
+	playable_style.border_width_bottom = 2
+	playable_style.border_color = cat_color.lerp(Color("#d4a84f"), 0.35)
+
+	hover_style = playable_style.duplicate()
+	hover_style.bg_color = Color("#221f2e")
+	hover_style.border_width_left = 2
 	hover_style.border_width_top = 3
-	hover_style.border_width_right = 3
-	hover_style.border_width_bottom = 3
-	hover_style.bg_color = Color("#1e172a")
-	hover_style.shadow_size = 14
-	hover_style.shadow_color = Color("#4dabf7", 0.5)
-	
-	discard_selected_style = default_style.duplicate()
-	discard_selected_style.border_color = Color("#ff6b6b")
-	discard_selected_style.border_width_left = 3
+	hover_style.border_width_right = 2
+	hover_style.border_width_bottom = 2
+	hover_style.border_color = Color("#e8c574")
+	hover_style.shadow_size = 10
+	hover_style.shadow_color = Color(0, 0, 0, 0.55)
+
+	discard_selected_style = playable_style.duplicate()
+	discard_selected_style.border_width_left = 2
 	discard_selected_style.border_width_top = 3
-	discard_selected_style.border_width_right = 3
-	discard_selected_style.border_width_bottom = 3
-	discard_selected_style.bg_color = Color("#2b151a")
-	discard_selected_style.shadow_color = Color("#ff6b6b", 0.45)
+	discard_selected_style.border_width_right = 2
+	discard_selected_style.border_width_bottom = 2
+	discard_selected_style.border_color = Color("#e05252")
+	discard_selected_style.bg_color = Color("#26171d")
 
 func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_discarded: bool = false, affordable_flag: bool = true) -> void:
 	card_data = data
@@ -217,7 +212,7 @@ func _apply_visual_state() -> void:
 			add_theme_stylebox_override("panel", hover_style if _is_hovered else playable_style)
 		else:
 			mouse_default_cursor_shape = Control.CURSOR_ARROW
-			modulate = Color(0.88, 0.88, 0.94, 1.0) if _is_hovered else Color(0.46, 0.46, 0.54, 0.92)
+			modulate = Color(0.95, 0.95, 0.98, 1.0) if _is_hovered else Color(0.72, 0.72, 0.78, 0.94)
 			add_theme_stylebox_override("panel", hover_style if _is_hovered else unplayable_style)
 
 static func _load_art_texture(path: String) -> Texture2D:
@@ -306,8 +301,8 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	preview.is_preview_mode = true
 	preview._pending_preview_data = card_data
 	wrapper.add_child(preview)
-	preview.size = Vector2(220, 310)
-	preview.position = Vector2(-110, -155)
+	preview.size = Vector2(200, 285)
+	preview.position = Vector2(-100, -142)
 	preview.rotation_degrees = -4.0
 	preview.modulate = Color(1.06, 1.06, 1.06, 0.94)
 	set_drag_preview(wrapper)
@@ -357,7 +352,7 @@ func _on_mouse_entered() -> void:
 		_hover_tween.kill()
 	z_index = 50
 	_hover_tween = create_tween().set_parallel(true)
-	_hover_tween.tween_property(self, "position", rest_pos + Vector2(0, -54.0), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_hover_tween.tween_property(self, "position", rest_pos + Vector2(0, -34.0), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_hover_tween.tween_property(self, "rotation_degrees", 0.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_hover_tween.tween_property(self, "scale", Vector2(1.12, 1.12), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 

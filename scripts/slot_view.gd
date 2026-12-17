@@ -6,16 +6,14 @@ signal sacrifice_clicked(slot_idx: int)
 signal card_dropped(slot_idx: int, card_data: Dictionary)
 
 @onready var title_label: Label = $Margin/VBox/TitleLabel
-@onready var art_frame: PanelContainer = $Margin/VBox/ArtFrame
-@onready var art_texture: TextureRect = $Margin/VBox/ArtFrame/ArtTexture
-@onready var category_label: Label = $Margin/VBox/CategoryLabel
-@onready var desc_label: Label = $Margin/VBox/DescLabel
+@onready var art_texture: TextureRect = $Margin/VBox/ArtTexture
 @onready var stats_row: HBoxContainer = $Margin/VBox/StatsRow
-@onready var atk_label: Label = $Margin/VBox/StatsRow/AtkLabel
-@onready var hp_label: Label = $Margin/VBox/StatsRow/HpLabel
+@onready var atk_label: Label = $Margin/VBox/StatsRow/AtkGroup/AtkLabel
+@onready var hp_label: Label = $Margin/VBox/StatsRow/HpGroup/HpLabel
 @onready var action_btn: Button = $Margin/VBox/ActionButton
 
 const ICON_SOUL = preload("res://assets/icons/soul.png")
+const ROMAN = ["I", "II", "III", "IV", "V"]
 
 var slot_index: int = 0
 var is_player_slot: bool = true
@@ -35,10 +33,11 @@ var drop_target_style: StyleBoxFlat
 var drop_hover_style: StyleBoxFlat
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(205, 236)
+	custom_minimum_size = Vector2(192, 216)
 	_set_children_mouse_ignore($Margin)
 	action_btn.pressed.connect(_on_action_pressed)
 	_setup_styles()
+	_style_action_btn()
 
 func _set_children_mouse_ignore(node: Node) -> void:
 	for child in node.get_children():
@@ -54,80 +53,93 @@ func _process(_delta: float) -> void:
 			_is_drag_hovered = false
 			_refresh_empty_style()
 
+func _make_btn_style(bg: Color, border: Color) -> StyleBoxFlat:
+	var s = StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_width_left = 1
+	s.border_width_top = 1
+	s.border_width_right = 1
+	s.border_width_bottom = 1
+	s.border_color = border
+	s.corner_radius_top_left = 4
+	s.corner_radius_top_right = 4
+	s.corner_radius_bottom_left = 4
+	s.corner_radius_bottom_right = 4
+	return s
+
+func _style_action_btn() -> void:
+	action_btn.add_theme_stylebox_override("normal", _make_btn_style(Color("#221b22"), Color("#4a363c")))
+	action_btn.add_theme_stylebox_override("hover", _make_btn_style(Color("#322229"), Color("#7d4c55")))
+	action_btn.add_theme_stylebox_override("pressed", _make_btn_style(Color("#191318"), Color("#a85560")))
+
 func _setup_styles() -> void:
 	empty_style = StyleBoxFlat.new()
-	empty_style.bg_color = Color("#110e17", 0.7)
+	empty_style.bg_color = Color("#121017", 0.72)
 	empty_style.border_width_left = 1
 	empty_style.border_width_top = 1
 	empty_style.border_width_right = 1
 	empty_style.border_width_bottom = 1
-	empty_style.border_color = Color("#2d243b")
+	empty_style.border_color = Color("#3b354a", 0.95)
 	empty_style.corner_radius_top_left = 6
 	empty_style.corner_radius_top_right = 6
 	empty_style.corner_radius_bottom_left = 6
 	empty_style.corner_radius_bottom_right = 6
-	
+
 	occupied_style = empty_style.duplicate()
-	occupied_style.bg_color = Color("#1a1526")
-	occupied_style.border_color = Color("#5c7cfa")
+	occupied_style.bg_color = Color("#17151f", 0.96)
+	occupied_style.border_color = Color("#57506b")
 	occupied_style.border_width_left = 2
 	occupied_style.border_width_top = 2
 	occupied_style.border_width_right = 2
 	occupied_style.border_width_bottom = 2
-	
+
 	opponent_style = empty_style.duplicate()
-	opponent_style.bg_color = Color("#211417")
-	opponent_style.border_color = Color("#e03131")
+	opponent_style.bg_color = Color("#1c1419", 0.96)
+	opponent_style.border_color = Color("#6b3c43")
 	opponent_style.border_width_left = 2
 	opponent_style.border_width_top = 2
 	opponent_style.border_width_right = 2
 	opponent_style.border_width_bottom = 2
-	
+
 	combat_focus_style = occupied_style.duplicate()
-	combat_focus_style.border_color = Color("#ffd43b")
+	combat_focus_style.border_color = Color("#d4a84f")
 	combat_focus_style.border_width_left = 3
 	combat_focus_style.border_width_top = 3
 	combat_focus_style.border_width_right = 3
 	combat_focus_style.border_width_bottom = 3
-	
-	summon_focus_style = empty_style.duplicate()
-	summon_focus_style.bg_color = Color("#162630")
-	summon_focus_style.border_color = Color("#38d9a9")
+
+	summon_focus_style = occupied_style.duplicate()
+	summon_focus_style.bg_color = Color("#172126")
+	summon_focus_style.border_color = Color("#3fb984")
 	summon_focus_style.border_width_left = 3
 	summon_focus_style.border_width_top = 3
 	summon_focus_style.border_width_right = 3
 	summon_focus_style.border_width_bottom = 3
-	summon_focus_style.shadow_size = 10
-	summon_focus_style.shadow_color = Color("#38d9a9", 0.55)
-	
-	sacrifice_focus_style = empty_style.duplicate()
-	sacrifice_focus_style.bg_color = Color("#36101c")
-	sacrifice_focus_style.border_color = Color("#ff4d6d")
+
+	sacrifice_focus_style = occupied_style.duplicate()
+	sacrifice_focus_style.bg_color = Color("#2e151d")
+	sacrifice_focus_style.border_color = Color("#e05252")
 	sacrifice_focus_style.border_width_left = 3
 	sacrifice_focus_style.border_width_top = 3
 	sacrifice_focus_style.border_width_right = 3
 	sacrifice_focus_style.border_width_bottom = 3
-	sacrifice_focus_style.shadow_size = 12
-	sacrifice_focus_style.shadow_color = Color("#ff4d6d", 0.65)
-	
+
 	drop_target_style = empty_style.duplicate()
-	drop_target_style.bg_color = Color("#102221", 0.88)
-	drop_target_style.border_color = Color("#38d9a9")
+	drop_target_style.bg_color = Color("#142220", 0.85)
+	drop_target_style.border_color = Color("#3fb984")
 	drop_target_style.border_width_left = 2
 	drop_target_style.border_width_top = 2
 	drop_target_style.border_width_right = 2
 	drop_target_style.border_width_bottom = 2
-	
+
 	drop_hover_style = empty_style.duplicate()
-	drop_hover_style.bg_color = Color("#183830", 0.96)
-	drop_hover_style.border_color = Color("#ffd43b")
+	drop_hover_style.bg_color = Color("#1b302a", 0.96)
+	drop_hover_style.border_color = Color("#d4a84f")
 	drop_hover_style.border_width_left = 3
 	drop_hover_style.border_width_top = 3
 	drop_hover_style.border_width_right = 3
 	drop_hover_style.border_width_bottom = 3
-	drop_hover_style.shadow_size = 8
-	drop_hover_style.shadow_color = Color("#38d9a9", 0.45)
-	
+
 	add_theme_stylebox_override("panel", empty_style)
 
 func setup(idx: int, for_player: bool) -> void:
@@ -161,24 +173,26 @@ func _reset_visual_transform() -> void:
 
 func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool, is_targeting: bool) -> void:
 	creature_data = creature
-	
+
 	if creature == null:
 		_is_sacrificing = false
 		_reset_visual_transform()
-		title_label.text = "Слот %d" % (slot_index + 1)
-		title_label.modulate = Color("#6c757d")
-		art_frame.visible = false
+		tooltip_text = ""
+		var numeral = ROMAN[slot_index] if slot_index >= 0 and slot_index < ROMAN.size() else str(slot_index + 1)
+		title_label.text = numeral
+		title_label.modulate = Color("#7c758f")
+		title_label.add_theme_font_size_override("font_size", 16)
+		title_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		art_texture.visible = false
 		art_texture.texture = null
-		category_label.text = ""
-		desc_label.text = ""
 		stats_row.visible = false
 		_refresh_empty_style()
-		
+
 		if is_player_slot and is_targeting:
 			action_btn.visible = true
 			action_btn.icon = null
-			action_btn.text = "Выбрать слот"
-			action_btn.modulate = Color("#38d9a9")
+			action_btn.text = "Поставить"
+			action_btn.modulate = Color("#3fb984")
 			action_btn.disabled = false
 		else:
 			action_btn.visible = false
@@ -188,35 +202,36 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 			scale = Vector2.ONE
 		_is_drag_highlighted = false
 		_is_drag_hovered = false
+		title_label.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		title_label.add_theme_font_size_override("font_size", 13)
 		title_label.text = creature.name
-		title_label.modulate = Color.WHITE
-		category_label.text = creature.category
-		desc_label.text = creature.desc
-		
+		title_label.modulate = Color("#ece8f3")
+		tooltip_text = "%s (%s)\n%s" % [creature.name, creature.get("category", ""), creature.get("desc", "")]
+
 		var cid = str(creature.get("card_id", creature.get("id", "")))
 		var tex = CardView._load_art_texture("res://assets/cards/%s.png" % cid) if cid != "" else null
 		if tex:
 			art_texture.texture = tex
-			art_frame.visible = true
+			art_texture.visible = true
 		else:
 			art_texture.texture = null
-			art_frame.visible = false
-		
+			art_texture.visible = false
+
 		var atk = eff_stats.get("atk", creature.base_atk)
 		var hp = eff_stats.get("hp", creature.current_hp)
 		stats_row.visible = true
 		atk_label.text = str(atk)
 		hp_label.text = str(hp)
-		atk_label.modulate = Color("#51cf66") if atk > creature.base_atk else Color.WHITE
-		hp_label.modulate = Color("#51cf66") if hp > creature.current_hp else Color.WHITE
-		
+		atk_label.modulate = Color("#51cf66") if atk > creature.base_atk else Color("#f2dede")
+		hp_label.modulate = Color("#51cf66") if hp > creature.current_hp else Color("#def2e2")
+
 		if is_player_slot:
 			add_theme_stylebox_override("panel", occupied_style)
 			if is_my_turn and not _is_sacrificing:
 				action_btn.visible = true
 				action_btn.icon = ICON_SOUL
 				action_btn.text = "В жертву"
-				action_btn.modulate = Color("#ff8787")
+				action_btn.modulate = Color.WHITE
 				action_btn.disabled = false
 			else:
 				action_btn.visible = false
@@ -224,99 +239,84 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 			add_theme_stylebox_override("panel", opponent_style)
 			action_btn.visible = false
 
-# --- АНИМАЦИЯ ВЫСТАВЛЕНИЯ (ПРИЗЫВА) КАРТЫ ---
 func play_summon_anim() -> void:
 	_is_sacrificing = false
 	_reset_visual_transform()
 	pivot_offset = size * 0.5
 	z_index = 20
 	add_theme_stylebox_override("panel", summon_focus_style)
-	
-	scale = Vector2(1.28, 1.28)
-	modulate = Color(1.35, 1.75, 1.65, 0.25)
-	
+
+	scale = Vector2(1.22, 1.22)
+	modulate = Color(1.2, 1.45, 1.35, 0.35)
+
 	_anim_tween = create_tween()
 	_anim_tween.set_parallel(true)
-	_anim_tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_anim_tween.tween_property(self, "modulate", Color(1.15, 1.25, 1.2, 1.0), 0.25)
-	_anim_tween.chain().tween_interval(0.32)
-	_anim_tween.chain().tween_property(self, "modulate", Color.WHITE, 0.25)
+	_anim_tween.tween_property(self, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_anim_tween.tween_property(self, "modulate", Color.WHITE, 0.28)
 	_anim_tween.chain().tween_callback(func():
 		z_index = 0
 		if creature_data != null:
 			add_theme_stylebox_override("panel", occupied_style if is_player_slot else opponent_style)
 	)
 
-# --- ДЛИННАЯ И ВЫРАЗИТЕЛЬНАЯ АНИМАЦИЯ ЖЕРТВЫ ---
 func play_sacrifice_anim() -> void:
-	_reset_visual_transform()
 	_is_sacrificing = true
-	action_btn.visible = false
+	_reset_visual_transform()
 	pivot_offset = size * 0.5
 	z_index = 25
 	add_theme_stylebox_override("panel", sacrifice_focus_style)
-	
-	var orig_x = position.x
+
 	_anim_tween = create_tween()
-	_anim_tween.set_parallel(true)
-	_anim_tween.tween_property(self, "modulate", Color(2.0, 0.45, 0.55, 1.0), 0.18)
-	_anim_tween.tween_property(self, "scale", Vector2(1.14, 1.14), 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_anim_tween.chain().tween_property(self, "position:x", orig_x + 7.0, 0.05)
-	_anim_tween.chain().tween_property(self, "position:x", orig_x - 7.0, 0.05)
-	_anim_tween.chain().tween_property(self, "position:x", orig_x + 5.0, 0.05)
-	_anim_tween.chain().tween_property(self, "position:x", orig_x, 0.05)
-	_anim_tween.chain().set_parallel(true)
-	_anim_tween.tween_property(self, "scale", Vector2(0.7, 0.7), 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
-	_anim_tween.tween_property(self, "modulate", Color(0.75, 0.45, 1.35, 0.0), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_anim_tween.chain().tween_callback(func():
-		_is_sacrificing = false
-		z_index = 0
-	)
-
-# --- ПЕРЕТАСКИВАНИЕ НА СЛОТ (DROP TARGET) ---
-func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-	var valid = is_player_slot and creature_data == null and data is Dictionary and data.get("type", "") == "hand_card"
-	if valid and not _is_drag_hovered:
-		_is_drag_hovered = true
-		_refresh_empty_style()
-	return valid
-
-func _drop_data(_at_position: Vector2, data: Variant) -> void:
-	_is_drag_hovered = false
-	_is_drag_highlighted = false
-	_refresh_empty_style()
-	if data is Dictionary and data.has("card_data"):
-		card_dropped.emit(slot_index, data.card_data)
-
-func play_attack_anim(is_upward: bool) -> void:
-	var delta_y = -32.0 if is_upward else 32.0
-	var orig_y = position.y
-	var tween = create_tween()
-	tween.tween_property(self, "position:y", orig_y + delta_y, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "position:y", orig_y, 0.28).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-
-func play_hit_anim() -> void:
-	var orig_pos = position
-	var tween = create_tween()
-	modulate = Color(2.0, 0.4, 0.4)
-	tween.tween_property(self, "position:x", orig_pos.x + 8.0, 0.05)
-	tween.tween_property(self, "position:x", orig_pos.x - 8.0, 0.05)
-	tween.tween_property(self, "position:x", orig_pos.x, 0.05)
-	tween.tween_property(self, "modulate", Color.WHITE, 0.22)
+	_anim_tween.tween_property(self, "scale", Vector2(1.12, 1.12), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_anim_tween.parallel().tween_property(self, "modulate", Color(1.4, 0.55, 0.65, 1.0), 0.16)
+	_anim_tween.tween_property(self, "scale", Vector2(0.95, 0.95), 0.16)
+	_anim_tween.tween_property(self, "scale", Vector2(1.06, 1.06), 0.14)
+	_anim_tween.tween_property(self, "scale", Vector2(0.68, 0.68), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_anim_tween.parallel().tween_property(self, "modulate", Color(0.85, 0.25, 0.4, 0.0), 0.45)
 
 func set_combat_focus(active: bool) -> void:
-	if active and creature_data != null:
+	if _is_sacrificing:
+		return
+	if active:
 		add_theme_stylebox_override("panel", combat_focus_style)
-	elif creature_data != null:
-		if is_player_slot:
-			add_theme_stylebox_override("panel", occupied_style)
-		else:
-			add_theme_stylebox_override("panel", opponent_style)
+		z_index = 10
 	else:
-		_refresh_empty_style()
+		z_index = 0
+		if creature_data != null:
+			add_theme_stylebox_override("panel", occupied_style if is_player_slot else opponent_style)
+		else:
+			_refresh_empty_style()
+
+func play_attack_anim(upward: bool) -> void:
+	var orig_pos = position
+	var offset_y = -24.0 if upward else 24.0
+	var tw = create_tween()
+	tw.tween_property(self, "position:y", orig_pos.y + offset_y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(self, "position:y", orig_pos.y, 0.22).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+func play_hit_anim() -> void:
+	var orig_mod = modulate
+	var tw = create_tween()
+	tw.tween_property(self, "modulate", Color(1.5, 0.5, 0.5, 1.0), 0.08)
+	tw.tween_property(self, "modulate", orig_mod, 0.25)
 
 func _on_action_pressed() -> void:
 	if creature_data == null:
 		slot_selected.emit(slot_index)
 	else:
 		sacrifice_clicked.emit(slot_index)
+
+func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+	if not is_player_slot or creature_data != null:
+		return false
+	var ok = typeof(data) == TYPE_DICTIONARY and data.get("type") == "hand_card"
+	if ok:
+		_is_drag_hovered = true
+		_refresh_empty_style()
+	return ok
+
+func _drop_data(_at_position: Vector2, data: Variant) -> void:
+	_is_drag_hovered = false
+	_refresh_empty_style()
+	if typeof(data) == TYPE_DICTIONARY and data.get("type") == "hand_card":
+		card_dropped.emit(slot_index, data.get("card_data", {}))

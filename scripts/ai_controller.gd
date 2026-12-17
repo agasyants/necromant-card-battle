@@ -100,8 +100,10 @@ func _take_turn() -> void:
 			break
 		
 		playable_cards.sort_custom(func(a, b):
-			var val_a = a.attack * 2 + a.health + a.mana_cost + a.soul_cost + (3 if a.id == "mana_obelisk" or a.id == "bone_alchemist" else 0)
-			var val_b = b.attack * 2 + b.health + b.mana_cost + b.soul_cost + (3 if b.id == "mana_obelisk" or b.id == "bone_alchemist" else 0)
+			var bonus_a = 3 if (a.id == "mana_obelisk" or a.id == "bone_alchemist") else (2 if a.id == "mana_wraith" else 0)
+			var bonus_b = 3 if (b.id == "mana_obelisk" or b.id == "bone_alchemist") else (2 if b.id == "mana_wraith" else 0)
+			var val_a = a.attack * 2 + a.health + a.mana_cost + a.soul_cost + bonus_a
+			var val_b = b.attack * 2 + b.health + b.mana_cost + b.soul_cost + bonus_b
 			return val_a > val_b
 		)
 		var chosen_card = playable_cards[0]

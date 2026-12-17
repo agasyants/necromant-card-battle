@@ -1,26 +1,14 @@
-[gd_scene load_steps=6 format=3 uid="uid://c7slotviewuid"]
+[gd_scene load_steps=4 format=3 uid="uid://c7slotviewuid"]
 
 [ext_resource type="Script" uid="uid://broci1gggc7rm" path="res://scripts/slot_view.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/icons/attack.png" id="2_atk"]
 [ext_resource type="Texture2D" path="res://assets/icons/heart.png" id="3_hp"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot_art"]
-bg_color = Color(0.06, 0.05, 0.09, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.28, 0.22, 0.38, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-
 [node name="SlotView" type="PanelContainer"]
-custom_minimum_size = Vector2(205, 236)
-offset_right = 205.0
-offset_bottom = 236.0
-pivot_offset = Vector2(102, 118)
+custom_minimum_size = Vector2(192, 216)
+offset_right = 192.0
+offset_bottom = 216.0
+pivot_offset = Vector2(96, 108)
 script = ExtResource("1_script")
 
 [node name="Margin" type="MarginContainer" parent="."]
@@ -34,58 +22,41 @@ theme_override_constants/margin_bottom = 6
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 4
 
 [node name="TitleLabel" type="Label" parent="Margin/VBox"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 13
-text = "Слот 1"
+text = "I"
 horizontal_alignment = 1
+vertical_alignment = 1
 clip_text = true
 
-[node name="ArtFrame" type="PanelContainer" parent="Margin/VBox"]
+[node name="ArtTexture" type="TextureRect" parent="Margin/VBox"]
 visible = false
-clip_contents = true
-custom_minimum_size = Vector2(189, 86)
+custom_minimum_size = Vector2(178, 122)
 layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_slot_art")
-
-[node name="ArtTexture" type="TextureRect" parent="Margin/VBox/ArtFrame"]
-layout_mode = 2
+size_flags_vertical = 3
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="CategoryLabel" type="Label" parent="Margin/VBox"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.68, 0.68, 0.78, 1)
-theme_override_font_sizes/font_size = 10
-text = "Скелет"
-horizontal_alignment = 1
-
-[node name="DescLabel" type="Label" parent="Margin/VBox"]
-custom_minimum_size = Vector2(185, 44)
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-theme_override_font_sizes/font_size = 10
-text = "Описание"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-clip_text = true
-
 [node name="StatsRow" type="HBoxContainer" parent="Margin/VBox"]
+visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 12
 alignment = 1
 
-[node name="AtkIcon" type="TextureRect" parent="Margin/VBox/StatsRow"]
-custom_minimum_size = Vector2(16, 16)
+[node name="AtkGroup" type="HBoxContainer" parent="Margin/VBox/StatsRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="AtkIcon" type="TextureRect" parent="Margin/VBox/StatsRow/AtkGroup"]
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -93,22 +64,21 @@ texture = ExtResource("2_atk")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="AtkLabel" type="Label" parent="Margin/VBox/StatsRow"]
+[node name="AtkLabel" type="Label" parent="Margin/VBox/StatsRow/AtkGroup"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.52, 0.52, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.95, 0.88, 0.88, 1)
+theme_override_font_sizes/font_size = 17
 text = "1"
 
-[node name="Sep" type="Label" parent="Margin/VBox/StatsRow"]
+[node name="HpGroup" type="HBoxContainer" parent="Margin/VBox/StatsRow"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.45, 0.45, 0.55, 1)
-theme_override_font_sizes/font_size = 14
-text = "|"
+theme_override_constants/separation = 5
+alignment = 1
 
-[node name="HpIcon" type="TextureRect" parent="Margin/VBox/StatsRow"]
-custom_minimum_size = Vector2(16, 16)
+[node name="HpIcon" type="TextureRect" parent="Margin/VBox/StatsRow/HpGroup"]
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -116,16 +86,16 @@ texture = ExtResource("3_hp")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="HpLabel" type="Label" parent="Margin/VBox/StatsRow"]
+[node name="HpLabel" type="Label" parent="Margin/VBox/StatsRow/HpGroup"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.55, 0.92, 0.6, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.88, 0.96, 0.9, 1)
+theme_override_font_sizes/font_size = 17
 text = "1"
 
 [node name="ActionButton" type="Button" parent="Margin/VBox"]
 custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 12
 expand_icon = true
-text = "Действие"
+text = "В жертву"
