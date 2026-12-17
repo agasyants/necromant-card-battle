@@ -309,6 +309,7 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	position = rest_pos
 	z_index = rest_z
 	modulate = Color(1, 1, 1, 0.25)
+	AudioManager.play_sfx("card_select", 0.04, 0.0, 40, "ui_click")
 	drag_started.emit(card_data)
 	return { "type": "hand_card", "card_data": card_data }
 
@@ -333,9 +334,11 @@ func _gui_input(event: InputEvent) -> void:
 func _on_card_activated() -> void:
 	if is_discard_mode:
 		is_selected_for_discard = not is_selected_for_discard
+		AudioManager.play_sfx("card_select", 0.04, 0.0, 40, "ui_click")
 		discard_toggled.emit(card_data.inst_id, is_selected_for_discard)
 		_apply_visual_state()
 	elif is_playable:
+		AudioManager.play_sfx("card_select", 0.04, 0.0, 40, "ui_click")
 		card_clicked.emit(card_data)
 
 func _on_mouse_entered() -> void:
@@ -345,6 +348,7 @@ func _on_mouse_entered() -> void:
 	_apply_visual_state()
 	if not use_fan_hover:
 		return
+	AudioManager.play_sfx("card_hover", 0.06, -4.0, 65)
 	if _hover_tween and _hover_tween.is_valid():
 		_hover_tween.kill()
 	z_index = 50

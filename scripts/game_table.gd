@@ -118,6 +118,10 @@ var _scale_style_pointer: StyleBoxFlat
 
 var _last_mana: int = -1
 var _last_souls: int = -1
+var _last_music_phase: String = ""
+var _combat_count: int = 0
+var _audio_btn: Button
+var _audio_modal: AudioControlsModal
 
 # Стили для шагов таймлайна
 var step_active_style: StyleBoxFlat
@@ -131,23 +135,57 @@ func _ready() -> void:
 	if local_player_id == 0 or (local_player_id == 1 and not NetworkManager.is_host):
 		local_player_id = 1
 	
+	_audio_modal = AudioControlsModal.new()
+	add_child(_audio_modal)
+	
+	_audio_btn = Button.new()
+	_audio_btn.text = "Звук"
+	_audio_btn.custom_minimum_size = Vector2(0, 38)
+	_audio_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_audio_btn.add_theme_font_size_override("font_size", 12)
+	var tools_row := $RightPanel/VBox/ActionBox/ToolsRow
+	tools_row.add_child(_audio_btn)
+	tools_row.move_child(_audio_btn, 1)
+	
 	_setup_timeline_styles()
 	_setup_scale_widget()
 	_setup_progress_bars()
 	_setup_button_styles()
 	
-	rules_btn.pressed.connect(func(): rules_modal.visible = not rules_modal.visible)
-	close_rules_btn.pressed.connect(func(): rules_modal.visible = false)
+	rules_btn.pressed.connect(func():
+		AudioManager.play_sfx("ui_click", 0.03)
+		rules_modal.visible = not rules_modal.visible
+	)
+	_audio_btn.pressed.connect(func():
+		AudioManager.play_sfx("ui_click", 0.03)
+		_audio_modal.open_modal()
+	)
+	close_rules_btn.pressed.connect(func():
+		AudioManager.play_sfx("ui_click", 0.03)
+		rules_modal.visible = false
+	)
 	menu_btn.pressed.connect(_on_exit_to_lobby_pressed)
 	
 	end_turn_btn.pressed.connect(_on_end_turn_pressed)
 	discard_mode_btn.pressed.connect(_on_discard_mode_pressed)
 	confirm_discard_btn.pressed.connect(_on_confirm_discard_pressed)
-	cancel_discard_btn.pressed.connect(_exit_discard_mode)
+	cancel_discard_btn.pressed.connect(func():
+		AudioManager.play_sfx("ui_click", 0.03)
+		_exit_discard_mode()
+	)
 	
-	pay_mana_btn.pressed.connect(func(): _confirm_payment("MANA"))
-	pay_souls_btn.pressed.connect(func(): _confirm_payment("SOULS"))
-	pay_cancel_btn.pressed.connect(_cancel_selection)
+	pay_mana_btn.pressed.connect(func():
+		AudioManager.play_sfx("ui_click", 0.03)
+		_confirm_payment("MANA")
+	)
+	pay_souls_btn.pressed.connect(func():
+		AudioManager.play_sfx("ui_click", 0.03)
+		_confirm_payment("SOULS")
+	)
+	pay_cancel_btn.pressed.connect(func():
+		AudioManager.play_sfx("ui_click", 0.03)
+		_cancel_selection()
+	)
 	
 	restart_btn.pressed.connect(_on_restart_pressed)
 	exit_to_lobby_btn.pressed.connect(_on_exit_to_lobby_pressed)
@@ -208,7 +246,7 @@ func _setup_button_styles() -> void:
 	var std_border = Color("#4a453e")
 	var std_hover = Color("#24211d")
 	var std_hborder = Color("#877e71")
-	for btn in [rules_btn, menu_btn, close_rules_btn, discard_mode_btn, confirm_discard_btn, cancel_discard_btn, pay_mana_btn, pay_souls_btn, pay_cancel_btn, restart_btn, exit_to_lobby_btn]:
+	for btn in [rules_btn, _audio_btn, menu_btn, close_rules_btn, discard_mode_btn, confirm_discard_btn, cancel_discard_btn, pay_mana_btn, pay_souls_btn, pay_cancel_btn, restart_btn, exit_to_lobby_btn]:
 		_apply_btn_palette(btn, std_bg, std_border, std_hover, std_hborder)
 	_apply_btn_palette(end_turn_btn, Color("#24211c"), Color("#877d6d"), Color("#302c25"), Color("#cfc4b0"))
 
@@ -518,6 +556,9 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	if state.phase != "GAME_OVER":
 		game_over_panel.visible = false
 	if state.phase == "PLANNING":
+		if _last_music_phase != "PLANNING":
+			_last_music_phase = "PLANNING"
+			AudioManager.play_music("battle", 1.0)
 		if is_my_turn:
 			turn_banner.text = "ВАШ ХОД (Ход %d из 3)" % turn_in_cycle
 			turn_banner.modulate = Color("#ebe5dc")
@@ -532,12 +573,27 @@ func _on_game_state_updated(state: Dictionary) -> void:
 			end_turn_btn.text = "Ожидание хода..."
 			end_turn_btn.modulate = Color("#6e675e")
 	elif state.phase == "BATTLE":
+		if _last_music_phase != "BATTLE":
+			_last_music_phase = "BATTLE"
+			_combat_count += 1
+			AudioManager.play_sfx("combat_start", 0.02)
+			if _combat_count % 3 == 0:
+				AudioManager.next_music_track(1.4)
+			else:
+				AudioManager.play_music("combat", 0.6, true, "battle")
 		turn_banner.text = "ФАЗА БОЯ! РАЗРЕШЕНИЕ СХВАТКИ"
 		turn_banner.modulate = Color("#c97a7a")
 		end_turn_btn.disabled = true
 		end_turn_btn.text = "Идёт сражение..."
 		end_turn_btn.modulate = Color("#a86565")
 	elif state.phase == "GAME_OVER":
+		if _last_music_phase != "GAME_OVER":
+			_last_music_phase = "GAME_OVER"
+			var winner_id = state.get("winner_id", 0)
+			if winner_id == local_player_id:
+				AudioManager.play_music("victory", 0.5, false)
+			else:
+				AudioManager.play_music("defeat", 0.5, false)
 		turn_banner.text = "МАТЧ ОКОНЧЕН"
 		turn_banner.modulate = Color("#f03e3e")
 		end_turn_btn.disabled = true
@@ -701,6 +757,8 @@ func _on_combat_fx_requested(slot_idx: int, clash_data: Dictionary) -> void:
 	var is_p1 = (local_player_id == 1)
 	
 	if clash_data.has_c1 and clash_data.has_c2:
+		AudioManager.play_sfx("attack", 0.06)
+		AudioManager.play_sfx("hit", 0.08)
 		p_slot.play_attack_anim(true)
 		o_slot.play_attack_anim(false)
 		p_slot.play_hit_anim()
@@ -714,6 +772,8 @@ func _on_combat_fx_requested(slot_idx: int, clash_data: Dictionary) -> void:
 		
 		var my_died = clash_data.c1_died if is_p1 else clash_data.c2_died
 		var opp_died = clash_data.c2_died if is_p1 else clash_data.c1_died
+		if my_died or opp_died:
+			AudioManager.play_sfx("death", 0.06)
 		
 		if my_died:
 			_spawn_floating_text("ПАЛ! (+1 Душа)", Color("#38d9a9"), p_slot.global_position + Vector2(92, 95))
@@ -722,11 +782,15 @@ func _on_combat_fx_requested(slot_idx: int, clash_data: Dictionary) -> void:
 			
 	elif (is_p1 and clash_data.direct_p1_dmg > 0) or (not is_p1 and clash_data.direct_p2_dmg > 0):
 		var dmg = clash_data.direct_p1_dmg if is_p1 else clash_data.direct_p2_dmg
+		AudioManager.play_sfx("attack", 0.06)
+		AudioManager.play_sfx("direct_hit", 0.05, 0.0, 0, "hit")
 		p_slot.play_attack_anim(true)
 		_spawn_floating_text("+%d Шкала (Прямой удар)!" % dmg, Color("#ffd43b"), my_score_label.global_position + Vector2(20, 20), 1.35)
 		
 	elif (is_p1 and clash_data.direct_p2_dmg > 0) or (not is_p1 and clash_data.direct_p1_dmg > 0):
 		var dmg = clash_data.direct_p2_dmg if is_p1 else clash_data.direct_p1_dmg
+		AudioManager.play_sfx("attack", 0.06)
+		AudioManager.play_sfx("direct_hit", 0.05, 0.0, 0, "hit")
 		o_slot.play_attack_anim(false)
 		_spawn_floating_text("+%d Враг бьёт по вам!" % dmg, Color("#ff6b6b"), opp_score_label.global_position + Vector2(-20, 20), 1.35)
 	
@@ -735,6 +799,7 @@ func _on_combat_fx_requested(slot_idx: int, clash_data: Dictionary) -> void:
 	o_slot.set_combat_focus(false)
 
 func _on_draw_card_fx_requested(player_id: int, card_name: String) -> void:
+	AudioManager.play_sfx("card_draw", 0.05, 0.0, 50)
 	if player_id == local_player_id:
 		var deck_pos = $CenterArena/PlayerBoardArea/PlayerDeck.global_position + Vector2(58, 30)
 		_spawn_floating_text("+1 карта: %s" % card_name, Color("#4dabf7"), deck_pos)
@@ -745,6 +810,7 @@ func _on_draw_card_fx_requested(player_id: int, card_name: String) -> void:
 func _on_summon_fx_requested(player_id: int, slot_idx: int, card_name: String, extra_text: String) -> void:
 	if slot_idx < 0 or slot_idx >= 5:
 		return
+	AudioManager.play_sfx("summon", 0.05)
 	var is_mine = (player_id == local_player_id)
 	var slot = player_slot_views[slot_idx] if is_mine else opp_slot_views[slot_idx]
 	slot.play_summon_anim()
@@ -757,6 +823,7 @@ func _on_summon_fx_requested(player_id: int, slot_idx: int, card_name: String, e
 	_spawn_floating_text(label_txt, col, slot.global_position + Vector2(102, 24), 1.35)
 	
 	if extra_text.begins_with("-2 "):
+		AudioManager.play_sfx("hit", 0.08)
 		var target_slot = opp_slot_views[slot_idx] if is_mine else player_slot_views[slot_idx]
 		target_slot.play_hit_anim()
 		_spawn_floating_text("-2", Color("#ff6b6b"), target_slot.global_position + Vector2(102, 50), 1.1)
@@ -764,6 +831,7 @@ func _on_summon_fx_requested(player_id: int, slot_idx: int, card_name: String, e
 func _on_sacrifice_fx_requested(player_id: int, slot_idx: int, card_name: String, souls_gain: int) -> void:
 	if slot_idx < 0 or slot_idx >= 5:
 		return
+	AudioManager.play_sfx("sacrifice", 0.05)
 	var is_mine = (player_id == local_player_id)
 	var slot = player_slot_views[slot_idx] if is_mine else opp_slot_views[slot_idx]
 	var souls_lbl = my_souls_label if is_mine else opp_souls_label
@@ -802,6 +870,7 @@ func _can_afford(card: Dictionary, mana: int, souls: int) -> bool:
 
 # --- РЕЖИМ СБРОСА КАРТ ---
 func _on_discard_mode_pressed() -> void:
+	AudioManager.play_sfx("ui_click", 0.03)
 	is_in_discard_mode = true
 	selected_discard_ids.clear()
 	discard_bar.visible = true
@@ -853,6 +922,7 @@ func _send_gm(method: String, args: Array = []) -> void:
 func _on_confirm_discard_pressed() -> void:
 	if selected_discard_ids.is_empty():
 		return
+	AudioManager.play_sfx("card_discard", 0.05)
 	_send_gm("rpc_request_discard_cards", [selected_discard_ids])
 	_exit_discard_mode()
 
@@ -989,6 +1059,7 @@ func _on_sacrifice_clicked(slot_idx: int) -> void:
 	_send_gm("rpc_request_sacrifice", [slot_idx])
 
 func _on_end_turn_pressed() -> void:
+	AudioManager.play_sfx("turn_end", 0.03, 0.0, 0, "ui_click")
 	_cancel_selection()
 	_exit_discard_mode()
 	_send_gm("rpc_request_end_turn", [])
@@ -1033,9 +1104,12 @@ func gm_is_ai() -> bool:
 	return gm.is_ai_mode if gm else false
 
 func _on_restart_pressed() -> void:
+	AudioManager.play_sfx("ui_click", 0.03)
 	game_over_panel.visible = false
 	_last_mana = -1
 	_last_souls = -1
+	_last_music_phase = ""
+	_combat_count = 0
 	var gm = get_node_or_null("/root/Main/GameManager")
 	if gm:
 		if gm_is_ai():
@@ -1044,6 +1118,8 @@ func _on_restart_pressed() -> void:
 			gm.rpc_id(1, "rpc_request_restart")
 
 func _on_exit_to_lobby_pressed() -> void:
+	AudioManager.play_sfx("ui_click", 0.03)
+	AudioManager.play_music("menu", 1.0)
 	if not gm_is_ai():
 		NetworkManager.disconnect_game()
 	leave_to_lobby_requested.emit()

@@ -27,6 +27,7 @@ func _ready() -> void:
 	
 	NetworkManager.peer_disconnected.connect(_on_peer_disconnected)
 	NetworkManager.server_disconnected.connect(_on_server_disconnected)
+	AudioManager.play_music("menu", 0.8)
 	if OS.get_cmdline_user_args().has("--test-ai"):
 		call_deferred("_run_headless_ai_smoke_test")
 	elif OS.get_cmdline_user_args().has("--test-wraith"):
@@ -221,6 +222,7 @@ func _on_back_to_menu() -> void:
 	lobby.visible = false
 	deck_browser.visible = false
 	main_menu.visible = true
+	AudioManager.play_music("menu", 1.0)
 
 func _on_lobby_start_game_requested() -> void:
 	if NetworkManager.is_host:
@@ -254,6 +256,7 @@ func _load_game_table() -> void:
 	current_game_table = GAME_TABLE_SCENE.instantiate() as GameTable
 	add_child(current_game_table)
 	current_game_table.leave_to_lobby_requested.connect(_return_to_menu)
+	AudioManager.play_music("battle", 1.0)
 
 func _return_to_menu() -> void:
 	game_manager.stop_match()
@@ -262,6 +265,7 @@ func _return_to_menu() -> void:
 		current_game_table.queue_free()
 		current_game_table = null
 	main_menu.visible = true
+	AudioManager.play_music("menu", 1.0)
 
 func _on_peer_disconnected(id: int) -> void:
 	if current_game_table != null and not game_manager.is_ai_mode:
