@@ -1059,7 +1059,7 @@ func _on_sacrifice_clicked(slot_idx: int) -> void:
 	_send_gm("rpc_request_sacrifice", [slot_idx])
 
 func _on_end_turn_pressed() -> void:
-	AudioManager.play_sfx("turn_end", 0.03, 0.0, 0, "ui_click")
+	AudioManager.play_sfx("turn_end", 0.03)
 	_cancel_selection()
 	_exit_discard_mode()
 	_send_gm("rpc_request_end_turn", [])

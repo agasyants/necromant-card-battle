@@ -19,6 +19,7 @@ const ROMAN = ["I", "II", "III", "IV", "V"]
 var slot_index: int = 0
 var is_player_slot: bool = true
 var creature_data: Variant = null
+var _tooltip_eff_stats: Dictionary = {}
 var _is_drag_highlighted: bool = false
 var _is_drag_hovered: bool = false
 var _is_sacrificing: bool = false
@@ -73,6 +74,14 @@ func _style_action_btn() -> void:
 	action_btn.add_theme_stylebox_override("normal", _make_btn_style(Color("#1b1717"), Color("#4d3b3b")))
 	action_btn.add_theme_stylebox_override("hover", _make_btn_style(Color("#291e1e"), Color("#875959")))
 	action_btn.add_theme_stylebox_override("pressed", _make_btn_style(Color("#141010"), Color("#a86565")))
+
+func _make_custom_tooltip(_for_text: String) -> Object:
+	if creature_data == null:
+		return null
+	var info := (creature_data as Dictionary).duplicate()
+	info["attack"] = _tooltip_eff_stats.get("atk", info.get("base_atk", 0))
+	info["health"] = _tooltip_eff_stats.get("hp", info.get("current_hp", 1))
+	return CardView.build_card_tooltip(info)
 
 func _setup_styles() -> void:
 	empty_style = StyleBoxFlat.new()
@@ -228,6 +237,7 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 
 		var atk = eff_stats.get("atk", creature.base_atk)
 		var hp = eff_stats.get("hp", creature.current_hp)
+		_tooltip_eff_stats = {"atk": atk, "hp": hp}
 		stats_row.visible = true
 		atk_label.text = str(atk)
 		hp_label.text = str(hp)

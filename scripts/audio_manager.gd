@@ -278,6 +278,7 @@ func play_sfx(cue: String, pitch_variance: float = 0.05, volume_db: float = 0.0,
 	var player := _sfx_pool[_sfx_pool_idx]
 	_sfx_pool_idx = (_sfx_pool_idx + 1) % SFX_POOL_SIZE
 	player.stream = stream
-	player.volume_db = volume_db
+	var extra_db := -10.0 if cue == "ui_click" else 0.0
+	player.volume_db = volume_db + extra_db
 	player.pitch_scale = randf_range(1.0 - pitch_variance, 1.0 + pitch_variance) if pitch_variance > 0.0 else 1.0
 	player.play()
