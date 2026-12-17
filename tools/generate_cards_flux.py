@@ -147,33 +147,33 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 510114,
+        "seed": 610114,
         "prompt": STYLE_PREFIX
-        + "A mysterious blindfolded dark occultist prophet wearing heavy black layered vestments, levitating five glowing runed spell scrolls and arcane pages swirling in a circle around his hands, eerie indigo candlelight in a dark library.",
+        + "A towering terrifying mighty spectral archivist phantom king entity made purely of swirling glowing violet-blue ectoplasm mist and ethereal smoke cloak, hollow luminous white eyes beneath a floating spectral crown, translucent ghostly arms conjuring an orbiting storm of glowing arcane scrolls and ancient grimoires in midnight void, powerful ghostly sovereign.",
     },
     "lesser_lich": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 510115,
+        "seed": 610115,
         "prompt": STYLE_PREFIX
-        + "A gaunt undead lesser lich apprentice rising back up from purple ashes with a cracked silver circlet and glowing violet phylactery amulet around his neck, tattered dark robes, pale turquoise eyes, ghostly rebirth aura.",
+        + "Epic dramatic low-angle dark fantasy portrait of a dread resurrected undead lich lord emerging in a vortex of violent purple necromantic lightning and shattering iron chains, wearing a tall spiked tarnished iron skull-crown and jagged obsidian armor, gripping a cracked glowing violet phylactery heart emitting blinding arcane rays.",
     },
     "doom_herald": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 510116,
+        "seed": 610116,
         "prompt": STYLE_PREFIX
-        + "A shrouded phantom omen spirit in tattered charcoal veil holding an ornate cracked hourglass and glowing spectral lantern, faint silver moths scattering into mist, melancholic gothic atmosphere.",
+        + "A grotesque decaying undead corpse courier zombie trudging through toxic green graveyard fog, stitched rotting gray flesh, tattered leather satchel overflowing with ancient wax-sealed parchment scrolls and cursed letters pierced directly onto his hunched ribcage with rusty nails, eerie sickly swamp lantern glow.",
     },
     "ash_martyr": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 510117,
+        "seed": 610117,
         "prompt": STYLE_PREFIX
-        + "A wild fanatical undead zealot wreathed in violent crimson-orange cursed flames and dark ash, clutching a volatile glowing blood-rune brazier bomb, lunging forward amidst exploding sparks and smoke.",
+        + "Terrifying grim dark fantasy cultist executioner martyr wrapped in heavy ragged black burial shrouds and rusted barbed chains, face completely hidden behind a weathered cracked pale iron cage mask weeping dark ash, clutching a cursed smoking iron censer overflowing with white-hot embers inside pitch-black nightmare gloom, Berserk eclipse dread atmosphere.",
     },
     "mist_reaper": {
         "dir": CARDS_OUT_DIR,

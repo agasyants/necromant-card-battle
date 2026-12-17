@@ -203,7 +203,7 @@ const CARDS: Dictionary = {
 	"hand_archivist": {
 		"id": "hand_archivist",
 		"name": "Архивариус Мглы",
-		"category": "Культист",
+		"category": "Призрак",
 		"mana_cost": 3,
 		"soul_cost": 0,
 		"pay_mode": "MANA",
@@ -230,15 +230,15 @@ const CARDS: Dictionary = {
 	},
 	"doom_herald": {
 		"id": "doom_herald",
-		"name": "Вестник Рока",
-		"category": "Призрак",
+		"name": "Трупный Гонец",
+		"category": "Зомби",
 		"mana_cost": 2,
 		"soul_cost": 0,
 		"pay_mode": "MANA",
 		"attack": 1,
 		"health": 2,
 		"desc": "При смерти: дарует 2 дополнительные карты из колоды.",
-		"color": Color("#74c0fc"),
+		"color": Color("#51cf66"),
 		"art": "",
 		"art_icon": ""
 	},
@@ -251,7 +251,7 @@ const CARDS: Dictionary = {
 		"pay_mode": "OR",
 		"attack": 1,
 		"health": 1,
-		"desc": "При выходе: уничтожает любое существо напротив, но и сам гибнет.",
+		"desc": "В бою: уничтожает любое существо напротив, но и сам гибнет.",
 		"color": Color("#ff6b6b"),
 		"art": "",
 		"art_icon": ""

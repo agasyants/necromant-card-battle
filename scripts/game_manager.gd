@@ -103,7 +103,7 @@ func _init_player_data(id: int, name: String, starting_mana: int = 1) -> Diction
 
 func _draw_card_silent(player_id: int) -> void:
 	var p = game_state.players[player_id]
-	if p.deck.is_empty() or p.hand.size() >= 7:
+	if p.deck.is_empty():
 		return
 	var card_id = p.deck.pop_front()
 	var template = CardDatabase.get_card(card_id)
@@ -128,9 +128,6 @@ func _draw_card(player_id: int) -> void:
 	var p = game_state.players[player_id]
 	if p.deck.is_empty():
 		_add_log("[color=#e03131]У игрока %s пуста колода![/color]" % p.name)
-		return
-	if p.hand.size() >= 7:
-		_add_log("[color=#ffd43b]Рука игрока %s переполнена (макс 7 карт)![/color]" % p.name)
 		return
 	
 	var card_id = p.deck.pop_front()
@@ -332,15 +329,6 @@ func _trigger_on_play(player_id: int, slot_idx: int, creature: Dictionary) -> St
 		p.souls += 1
 		_add_log("[color=#ff8787]Рыцарь Смерти дарует +1 душу при выходе![/color]")
 		fx_note = "+1 душа"
-	elif creature.card_id == "ash_martyr":
-		var opp_c = opp.board[slot_idx]
-		if opp_c != null:
-			var victim_name = opp_c.name
-			_kill_creature(opp_id, slot_idx, "от Смертника Праха")
-			_kill_creature(player_id, slot_idx, "самопожертвование")
-			_check_win_condition()
-			_add_log("[color=#ff6b6b]Смертник Праха забирает с собой %s![/color]" % victim_name)
-			fx_note = "уничтожил %s" % victim_name
 	elif creature.card_id == "bone_devourer":
 		var devoured = 0
 		for pid in [player_id, opp_id]:
@@ -480,19 +468,15 @@ func _kill_creature(player_id: int, slot_idx: int, cause: String = "") -> void:
 		p.board[slot_idx] = _create_board_creature("bone_servant", player_id)
 		_add_log("[color=#adb5bd]Из обломков Кучки Костей собирается Костяной Слуга (1/1)![/color]")
 	elif c.card_id == "lesser_lich":
-		if p.hand.size() < 7:
-			var template = CardDatabase.get_card("lesser_lich")
-			template["inst_id"] = next_instance_id
-			template["card_id"] = "lesser_lich"
-			template["id"] = "lesser_lich"
-			next_instance_id += 1
-			p.hand.append(template)
-			_add_log("[color=#b197fc]Филактерия возвращает Низшего Лича в руку %s![/color]" % p.name)
-		else:
-			p.deck.insert(0, "lesser_lich")
-			_add_log("[color=#b197fc]Рука %s полна — Низший Лич ложится на верх колоды![/color]" % p.name)
+		var template = CardDatabase.get_card("lesser_lich")
+		template["inst_id"] = next_instance_id
+		template["card_id"] = "lesser_lich"
+		template["id"] = "lesser_lich"
+		next_instance_id += 1
+		p.hand.append(template)
+		_add_log("[color=#b197fc]Филактерия возвращает Низшего Лича в руку %s![/color]" % p.name)
 	elif c.card_id == "doom_herald":
-		_add_log("[color=#74c0fc]Вестник Рока приносит 2 карты игроку %s![/color]" % p.name)
+		_add_log("[color=#51cf66]Трупный Гонец приносит 2 карты игроку %s![/color]" % p.name)
 		_draw_card(player_id)
 		_draw_card(player_id)
 	elif c.card_id == "crypt_ghoul":
@@ -588,6 +572,10 @@ func _resolve_combat_phase() -> void:
 			
 			var c1_died = c1.current_hp <= 0
 			var c2_died = c2.current_hp <= 0
+			if c1.card_id == "ash_martyr" or c2.card_id == "ash_martyr":
+				c1_died = true
+				c2_died = true
+				_add_log("[color=#ff6b6b]Смертник Праха забирает с собой %s в смертельной схватке![/color]" % (c2.name if c1.card_id == "ash_martyr" else c1.name))
 			
 			clash_data.c1_died = c1_died
 			clash_data.c2_died = c2_died

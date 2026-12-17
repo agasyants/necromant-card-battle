@@ -670,9 +670,11 @@ func _layout_hand_fan() -> void:
 		step_x = minf(max_step, (area_w - card_w - 40.0) / float(count - 1))
 	
 	var center_x = area_w * 0.5
-	var max_t = float(maxi(0, count - 1)) * 0.5
-	var max_sag = max_t * max_t * 3.0
+	var max_t = maxf(1.0, float(maxi(0, count - 1)) * 0.5)
+	var sag_scale = minf(3.0, 28.0 / (max_t * max_t))
+	var max_sag = max_t * max_t * sag_scale if count > 1 else 0.0
 	var base_y = clampf(area_h - card_h - max_sag - 14.0, 6.0, maxf(10.0, area_h - card_h - 14.0))
+	var rot_step = minf(2.2, 11.0 / max_t)
 	
 	for i in range(count):
 		var cv = hand_card_views[i]
@@ -681,8 +683,8 @@ func _layout_hand_fan() -> void:
 		var t = float(i) - float(count - 1) * 0.5
 		var pos_x = center_x + t * step_x - card_w * 0.5
 		var playable_lift = -10.0 if cv.is_playable else 0.0
-		var pos_y = base_y + absf(t) * absf(t) * 3.0 + playable_lift
-		var rot_deg = t * 2.2
+		var pos_y = base_y + absf(t) * absf(t) * sag_scale + playable_lift
+		var rot_deg = t * rot_step
 		cv.set_fan_pose(Vector2(pos_x, pos_y), rot_deg, i)
 
 # Пошаговая визуализация ударов и урона
