@@ -72,7 +72,7 @@ const CARDS: Dictionary = {
 	"grave_rat": {
 		"id": "grave_rat",
 		"name": "Могильная Крыса",
-		"category": "Зверь",
+		"category": "Проклятая тварь",
 		"card_type": "UNIT",
 		"mana_cost": 0,
 		"soul_cost": 0,
@@ -117,7 +117,7 @@ const CARDS: Dictionary = {
 	"mana_obelisk": {
 		"id": "mana_obelisk",
 		"name": "Обелиск Маны",
-		"category": "Реликвия",
+		"category": "Артефакт",
 		"card_type": "UNIT",
 		"mana_cost": 1,
 		"soul_cost": 0,
@@ -154,7 +154,7 @@ const CARDS: Dictionary = {
 		"pay_mode": "SOULS",
 		"attack": 1,
 		"health": 2,
-		"desc": "При выходе: перетягивает 1 очко у врага к вам (или +1).",
+		"desc": "При выходе: отнимает 1 очко у врага, если оно есть.",
 		"color": Color("#4dabf7"),
 		"art": "",
 		"art_icon": ""
@@ -207,7 +207,7 @@ const CARDS: Dictionary = {
 	"wall_of_flesh": {
 		"id": "wall_of_flesh",
 		"name": "Стена Плоти",
-		"category": "Плоть",
+		"category": "Проклятая тварь",
 		"card_type": "UNIT",
 		"mana_cost": 3,
 		"soul_cost": 0,
@@ -237,7 +237,7 @@ const CARDS: Dictionary = {
 	"death_knight": {
 		"id": "death_knight",
 		"name": "Рыцарь Смерти",
-		"category": "Элита",
+		"category": "Лич",
 		"card_type": "UNIT",
 		"mana_cost": 5,
 		"soul_cost": 0,
@@ -252,7 +252,7 @@ const CARDS: Dictionary = {
 	"bone_king": {
 		"id": "bone_king",
 		"name": "Король Костей",
-		"category": "Элита",
+		"category": "Скелет",
 		"card_type": "UNIT",
 		"mana_cost": 3,
 		"soul_cost": 3,
@@ -282,7 +282,7 @@ const CARDS: Dictionary = {
 	"lesser_lich": {
 		"id": "lesser_lich",
 		"name": "Низший Лич",
-		"category": "Элита",
+		"category": "Лич",
 		"card_type": "UNIT",
 		"mana_cost": 3,
 		"soul_cost": 0,
@@ -342,7 +342,7 @@ const CARDS: Dictionary = {
 	"bone_devourer": {
 		"id": "bone_devourer",
 		"name": "Падальщик Склепа",
-		"category": "Плоть",
+		"category": "Проклятая тварь",
 		"card_type": "UNIT",
 		"mana_cost": 4,
 		"soul_cost": 0,
@@ -493,7 +493,7 @@ const CARDS: Dictionary = {
 	"cursed_shield": {
 		"id": "cursed_shield",
 		"name": "Проклятый Щит",
-		"category": "Реликвия",
+		"category": "Артефакт",
 		"card_type": "UNIT",
 		"mana_cost": 2,
 		"soul_cost": 0,
@@ -508,7 +508,7 @@ const CARDS: Dictionary = {
 	"crystal_ward": {
 		"id": "crystal_ward",
 		"name": "Хрустальный Оберег",
-		"category": "Реликвия",
+		"category": "Артефакт",
 		"card_type": "UNIT",
 		"mana_cost": 2,
 		"soul_cost": 0,
@@ -523,7 +523,7 @@ const CARDS: Dictionary = {
 	"bone_totem": {
 		"id": "bone_totem",
 		"name": "Костяной Тотем",
-		"category": "Реликвия",
+		"category": "Артефакт",
 		"card_type": "UNIT",
 		"mana_cost": 3,
 		"soul_cost": 0,

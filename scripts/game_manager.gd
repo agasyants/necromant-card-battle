@@ -534,13 +534,8 @@ func _trigger_on_play(player_id: int, slot_idx: int, creature: Dictionary) -> St
 	if creature.card_id == "whisper_of_darkness":
 		if opp.score > 0:
 			opp.score -= 1
-			p.score += 1
-			_add_log("[color=#b197fc]Шёпот Тьмы похищает 1 очко у %s и передает %s![/color]" % [opp.name, p.name])
-			fx_note = "украл 1 очко"
-		else:
-			p.score += 1
-			_add_log("[color=#b197fc]Шёпот Тьмы приносит +1 очко игроку %s![/color]" % p.name)
-			fx_note = "+1 очко"
+			_add_log("[color=#b197fc]Шёпот Тьмы отнимает 1 очко у %s![/color]" % opp.name)
+			fx_note = "-1 очко врагу"
 		_check_win_condition()
 	elif creature.card_id == "shadow_assassin":
 		var opp_c = opp.board[slot_idx]

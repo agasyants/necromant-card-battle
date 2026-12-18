@@ -191,6 +191,270 @@ ASSETS = {
         "prompt": STYLE_PREFIX
         + "A grotesque massive fleshy horror beast of the crypt with gaping vertical maw lined with jagged teeth, swallowing whole skeletal shields and femurs inside a dark blood-stained cavern, gruesome Berserk monster style.",
     },
+    "ghoul": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710120,
+        "prompt": STYLE_PREFIX
+        + "A ravenous pale-green crouching feral ghoul zombie with blood-stained claws and glowing yellow eyes tearing through tattered burial rags in a moonlit graveyard.",
+    },
+    "rotting_zombie": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710121,
+        "prompt": STYLE_PREFIX
+        + "A bloated decaying pestilent zombie oozing toxic neon-green miasma vapors from open necrotic wounds, staggering forward in a dank foggy sewer dungeon.",
+    },
+    "ancient_zombie": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 810122,
+        "prompt": STYLE_PREFIX
+        + "Medium wide shot framed with plenty of headroom showing the head and chest of a thousand-year-old mummified royal undead king wrapped in ancient ornate linen bandages and bronze crown, glowing emerald eyes and green healing runes.",
+    },
+    "zombie_horde": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710123,
+        "prompt": STYLE_PREFIX
+        + "A dense terrifying wall of dozens of shambling undead zombies reaching out with grasping decayed hands through dark cemetery fog under a sickly green full moon.",
+    },
+    "zombie_dragon": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710124,
+        "prompt": STYLE_PREFIX
+        + "A colossal rotting undead wyrm zombie dragon with torn leathery wings, exposed decaying ribs, and jaws spewing billowing toxic emerald plague flames across dark ruins.",
+    },
+    "mithril_skeleton": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710125,
+        "prompt": STYLE_PREFIX
+        + "An ornate silver-blue mithril-forged skeleton warrior gleaming with polished chrome metal bones and bright cyan glowing eye sockets, deflecting heavy iron swords with sparks.",
+    },
+    "ancient_bone_dragon": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710126,
+        "prompt": STYLE_PREFIX
+        + "An enormous prehistoric fossil bone dragon skeleton towering over a bone-strewn wasteland, colossal horned skull roaring with swirling violet soul fire inside its hollow ribcage.",
+    },
+    "soul_companion": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710127,
+        "prompt": STYLE_PREFIX
+        + "A haunting translucent pale-cyan ethereal phantom wraith drifting above a stone battlefield, weaving rising violet spirit wisps from fallen warriors into its luminous cloak of mist.",
+    },
+    "cultist_bodyguard": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710128,
+        "prompt": STYLE_PREFIX
+        + "A grim hooded fanatic dark cultist sentinel planting a heavy iron tower shield engraved with crimson runes across a dark crypt gate, ready to intercept deadly blows.",
+    },
+    "cursed_shield": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710129,
+        "prompt": STYLE_PREFIX
+        + "An ancient cursed black obsidian kite shield levitating in midair, weeping dark purple shadow chains and glowing blood-red demonic eyes engraved across its cracked iron face.",
+    },
+    "crystal_ward": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710130,
+        "prompt": STYLE_PREFIX
+        + "A radiant floating hexagonal sapphire and silver crystal ward talisman suspended in rune rings, a fierce giant spirit silhouette sleeping visibly inside its glowing translucent core.",
+    },
+    "bone_totem": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710131,
+        "prompt": STYLE_PREFIX
+        + "A tall grim tribal necromantic totem pole carved from fused skulls, antlers, and spine bones bound in golden thread, pulsing with amber resurrection light in dark woods.",
+    },
+    "soul_ripper": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710132,
+        "prompt": STYLE_PREFIX
+        + "A terrifying dark-robed lich soul-reaper floating above a pit of screaming magenta soul wisps, ripping luminous violet spirits out of darkness with long gaunt bony talons.",
+    },
+    "nameless_coward": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710133,
+        "prompt": STYLE_PREFIX
+        + "A sneaky hunched skeleton-faced lesser lich wrapped in ragged shadow-violet cloak slipping sideways through stone archways with a sly glint in its eyes, dodging heavy blows.",
+    },
+    "ghoul_vampire": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710134,
+        "prompt": STYLE_PREFIX
+        + "A feral crimson-skinned night-stalker vampire ghoul with elongated fangs and torn aristocratic coat crouched over shattered bones under a blood-red moon, Vampire Hunter D style.",
+    },
+    "neonate_vampire": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710135,
+        "prompt": STYLE_PREFIX
+        + "A sharp-featured young gothic vampire assassin in dark crimson high-collared cloak lunging with bloody rapier and glowing red eyes in candlelit cathedral shadows.",
+    },
+    "elder_vampire": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710136,
+        "prompt": STYLE_PREFIX
+        + "A majestic terrifying ancient vampire lord in ornate black-and-gold armor and sweeping crimson cape floating above a swirl of dark blood droplets, regal menacing stare, Vampire Hunter D style.",
+    },
+    "animated_utensil": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710137,
+        "prompt": STYLE_PREFIX
+        + "Possessed antique iron candelabra, rusted goblet, and silver knife levitating ominously inside a haunted crypt chamber wrapped in eerie faint purple poltergeist sparks.",
+    },
+    "possessed": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710138,
+        "prompt": STYLE_PREFIX
+        + "A frenzied cursed lunatic thrashing inside heavy shattered iron chains, fiery orange demonic aura erupting from wild glowing eyes and cracked skin, frenetic dark anime energy.",
+    },
+    "possessed_archer": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710139,
+        "prompt": STYLE_PREFIX
+        + "A sinister twisted horned cursed marksman drawing two crossed bone-crafted bows simultaneously to left and right with blazing orange-violet cursed arrows.",
+    },
+    "flesh_golem": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710140,
+        "prompt": STYLE_PREFIX
+        + "A hulking monstrous stitched-together flesh abomination brute bound in thick steel surgical staples and rusted chains, glowing furnace soul-core burning in its chest, Berserk horror.",
+    },
+    "cursed_elemental": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710141,
+        "prompt": STYLE_PREFIX
+        + "A chaotic towering elemental vortex of blazing blue-orange arcane lightning, jagged obsidian shards, and roaring cursed mana fire spiraling in a black stone hall.",
+    },
+    "flesh_fortify": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710142,
+        "prompt": STYLE_PREFIX
+        + "Crimson necromantic spell magic weaving thick living armored bone plates and sinew across an undead warrior chest, dramatic crimson glow, dark fantasy spell illustration.",
+    },
+    "return_to_hand": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710143,
+        "prompt": STYLE_PREFIX
+        + "An undead knight dissolving smoothly into swirling sapphire mist and spectral raven feathers, vanishing cleanly back into an arcane portal ring.",
+    },
+    "cursed_ground": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710144,
+        "prompt": STYLE_PREFIX
+        + "Cracked dark stone floor tiles erupting with jagged blood-red cursed thorns and glowing crimson hex runes burning from beneath the earth.",
+    },
+    "blessed_ground": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710145,
+        "prompt": STYLE_PREFIX
+        + "An ancient dark stone sanctuary circle illuminated by an ethereal beam of warm golden-amber moonlight, sacred glowing runes empowering the ground.",
+    },
+    "steal_weak": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710146,
+        "prompt": STYLE_PREFIX
+        + "Translucent glowing purple hypnotic phantom puppet threads descending from dark shadows to seize control of a frail kneeling undead warrior.",
+    },
+    "mana_storm": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710147,
+        "prompt": STYLE_PREFIX
+        + "A catastrophic storm of jagged sapphire blue lightning bolts raining down from a swirling arcane vortex onto shattered stone battlefield pillars.",
+    },
+    "phylactery_return": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710148,
+        "prompt": STYLE_PREFIX
+        + "An ornate cracked obsidian and violet crystal phylactery urn exploding with swirling absorbed souls and streams of pure cyan mana energy.",
+    },
+    "rise_of_the_dead": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710149,
+        "prompt": STYLE_PREFIX
+        + "Dozens of skeletal and decaying zombie arms bursting upward simultaneously through cracked graveyard soil beneath eerie green necromantic lightning.",
+    },
+    "death_god_curse": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710150,
+        "prompt": STYLE_PREFIX
+        + "A colossal shadowy Death God spectral silhouette looming behind a cursed warrior, empowering their blade with blinding blood-red cosmic wrath while chains bind them from the enemy throne.",
+    },
+    "zombie_token": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710151,
+        "prompt": STYLE_PREFIX
+        + "A freshly risen tattered zombie soldier crawling out of dark muddy earth with glowing pale green eyes and clenched rotting fists.",
+    },
+    "ancient_spirit": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710152,
+        "prompt": STYLE_PREFIX
+        + "A magnificent towering celestial-dark ancient warrior spirit forged from blinding cyan crystal light and flowing spectral mist armor, wielding an ethereal greatsword.",
+    },
     "card_back": {
         "dir": UI_OUT_DIR,
         "w": 640,

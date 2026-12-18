@@ -171,6 +171,25 @@ func _run_headless_new_pack_test() -> void:
 		if c != null and c.card_id == "zombie_token": z_count += 1
 	assert(z_count == 5, "Rise of the dead should fill 5 empty slots")
 
+	# 7. Шёпот Тьмы: только отнимает 1 очко у врага, не прибавляет себе
+	p1.score = 1
+	p2.score = 1
+	p1.souls = 5
+	var w1 = game_manager._make_hand_card("whisper_of_darkness")
+	var w2 = game_manager._make_hand_card("whisper_of_darkness")
+	p1.hand.append(w1)
+	p1.hand.append(w2)
+	p1.board = [null, null, null, null, null]
+	game_manager.rpc_request_play_card(w1.inst_id, 0, "SOULS")
+	assert(p1.score == 1 and p2.score == 0, "Whisper should only subtract 1 from enemy and not add to self")
+	game_manager.rpc_request_play_card(w2.inst_id, 1, "SOULS")
+	assert(p1.score == 1 and p2.score == 0, "Whisper at 0 enemy score should not add to self")
+
+	# 8. Проверка разрешённых категорий (без Элита / Плоть / Зверь / Реликвия)
+	var allowed_cats = ["Зомби", "Скелет", "Призрак", "Культист", "Артефакт", "Лич", "Вампир", "Проклятая тварь", "Заклинание"]
+	for k in CardDatabase.CARDS.keys():
+		assert(allowed_cats.has(CardDatabase.CARDS[k].category), "Disallowed category in %s: %s" % [k, CardDatabase.CARDS[k].category])
+
 	print("NEW_PACK_AND_BALANCE_OK total_cards=", CardDatabase.CARDS.size())
 	get_tree().quit(0)
 

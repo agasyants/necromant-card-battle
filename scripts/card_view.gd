@@ -321,12 +321,10 @@ func _setup_card_art(data: Dictionary) -> void:
 		icon_texture.texture = ICON_SKULL
 	elif cat in ["Призрак", "Культист", "Вампир"]:
 		icon_texture.texture = ICON_SOUL
-	elif cat in ["Элита", "Лич"]:
+	elif cat == "Лич":
 		icon_texture.texture = ICON_CROWN
-	elif cat in ["Реликвия", "Заклинание"]:
+	elif cat in ["Артефакт", "Заклинание"]:
 		icon_texture.texture = ICON_MANA
-	elif cat == "Плоть":
-		icon_texture.texture = ICON_CRYPT
 	else:
 		icon_texture.texture = ICON_DECK
 
