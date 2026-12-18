@@ -455,6 +455,94 @@ ASSETS = {
         "prompt": STYLE_PREFIX
         + "A magnificent towering celestial-dark ancient warrior spirit forged from blinding cyan crystal light and flowing spectral mist armor, wielding an ethereal greatsword.",
     },
+    "zombie_demon": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710153,
+        "prompt": STYLE_PREFIX
+        + "A terrifying horned demonic giant undead zombie fiend with glowing crimson eyes and jagged claws devouring a lesser shambling corpse inside hellish green mist, Berserk monster design.",
+    },
+    "soul_trap": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710154,
+        "prompt": STYLE_PREFIX
+        + "An intricate cursed iron and sapphire soul-cage orb trap levitating on stone floor, violently sucking swirling screaming ghostly phantoms into glowing blue runes before bursting with arcane lightning.",
+    },
+    "blood_artist": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710155,
+        "prompt": STYLE_PREFIX
+        + "A refined pale gothic vampire painter holding a crimson-dipped brush and gilded palette, painting a living glowing blood-red mirror portrait of a monster emerging off the dark canvas, Vampire Hunter D style.",
+    },
+    "castling": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710156,
+        "prompt": STYLE_PREFIX
+        + "Two dark armored undead guardians swirling through twin arcs of silver-cyan spatial magic ribbons, instantly swapping positions across carved stone runes.",
+    },
+    "teleportation": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710157,
+        "prompt": STYLE_PREFIX
+        + "A spectral warrior stepping smoothly out of a fractured glowing cyan mirror rift portal onto an empty dungeon stone tile, trailing arcane sparks.",
+    },
+    "hand_sacrifice": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710158,
+        "prompt": STYLE_PREFIX
+        + "Dark gloved necromancer hands burning ancient tarot cards over a blood-red ritual altar, channeling a blinding crimson spear of blood magic upward.",
+    },
+    "grimoire_page": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710159,
+        "prompt": STYLE_PREFIX
+        + "A glowing torn parchment scroll page levitating in darkness covered in luminous sapphire summoning runes, five ghostly card silhouettes projecting softly into the air.",
+    },
+    "summon_grimoire": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710160,
+        "prompt": STYLE_PREFIX
+        + "A massive ancient black leather-bound necromancy grimoire chained with silver locks springing open in midair, blinding violet and cyan magic erupting from its pages.",
+    },
+    "resurrection_ritual": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710161,
+        "prompt": STYLE_PREFIX
+        + "A necromancer raising glowing violet spirit chains over an open stone tomb, dragging battered zombie corpses back into eerie pale-green unlife.",
+    },
+    "mass_board_sacrifice": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710162,
+        "prompt": STYLE_PREFIX
+        + "A massive curved spectral blood scythe sweeping over ancient stone altars as multiple kneeling undead figures dissolve into brilliant swirling emerald soul wisps and glowing cards.",
+    },
+    "soul_split": {
+        "dir": CARDS_OUT_DIR,
+        "w": 896,
+        "h": 576,
+        "seed": 710163,
+        "prompt": STYLE_PREFIX
+        + "A dark phantom warrior cleaved cleanly down the center by a beam of violet crystal light, splitting symmetrically into two smaller twin shadowy mirror echoes.",
+    },
     "card_back": {
         "dir": UI_OUT_DIR,
         "w": 640,

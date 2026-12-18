@@ -191,12 +191,12 @@ clip_text = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.76, 0.45, 0.45, 1)
 theme_override_font_sizes/font_size = 19
-text = "0 / 30"
+text = "0 / 40"
 
 [node name="OppProgress" type="ProgressBar" parent="CenterArena/ScaleHUD/HBox/OppSide"]
 custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
-max_value = 30.0
+max_value = 40.0
 show_percentage = false
 
 [node name="ResRow" type="HBoxContainer" parent="CenterArena/ScaleHUD/HBox/OppSide"]
@@ -265,14 +265,14 @@ alignment = 1
 
 [node name="ScaleSegments" type="HBoxContainer" parent="CenterArena/ScaleHUD/HBox/ScaleCenter"]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 3
 alignment = 1
 
 [node name="BalanceLabel" type="Label" parent="CenterArena/ScaleHUD/HBox/ScaleCenter"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.8, 0.74, 1)
 theme_override_font_sizes/font_size = 12
-text = "Равновесие (0) | Победа: отрыв > 5 или 30 очков"
+text = "Равновесие (0) | Победа: перевес 10 или 40 очков"
 horizontal_alignment = 1
 
 [node name="MySide" type="VBoxContainer" parent="CenterArena/ScaleHUD/HBox"]
@@ -289,7 +289,7 @@ alignment = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.85, 0.78, 1)
 theme_override_font_sizes/font_size = 19
-text = "0 / 30"
+text = "0 / 40"
 
 [node name="NameLabel" type="Label" parent="CenterArena/ScaleHUD/HBox/MySide/TopRow"]
 layout_mode = 2
@@ -311,14 +311,14 @@ stretch_mode = 5
 [node name="MyProgress" type="ProgressBar" parent="CenterArena/ScaleHUD/HBox/MySide"]
 custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
-max_value = 30.0
+max_value = 40.0
 show_percentage = false
 
 [node name="HintLabel" type="Label" parent="CenterArena/ScaleHUD/HBox/MySide"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.59, 0.54, 1)
 theme_override_font_sizes/font_size = 12
-text = "Цель: отрыв +6 или 30 очков"
+text = "Цель: перевес 10 или 40 очков"
 horizontal_alignment = 2
 
 [node name="OpponentBoardArea" type="HBoxContainer" parent="CenterArena"]
@@ -821,7 +821,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.84, 0.81, 0.76, 1)
 theme_override_font_sizes/font_size = 13
-text = "- Побеждает игрок с отрывом по шкале более 5 урона (6+) или набравший 30 очков.
+text = "- Побеждает игрок с перевесом по шкале 10 урона или набравший 40 очков.
 - Очки начисляются ТОЛЬКО за прямой удар по пустому слоту врага.
 - Мана копится без предела (+1 каждый ваш ход), добор +2 карты за ход.
 - Жертва даёт +2 души (смерть на поле +1 душу).

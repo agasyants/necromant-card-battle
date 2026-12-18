@@ -91,9 +91,10 @@ func _take_turn() -> void:
 			if not _can_afford(card, cur_mana, cur_souls):
 				continue
 			if card.get("card_type", "UNIT") == "SPELL":
-				var sp = _evaluate_spell(card, board, opp_board, game_manager, opp_id_cur)
+				var sp = _evaluate_spell(card, ai_data, board, opp_board, game_manager, opp_id_cur)
 				if sp.ok:
-					playable_moves.append({ "card": card, "slot": sp.slot, "score": sp.score })
+					sp["card"] = card
+					playable_moves.append(sp)
 			elif not empty_slots.is_empty():
 				var slot = _choose_best_slot(empty_slots, opp_board, card)
 				var sc = _score_unit_card(card, hand.size())
@@ -114,7 +115,7 @@ func _take_turn() -> void:
 		playable_moves.sort_custom(func(a, b): return a.score > b.score)
 		var best_move = playable_moves[0]
 		var chosen_card = best_move.card
-		var target_slot = best_move.slot
+		var target_slot = best_move.get("slot", 0)
 		
 		var pay_mode = chosen_card.pay_mode
 		var pay_choice = "MANA"
@@ -128,7 +129,16 @@ func _take_turn() -> void:
 			else:
 				pay_choice = "SOULS"
 		
-		game_manager.rpc_request_play_card(chosen_card.inst_id, target_slot, pay_choice)
+		if chosen_card.get("card_type", "UNIT") == "SPELL":
+			var st = chosen_card.get("spell_target", "NONE")
+			if st in ["CASTLING", "TELEPORT"]:
+				game_manager.rpc_request_play_spell_slots(chosen_card.inst_id, best_move.slots, pay_choice)
+			elif st in ["HAND_SACRIFICE", "GRIMOIRE_PAGE", "GRIMOIRE_FULL", "RESURRECT_ZOMBIE", "BOARD_SACRIFICE", "SOUL_SPLIT"]:
+				game_manager.rpc_request_play_spell_choice(chosen_card.inst_id, pay_choice, best_move.payload)
+			else:
+				game_manager.rpc_request_play_card(chosen_card.inst_id, target_slot, pay_choice)
+		else:
+			game_manager.rpc_request_play_card(chosen_card.inst_id, target_slot, pay_choice)
 		played_any = true
 		await get_tree().create_timer(1.0).timeout
 		if gen != game_manager._match_generation:
@@ -142,12 +152,12 @@ func _take_turn() -> void:
 
 func _score_unit_card(card: Dictionary, hand_size: int) -> int:
 	var cid = card.get("id", "")
-	var bonus = 3 if cid in ["mana_obelisk", "bone_alchemist", "flesh_golem"] else (2 if cid in ["mana_wraith", "doom_herald", "lesser_lich", "zombie_dragon", "elder_vampire"] else 0)
+	var bonus = 3 if cid in ["mana_obelisk", "bone_alchemist", "flesh_golem", "blood_artist", "zombie_demon"] else (2 if cid in ["mana_wraith", "doom_herald", "lesser_lich", "zombie_dragon", "elder_vampire", "soul_trap"] else 0)
 	if cid == "hand_archivist":
 		bonus += maxi(0, hand_size / 2 - 1)
 	return int(card.get("attack", 0)) * 2 + int(card.get("health", 1)) + int(card.get("mana_cost", 0)) + int(card.get("soul_cost", 0)) + bonus
 
-func _evaluate_spell(card: Dictionary, board: Array, opp_board: Array, gm: GameManager, opp_id: int) -> Dictionary:
+func _evaluate_spell(card: Dictionary, ai_data: Dictionary, board: Array, opp_board: Array, gm: GameManager, opp_id: int) -> Dictionary:
 	var cid = card.get("id", "")
 	var st = card.get("spell_target", "NONE")
 	if st == "NONE":
@@ -168,6 +178,39 @@ func _evaluate_spell(card: Dictionary, board: Array, opp_board: Array, gm: GameM
 			return { "ok": opp_mana_units >= 2, "slot": 0, "score": opp_mana_units * 4 }
 		elif cid == "phylactery_return":
 			return { "ok": false, "slot": 0, "score": 0 }
+	elif st == "GRIMOIRE_PAGE":
+		var deck: Array = ai_data.get("deck", [])
+		if not deck.is_empty():
+			var picks: Array[int] = [0]
+			if deck.size() >= 2:
+				picks.append(1)
+			return { "ok": true, "slot": 0, "payload": { "picks": picks }, "score": 7 }
+	elif st == "GRIMOIRE_FULL":
+		var deck: Array = ai_data.get("deck", [])
+		if not deck.is_empty():
+			return { "ok": true, "slot": 0, "payload": { "pick": 0 }, "score": 8 }
+	elif st == "RESURRECT_ZOMBIE":
+		var graves: Array = ai_data.get("graveyard_cards", [])
+		if int(ai_data.get("souls", 0)) >= 2:
+			for gi in range(graves.size()):
+				if CardDatabase.get_card(graves[gi]).get("category", "") == "Зомби":
+					return { "ok": true, "slot": 0, "payload": { "grave_indices": [gi] }, "score": 6 }
+	elif st == "SOUL_SPLIT":
+		for hc in ai_data.get("hand", []):
+			if hc.inst_id != card.inst_id and hc.get("card_type", "UNIT") == "UNIT" and not hc.get("is_split", false) and int(hc.get("health", 1)) >= 2:
+				return { "ok": true, "slot": 0, "payload": { "hand_inst_id": hc.inst_id }, "score": 6 }
+	elif st == "TELEPORT":
+		var emp_slot = -1
+		for i in range(board.size()):
+			if board[i] == null and (i >= opp_board.size() or opp_board[i] == null):
+				emp_slot = i
+				break
+		if emp_slot != -1:
+			for i in range(board.size()):
+				if board[i] != null and int(board[i].base_atk) >= 3 and i < opp_board.size() and opp_board[i] != null:
+					return { "ok": true, "slots": [i, emp_slot], "score": 7 }
+	elif st == "CASTLING" or st == "HAND_SACRIFICE" or st == "BOARD_SACRIFICE":
+		return { "ok": false, "score": 0 }
 	elif st == "ALLY_SLOT":
 		var best_i = -1
 		var best_atk = -1
@@ -213,6 +256,22 @@ func _can_afford(card: Dictionary, mana: int, souls: int) -> bool:
 
 func _choose_best_slot(empty_slots: Array[int], opp_board: Array, chosen_card: Dictionary = {}) -> int:
 	var cid = chosen_card.get("id", "")
+	if cid == "soul_trap":
+		var best_s = empty_slots[0]
+		var best_hits = -1
+		for slot_idx in empty_slots:
+			var hits = 0
+			for d in [slot_idx - 1, slot_idx, slot_idx + 1]:
+				if d >= 0 and d < opp_board.size() and opp_board[d] != null:
+					hits += 1
+			if hits > best_hits:
+				best_hits = hits
+				best_s = slot_idx
+		return best_s
+	if cid == "blood_artist":
+		for slot_idx in empty_slots:
+			if slot_idx < opp_board.size() and opp_board[slot_idx] != null:
+				return slot_idx
 	if cid == "possessed_archer":
 		var best_s = empty_slots[0]
 		var best_adj = -1

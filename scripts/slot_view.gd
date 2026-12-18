@@ -174,9 +174,9 @@ func is_valid_card_target(card_data: Dictionary) -> bool:
 		return false
 	if card_data.get("card_type", "UNIT") == "SPELL":
 		var st = card_data.get("spell_target", "NONE")
-		if st == "NONE":
+		if st in ["NONE", "GRIMOIRE_PAGE", "GRIMOIRE_FULL", "RESURRECT_ZOMBIE", "HAND_SACRIFICE", "SOUL_SPLIT"]:
 			return is_player_slot
-		elif st == "ALLY_SLOT":
+		elif st in ["ALLY_SLOT", "CASTLING", "TELEPORT", "BOARD_SACRIFICE"]:
 			return is_player_slot and creature_data != null
 		elif st == "ENEMY_EMPTY":
 			return not is_player_slot and creature_data == null

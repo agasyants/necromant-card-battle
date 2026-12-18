@@ -38,6 +38,8 @@ func _ready() -> void:
 		call_deferred("_run_headless_new6_test")
 	elif OS.get_cmdline_user_args().has("--test-new-pack"):
 		call_deferred("_run_headless_new_pack_test")
+	elif OS.get_cmdline_user_args().has("--test-remaining"):
+		call_deferred("_run_headless_remaining_test")
 
 func _run_headless_new6_test() -> void:
 	game_manager.start_match(1, "P1", 2, "P2", true)
@@ -191,6 +193,108 @@ func _run_headless_new_pack_test() -> void:
 		assert(allowed_cats.has(CardDatabase.CARDS[k].category), "Disallowed category in %s: %s" % [k, CardDatabase.CARDS[k].category])
 
 	print("NEW_PACK_AND_BALANCE_OK total_cards=", CardDatabase.CARDS.size())
+	get_tree().quit(0)
+
+func _run_headless_remaining_test() -> void:
+	game_manager.start_match(1, "P1", 2, "P2", true)
+	var p1 = game_manager.game_state.players[1]
+	var p2 = game_manager.game_state.players[2]
+	p1.mana = 30
+	p1.souls = 10
+
+	# 1. Перевес ровно 10 и порог 40 очков
+	p1.score = 9
+	p2.score = 0
+	assert(not game_manager._check_win_condition(), "Lead 9 should not win")
+	p1.score = 10
+	assert(game_manager._check_win_condition() and game_manager.game_state.winner_id == 1, "Lead 10 should win")
+
+	# Перезапускаем для проверки остальных 11 карт
+	game_manager.start_match(1, "P1", 2, "P2", true)
+	p1 = game_manager.game_state.players[1]
+	p2 = game_manager.game_state.players[2]
+	p1.mana = 30
+	p1.souls = 10
+
+	# 2. Зомби-Демон пожирает слабого зомби (+1/+2 => 5/7)
+	p1.board[0] = game_manager._create_board_creature("doom_herald", 1) # 1/2
+	var zd = game_manager._make_hand_card("zombie_demon")
+	p1.hand.append(zd)
+	game_manager.rpc_request_play_card(zd.inst_id, 1, "MANA")
+	assert(p1.board[0] == null and p1.board[1].base_atk == 5 and p1.board[1].current_hp == 7, "Zombie demon devour failed")
+
+	# 3. Ловушка Душ забирает призраков и бьёт врага в радиусе 1
+	p1.board[1] = null
+	p2.board[0] = game_manager._create_board_creature("shadow_assassin", 2) # Призрак 2/1 -> поглощён!
+	p2.board[1] = game_manager._create_board_creature("bone_vessel", 2) # 0/1 -> умрёт от 2 урона
+	p2.board[2] = game_manager._create_board_creature("wall_of_flesh", 2) # 1/6 -> станет 1/4
+	var st = game_manager._make_hand_card("soul_trap")
+	p1.hand.append(st)
+	var souls_b = p1.souls
+	game_manager.rpc_request_play_card(st.inst_id, 1, "MANA")
+	assert(p1.souls == souls_b + 1 and p2.board[0] == null and p2.board[1] == null and p2.board[2].current_hp == 4, "Soul trap failed")
+
+	# 4. Кровавый Художник копирует способность врага напротив (Проклятый Щит / Пожиратель Эфира / Голем)
+	p1.board[2] = game_manager._create_board_creature("blood_artist", 1)
+	p2.board[2] = game_manager._create_board_creature("soul_ripper", 2) # Душегуб -> у Художника АТК += min(6, p2.souls)
+	p2.souls = 4
+	assert(game_manager.get_effective_stats(1, 2).atk == 2 + 4, "Blood artist failed to copy soul_ripper passive")
+
+	# 5. Рокировка и Телепортация
+	p1.board[3] = game_manager._create_board_creature("ghoul", 1)
+	var cast = game_manager._make_hand_card("castling")
+	p1.hand.append(cast)
+	game_manager.rpc_request_play_spell_slots(cast.inst_id, [2, 3], "MANA")
+	assert(p1.board[3].card_id == "blood_artist" and p1.board[2].card_id == "ghoul", "Castling failed")
+
+	var tp = game_manager._make_hand_card("teleportation")
+	p1.hand.append(tp)
+	game_manager.rpc_request_play_spell_slots(tp.inst_id, [3, 4], "MANA")
+	assert(p1.board[3] == null and p1.board[4].card_id == "blood_artist", "Teleportation failed")
+
+	# 6. Кровавый Дар (2 карты -> 3 урона), Разделение Души, Страница Гримуара, Гримуар Призыва, Ритуал Воскрешения, Жатва Душ
+	p2.board[4] = game_manager._create_board_creature("wall_of_flesh", 2) # 6 HP -> станет 3 HP от 2 карт
+	var d1 = game_manager._make_hand_card("bone_vessel")
+	var d2 = game_manager._make_hand_card("bone_vessel")
+	var hs = game_manager._make_hand_card("hand_sacrifice")
+	p1.hand.append(d1); p1.hand.append(d2); p1.hand.append(hs)
+	game_manager.rpc_request_play_spell_choice(hs.inst_id, "MANA", { "discard_ids": [d1.inst_id, d2.inst_id], "target_slot": 4 })
+	assert(p2.board[4].current_hp == 3, "Hand sacrifice dmg wrong")
+
+	var split_src = game_manager._make_hand_card("flesh_golem") # 5/6 -> 2 копии 2/3
+	var ss = game_manager._make_hand_card("soul_split")
+	p1.hand.append(split_src); p1.hand.append(ss)
+	game_manager.rpc_request_play_spell_choice(ss.inst_id, "MANA", { "hand_inst_id": split_src.inst_id })
+	assert(p1.hand[-1].attack == 2 and p1.hand[-1].health == 3 and p1.hand[-2].is_split, "Soul split failed")
+
+	var gp = game_manager._make_hand_card("grimoire_page")
+	p1.hand.append(gp)
+	var h_sz = p1.hand.size()
+	game_manager.rpc_request_play_spell_choice(gp.inst_id, "MANA", { "picks": [0, 1] })
+	assert(p1.hand.size() == h_sz + 1, "Grimoire page pick failed")
+
+	var sg = game_manager._make_hand_card("summon_grimoire")
+	p1.hand.append(sg)
+	var want_id = p1.deck[3]
+	game_manager.rpc_request_play_spell_choice(sg.inst_id, "MANA", { "pick": 3 })
+	assert(p1.hand.back().card_id == want_id, "Summon grimoire failed")
+
+	p1.graveyard_cards.append("ghoul")
+	p1.souls = 4
+	var rr = game_manager._make_hand_card("resurrection_ritual")
+	p1.hand.append(rr)
+	var z_idx = p1.graveyard_cards.size() - 1
+	game_manager.rpc_request_play_spell_choice(rr.inst_id, "MANA", { "grave_indices": [z_idx] })
+	assert(p1.hand.back().card_id == "ghoul" and p1.souls == 2, "Resurrection ritual failed")
+
+	# Жатва Душ: жертвуем 2 существ (слот 2 и 4) -> +4 души и +3 карты
+	var mbs = game_manager._make_hand_card("mass_board_sacrifice")
+	p1.hand.append(mbs)
+	var h_b = p1.hand.size() - 1
+	game_manager.rpc_request_play_spell_choice(mbs.inst_id, "MANA", { "slots": [2, 4] })
+	assert(p1.board[2] == null and p1.board[4] == null and p1.hand.size() == h_b + 3, "Mass board sacrifice failed")
+
+	print("ALL_11_REMAINING_AND_LEAD10_OK count=", CardDatabase.CARDS.size())
 	get_tree().quit(0)
 
 func _run_headless_bugs_test() -> void:

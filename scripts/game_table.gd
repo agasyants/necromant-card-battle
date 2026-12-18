@@ -122,6 +122,9 @@ var _last_music_phase: String = ""
 var _combat_count: int = 0
 var _audio_btn: Button
 var _audio_modal: AudioControlsModal
+var _card_modal: CardSelectionModal
+var _pending_spell_first_slot: int = -1
+var _pending_spell_payload: Dictionary = {}
 
 # Стили для шагов таймлайна
 var step_active_style: StyleBoxFlat
@@ -137,6 +140,10 @@ func _ready() -> void:
 	
 	_audio_modal = AudioControlsModal.new()
 	add_child(_audio_modal)
+	_card_modal = CardSelectionModal.new()
+	add_child(_card_modal)
+	_card_modal.selection_confirmed.connect(_on_modal_selection_confirmed)
+	_card_modal.selection_cancelled.connect(_cancel_selection)
 	
 	_audio_btn = Button.new()
 	_audio_btn.text = "Звук"
@@ -314,21 +321,21 @@ func _setup_scale_widget() -> void:
 		child.queue_free()
 	scale_cells.clear()
 	
-	for val in range(-6, 7):
+	for val in range(-10, 11):
 		var cell = PanelContainer.new()
-		cell.custom_minimum_size = Vector2(36 if val == 0 or absi(val) == 6 else 30, 30)
+		cell.custom_minimum_size = Vector2(28 if val == 0 or absi(val) == 10 else 22, 28)
 		cell.add_theme_stylebox_override("panel", _scale_style_zero if val == 0 else _scale_style_off)
 		
-		if val == -6 or val == 0 or val == 6:
+		if val == -10 or val == 0 or val == 10:
 			var icon_rect = TextureRect.new()
-			icon_rect.custom_minimum_size = Vector2(24, 24)
+			icon_rect.custom_minimum_size = Vector2(20, 20)
 			icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			icon_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			icon_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			if val == -6:
+			if val == -10:
 				icon_rect.texture = ICON_SKULL
-			elif val == 6:
+			elif val == 10:
 				icon_rect.texture = ICON_CROWN
 			else:
 				icon_rect.texture = ICON_BALANCE
@@ -337,7 +344,7 @@ func _setup_scale_widget() -> void:
 			var lbl = Label.new()
 			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			lbl.add_theme_font_size_override("font_size", 12)
+			lbl.add_theme_font_size_override("font_size", 11)
 			lbl.text = str(absi(val))
 			cell.add_child(lbl)
 		scale_segments_box.add_child(cell)
@@ -346,10 +353,10 @@ func _setup_scale_widget() -> void:
 func _update_scale_widget(my_score: int, opp_score: int) -> void:
 	# >0 значит преимущество игрока, <0 значит преимущество врага
 	var diff = my_score - opp_score
-	var clamped = clampi(diff, -6, 6)
+	var clamped = clampi(diff, -10, 10)
 	
 	for idx in range(scale_cells.size()):
-		var val = idx - 6
+		var val = idx - 10
 		var cell = scale_cells[idx]
 		var child = cell.get_child(0) as Control
 		if val == clamped:
@@ -369,18 +376,18 @@ func _update_scale_widget(my_score: int, opp_score: int) -> void:
 			child.modulate = Color(0.6, 0.6, 0.7, 1.0)
 	
 	if diff == 0:
-		balance_label.text = "Равновесие (0)  |  Победа: отрыв > 5 или 30 очков"
+		balance_label.text = "Равновесие (0)  |  Победа: перевес 10 или 40 очков"
 		balance_label.modulate = Color("#c4bcb0")
 	elif diff > 0:
-		var need = maxi(0, 6 - diff)
+		var need = maxi(0, 10 - diff)
 		if need == 0:
 			balance_label.text = "ПОБЕДНЫЙ ПЕРЕВЕС (+%d)!" % diff
 		else:
-			balance_label.text = "Вы ведёте +%d (до перевеса >5: ещё %d)" % [diff, need]
+			balance_label.text = "Вы ведёте +%d (до перевеса 10: ещё %d)" % [diff, need]
 		balance_label.modulate = Color("#ebe4d8")
 	else:
 		var lead = -diff
-		var need = maxi(0, 6 - lead)
+		var need = maxi(0, 10 - lead)
 		if need == 0:
 			balance_label.text = "ВРАГ ПЕРЕВЕСИЛ (-%d)!" % lead
 		else:
@@ -488,8 +495,9 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	# 1. Верхняя шкала и оппонент
 	if not opp_data.is_empty():
 		opp_name_label.text = opp_data.get("name", "Оппонент")
-		opp_score_label.text = "%d / 30" % opp_score
-		opp_progress.value = clampi(opp_score, 0, 30)
+		opp_score_label.text = "%d / 40" % opp_score
+		opp_progress.max_value = 40
+		opp_progress.value = clampi(opp_score, 0, 40)
 		opp_mana_label.text = "Мана: %d" % opp_data.get("mana", 0)
 		opp_souls_label.text = "Души: %d" % opp_data.get("souls", 0)
 		opp_hand_label.text = "Рука: %d" % opp_data.get("hand", []).size()
@@ -497,8 +505,9 @@ func _on_game_state_updated(state: Dictionary) -> void:
 		opp_graveyard_count.text = str(opp_data.get("graveyard_count", 0))
 	
 	my_name_label.text = my_data.get("name", "Вы")
-	my_score_label.text = "%d / 30" % my_score
-	my_progress.value = clampi(my_score, 0, 30)
+	my_score_label.text = "%d / 40" % my_score
+	my_progress.max_value = 40
+	my_progress.value = clampi(my_score, 0, 40)
 	_update_scale_widget(my_score, opp_score)
 	
 	# 2. Крупные ресурсы игрока (мана накапливается без лимита)
@@ -620,7 +629,7 @@ func _on_game_state_updated(state: Dictionary) -> void:
 			if is_spell_targeting:
 				if st_mode == "ENEMY_EMPTY" and creature == null:
 					opp_can_target = true
-				elif st_mode == "ENEMY_CREATURE" and creature != null:
+				elif (st_mode == "ENEMY_CREATURE" or st_mode == "HAND_SACRIFICE") and creature != null:
 					if selected_card_for_play.get("id", "") != "steal_weak" or eff_stats.get("hp", 99) <= 1:
 						opp_can_target = true
 			opp_slot_views[i].update_creature(creature, eff_stats, false, opp_can_target, eff_tag, target_lbl)
@@ -635,8 +644,16 @@ func _on_game_state_updated(state: Dictionary) -> void:
 		if is_targeting_slot:
 			if not is_spell_targeting and creature == null:
 				ally_can_target = true
-			elif is_spell_targeting and st_mode == "ALLY_SLOT" and creature != null:
-				ally_can_target = true
+			elif is_spell_targeting:
+				if st_mode == "ALLY_SLOT" and creature != null:
+					ally_can_target = true
+				elif st_mode == "CASTLING" and creature != null and i != _pending_spell_first_slot:
+					ally_can_target = true
+				elif st_mode == "TELEPORT":
+					if _pending_spell_first_slot == -1 and creature != null:
+						ally_can_target = true
+					elif _pending_spell_first_slot != -1 and creature == null:
+						ally_can_target = true
 		player_slot_views[i].update_creature(creature, eff_stats, is_my_turn and not is_in_discard_mode, ally_can_target, eff_tag, target_lbl)
 		
 	# 5. Обновление веера карт в руке
@@ -1051,29 +1068,50 @@ func _on_card_clicked(card_data: Dictionary) -> void:
 func _confirm_payment(choice: String) -> void:
 	pay_dialog.visible = false
 	selected_payment_mode = choice
+	var st = selected_card_for_play.get("spell_target", "NONE")
+	var is_spell = (selected_card_for_play.get("card_type", "UNIT") == "SPELL")
 	
 	if pending_drop_slot_idx != -1 and not selected_card_for_play.is_empty():
 		var card_id = selected_card_for_play.inst_id
 		var drop_slot = pending_drop_slot_idx
-		_cancel_selection()
-		_send_gm("rpc_request_play_card", [card_id, drop_slot, choice])
-		return
+		pending_drop_slot_idx = -1
+		if not is_spell or st in ["ALLY_SLOT", "ENEMY_EMPTY", "ENEMY_CREATURE"]:
+			_cancel_selection()
+			_send_gm("rpc_request_play_card", [card_id, drop_slot, choice])
+			return
+		elif st in ["CASTLING", "TELEPORT"]:
+			_pending_spell_first_slot = drop_slot
+			is_targeting_slot = true
+			target_hint_label.text = "Выберите 2-е существо для Рокировки" if st == "CASTLING" else "Выберите пустую ячейку для Телепортации"
+			target_hint_label.visible = true
+			var gm_d = get_node_or_null("/root/Main/GameManager") as GameManager
+			if gm_d:
+				_on_game_state_updated(gm_d.game_state)
+			return
 	
-	if selected_card_for_play.get("card_type", "UNIT") == "SPELL":
-		var st = selected_card_for_play.get("spell_target", "NONE")
+	if is_spell:
 		if st == "NONE":
 			var cid = selected_card_for_play.inst_id
 			_cancel_selection()
 			_send_gm("rpc_request_play_card", [cid, 0, choice])
 			return
-		is_targeting_slot = true
-		if st == "ALLY_SLOT":
-			target_hint_label.text = "Выберите ваше существо для «%s»" % selected_card_for_play.name
-		elif st == "ENEMY_EMPTY":
-			target_hint_label.text = "Выберите пустой слот врага для «%s»" % selected_card_for_play.name
+		elif st in ["GRIMOIRE_PAGE", "GRIMOIRE_FULL", "RESURRECT_ZOMBIE", "HAND_SACRIFICE", "BOARD_SACRIFICE", "SOUL_SPLIT"]:
+			_open_spell_choice_modal(st)
+			return
+		elif st in ["CASTLING", "TELEPORT"]:
+			is_targeting_slot = true
+			_pending_spell_first_slot = -1
+			target_hint_label.text = "Выберите 1-е существо для «%s»" % selected_card_for_play.name
+			target_hint_label.visible = true
 		else:
-			target_hint_label.text = "Выберите существо врага для «%s»" % selected_card_for_play.name
-		target_hint_label.visible = true
+			is_targeting_slot = true
+			if st == "ALLY_SLOT":
+				target_hint_label.text = "Выберите ваше существо для «%s»" % selected_card_for_play.name
+			elif st == "ENEMY_EMPTY":
+				target_hint_label.text = "Выберите пустой слот врага для «%s»" % selected_card_for_play.name
+			else:
+				target_hint_label.text = "Выберите существо врага для «%s»" % selected_card_for_play.name
+			target_hint_label.visible = true
 	else:
 		is_targeting_slot = true
 		target_hint_label.text = "Выберите пустой слот на вашем поле для карты «%s»" % selected_card_for_play.name
@@ -1083,12 +1121,123 @@ func _confirm_payment(choice: String) -> void:
 	if gm:
 		_on_game_state_updated(gm.game_state)
 
+func _open_spell_choice_modal(st: String) -> void:
+	var gm = get_node_or_null("/root/Main/GameManager") as GameManager
+	if not gm or not gm.game_state.players.has(local_player_id):
+		_cancel_selection()
+		return
+	var p = gm.game_state.players[local_player_id]
+	var opp = gm.game_state.players.get(_get_opponent_id(gm.game_state, local_player_id), {})
+	var items: Array = []
+	
+	if st == "GRIMOIRE_PAGE":
+		var deck: Array = p.get("deck", [])
+		for i in range(mini(5, deck.size())):
+			items.append({ "data": CardDatabase.get_card(deck[i]), "payload": i })
+		if items.is_empty():
+			_on_action_banner_requested(local_player_id, "Колода пуста!", Color("#ff6b6b"))
+			_cancel_selection()
+			return
+		_card_modal.open_choice(st, "СТРАНИЦА ГРИМУАРА", "Выберите до 2 карт из 5 верхних в колоде", items, 1, mini(2, items.size()))
+	elif st == "GRIMOIRE_FULL":
+		var deck: Array = p.get("deck", [])
+		for i in range(deck.size()):
+			items.append({ "data": CardDatabase.get_card(deck[i]), "payload": i })
+		if items.is_empty():
+			_on_action_banner_requested(local_player_id, "Колода пуста!", Color("#ff6b6b"))
+			_cancel_selection()
+			return
+		_card_modal.open_choice(st, "ГРИМУАР ПРИЗЫВА", "Выберите любую 1 карту из вашей колоды", items, 1, 1)
+	elif st == "RESURRECT_ZOMBIE":
+		var graves: Array = p.get("graveyard_cards", [])
+		var max_afford = int(int(p.get("souls", 0)) / 2)
+		for i in range(graves.size()):
+			var tpl = CardDatabase.get_card(graves[i])
+			if tpl.get("category", "") == "Зомби":
+				items.append({ "data": tpl, "payload": i })
+		if items.is_empty() or max_afford <= 0:
+			_on_action_banner_requested(local_player_id, "Нет зомби в склепе или не хватает 2 душ!", Color("#ff6b6b"))
+			_cancel_selection()
+			return
+		_card_modal.open_choice(st, "РИТУАЛ ВОСКРЕШЕНИЯ", "Выберите зомби из склепа (2 души за каждого)", items, 1, mini(max_afford, items.size()))
+	elif st == "HAND_SACRIFICE":
+		var has_enemy = false
+		for ec in opp.get("board", []):
+			if ec != null:
+				has_enemy = true
+				break
+		if not has_enemy:
+			_on_action_banner_requested(local_player_id, "На столе врага нет существ для удара!", Color("#ff6b6b"))
+			_cancel_selection()
+			return
+		for hc in p.get("hand", []):
+			if hc.inst_id != selected_card_for_play.inst_id:
+				items.append({ "data": hc, "payload": hc.inst_id })
+		if items.is_empty():
+			_on_action_banner_requested(local_player_id, "В руке нет других карт для жертвы!", Color("#ff6b6b"))
+			_cancel_selection()
+			return
+		_card_modal.open_choice(st, "КРОВАВЫЙ ДАР", "Сбросьте карты из руки для усиления урона (1->1, 2->3, 3->6, 4->10)", items, 1, items.size())
+	elif st == "BOARD_SACRIFICE":
+		var board: Array = p.get("board", [])
+		for i in range(board.size()):
+			if board[i] != null:
+				items.append({ "data": board[i], "payload": i })
+		if items.is_empty():
+			_on_action_banner_requested(local_player_id, "На вашем столе нет существ для жертвы!", Color("#ff6b6b"))
+			_cancel_selection()
+			return
+		_card_modal.open_choice(st, "ЖАТВА ДУШ", "Выберите существ на столе (+2 души и +1.5 карты за каждого)", items, 1, items.size())
+	elif st == "SOUL_SPLIT":
+		for hc in p.get("hand", []):
+			if hc.inst_id != selected_card_for_play.inst_id and hc.get("card_type", "UNIT") == "UNIT" and not hc.get("is_split", false):
+				items.append({ "data": hc, "payload": hc.inst_id })
+		if items.is_empty():
+			_on_action_banner_requested(local_player_id, "Нет подходящих существ в руке для разделения!", Color("#ff6b6b"))
+			_cancel_selection()
+			return
+		_card_modal.open_choice(st, "РАЗДЕЛЕНИЕ ДУШИ", "Выберите существо в руке для деления на 2 осколка (статы /2)", items, 1, 1)
+
+func _on_modal_selection_confirmed(mode: String, payloads: Array) -> void:
+	if selected_card_for_play.is_empty():
+		_cancel_selection()
+		return
+	var card_id = selected_card_for_play.inst_id
+	var pay_choice = selected_payment_mode
+	if mode == "HAND_SACRIFICE":
+		_pending_spell_payload = { "discard_ids": payloads }
+		is_targeting_slot = true
+		var dmg = int(payloads.size() * (payloads.size() + 1) / 2)
+		target_hint_label.text = "Выберите существо врага для удара на %d урона!" % dmg
+		target_hint_label.visible = true
+		var gm = get_node_or_null("/root/Main/GameManager") as GameManager
+		if gm:
+			_on_game_state_updated(gm.game_state)
+		return
+	var payload := {}
+	if mode == "GRIMOIRE_PAGE":
+		payload = { "picks": payloads }
+	elif mode == "GRIMOIRE_FULL":
+		payload = { "pick": payloads[0] }
+	elif mode == "RESURRECT_ZOMBIE":
+		payload = { "grave_indices": payloads }
+	elif mode == "BOARD_SACRIFICE":
+		payload = { "slots": payloads }
+	elif mode == "SOUL_SPLIT":
+		payload = { "hand_inst_id": payloads[0] }
+	_cancel_selection()
+	_send_gm("rpc_request_play_spell_choice", [card_id, pay_choice, payload])
+
 func _cancel_selection() -> void:
 	pay_dialog.visible = false
+	if _card_modal:
+		_card_modal.visible = false
 	selected_card_for_play = {}
 	selected_payment_mode = ""
 	is_targeting_slot = false
 	pending_drop_slot_idx = -1
+	_pending_spell_first_slot = -1
+	_pending_spell_payload = {}
 	target_hint_label.visible = false
 	
 	var gm = get_node_or_null("/root/Main/GameManager") as GameManager
@@ -1098,9 +1247,30 @@ func _cancel_selection() -> void:
 func _on_slot_selected(slot_idx: int) -> void:
 	if not is_targeting_slot or selected_card_for_play.is_empty():
 		return
-	
 	var card_id = selected_card_for_play.inst_id
 	var pay_choice = selected_payment_mode
+	var st = selected_card_for_play.get("spell_target", "NONE")
+	var is_spell = (selected_card_for_play.get("card_type", "UNIT") == "SPELL")
+	
+	if is_spell and st in ["CASTLING", "TELEPORT"]:
+		if _pending_spell_first_slot == -1:
+			_pending_spell_first_slot = slot_idx
+			target_hint_label.text = "Выберите 2-е существо для Рокировки" if st == "CASTLING" else "Выберите пустую ячейку для Телепортации"
+			var gm = get_node_or_null("/root/Main/GameManager") as GameManager
+			if gm:
+				_on_game_state_updated(gm.game_state)
+			return
+		var first_slot = _pending_spell_first_slot
+		_cancel_selection()
+		_send_gm("rpc_request_play_spell_slots", [card_id, [first_slot, slot_idx], pay_choice])
+		return
+	elif is_spell and st == "HAND_SACRIFICE":
+		var payload = _pending_spell_payload.duplicate()
+		payload["target_slot"] = slot_idx
+		_cancel_selection()
+		_send_gm("rpc_request_play_spell_choice", [card_id, pay_choice, payload])
+		return
+	
 	_cancel_selection()
 	_send_gm("rpc_request_play_card", [card_id, slot_idx, pay_choice])
 
@@ -1115,10 +1285,14 @@ func _on_end_turn_pressed() -> void:
 
 func _show_game_over(state: Dictionary) -> void:
 	pay_dialog.visible = false
+	if _card_modal:
+		_card_modal.visible = false
 	selected_card_for_play = {}
 	selected_payment_mode = ""
 	is_targeting_slot = false
 	pending_drop_slot_idx = -1
+	_pending_spell_first_slot = -1
+	_pending_spell_payload = {}
 	target_hint_label.visible = false
 	is_in_discard_mode = false
 	selected_discard_ids.clear()
