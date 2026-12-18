@@ -20,6 +20,7 @@ signal drag_ended()
 @onready var discard_badge: PanelContainer = $Margin/VBox/ArtFrame/DiscardBadge
 @onready var category_label: Label = $Margin/VBox/CategoryRibbon/CategoryLabel
 @onready var desc_label: Label = $Margin/VBox/DescLabel
+@onready var footer_box: HBoxContainer = $Margin/VBox/Footer
 @onready var atk_label: Label = $Margin/VBox/Footer/AtkBadge/HBox/AtkLabel
 @onready var hp_label: Label = $Margin/VBox/Footer/HpBadge/HBox/HpLabel
 
@@ -153,6 +154,8 @@ func setup(data: Dictionary, can_play: bool, in_discard_mode: bool = false, is_d
 	_setup_cost_display(data.get("pay_mode", "MANA"), data.get("mana_cost", 0), data.get("soul_cost", 0))
 	desc_label.text = data.get("desc", "")
 	
+	var is_spell: bool = (data.get("card_type", "UNIT") == "SPELL")
+	footer_box.visible = not is_spell
 	atk_label.text = str(data.get("attack", 0))
 	hp_label.text = str(data.get("health", 1))
 	
@@ -243,15 +246,21 @@ static func build_card_tooltip(info: Dictionary) -> Control:
 
 	var c_name := str(info.get("name", "Существо"))
 	var c_race := str(info.get("category", ""))
+	var is_spell: bool = (info.get("card_type", "UNIT") == "SPELL")
 	var atk := int(info.get("attack", info.get("base_atk", 0)))
 	var hp := int(info.get("health", info.get("current_hp", 1)))
+	var poison := int(info.get("poison", 0))
 	var desc := str(info.get("desc", ""))
 
 	var lines := "[b][color=#ebe5dc]%s[/color][/b]\n" % c_name
-	if not c_race.is_empty():
+	if is_spell:
+		lines += "[color=#b8afa0]Тип: Заклинание[/color]\n"
+	elif not c_race.is_empty():
 		lines += "[color=#b8afa0]Раса: %s  |  Атака: %d  |  Здоровье: %d[/color]\n" % [c_race, atk, hp]
 	else:
 		lines += "[color=#b8afa0]Атака: %d  |  Здоровье: %d[/color]\n" % [atk, hp]
+	if poison > 0:
+		lines += "[color=#69db7c]Отравлено: -%d HP в конце хода[/color]\n" % poison
 	if not desc.is_empty():
 		lines += "[color=#ffd43b]%s[/color]" % desc
 	rtl.text = lines
@@ -308,13 +317,13 @@ func _setup_card_art(data: Dictionary) -> void:
 	art_placeholder.visible = true
 	
 	var cat = data.get("category", "")
-	if cat == "Скелет" or cat == "Зомби":
+	if cat in ["Скелет", "Зомби", "Проклятая тварь"]:
 		icon_texture.texture = ICON_SKULL
-	elif cat == "Призрак" or cat == "Культист":
+	elif cat in ["Призрак", "Культист", "Вампир"]:
 		icon_texture.texture = ICON_SOUL
-	elif cat == "Элита":
+	elif cat in ["Элита", "Лич"]:
 		icon_texture.texture = ICON_CROWN
-	elif cat == "Реликвия":
+	elif cat in ["Реликвия", "Заклинание"]:
 		icon_texture.texture = ICON_MANA
 	elif cat == "Плоть":
 		icon_texture.texture = ICON_CRYPT

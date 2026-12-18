@@ -20,6 +20,8 @@ var slot_index: int = 0
 var is_player_slot: bool = true
 var creature_data: Variant = null
 var _tooltip_eff_stats: Dictionary = {}
+var slot_effect: String = ""
+var _is_targeting_spell: bool = false
 var _is_drag_highlighted: bool = false
 var _is_drag_hovered: bool = false
 var _is_sacrificing: bool = false
@@ -34,6 +36,8 @@ var summon_focus_style: StyleBoxFlat
 var sacrifice_focus_style: StyleBoxFlat
 var drop_target_style: StyleBoxFlat
 var drop_hover_style: StyleBoxFlat
+var cursed_empty_style: StyleBoxFlat
+var blessed_empty_style: StyleBoxFlat
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(204, 286)
@@ -151,26 +155,58 @@ func _setup_styles() -> void:
 	drop_hover_style.border_width_right = 3
 	drop_hover_style.border_width_bottom = 3
 
+	cursed_empty_style = empty_style.duplicate()
+	cursed_empty_style.bg_color = Color("#1e1010", 0.78)
+	cursed_empty_style.border_color = Color("#a84646", 0.95)
+
+	blessed_empty_style = empty_style.duplicate()
+	blessed_empty_style.bg_color = Color("#1b1910", 0.78)
+	blessed_empty_style.border_color = Color("#c7aa58", 0.95)
+
 	add_theme_stylebox_override("panel", empty_style)
 
 func setup(idx: int, for_player: bool) -> void:
 	slot_index = idx
 	is_player_slot = for_player
 
-func set_drag_highlight(active: bool) -> void:
-	_is_drag_highlighted = active and is_player_slot and creature_data == null
+func is_valid_card_target(card_data: Dictionary) -> bool:
+	if card_data.is_empty():
+		return false
+	if card_data.get("card_type", "UNIT") == "SPELL":
+		var st = card_data.get("spell_target", "NONE")
+		if st == "NONE":
+			return is_player_slot
+		elif st == "ALLY_SLOT":
+			return is_player_slot and creature_data != null
+		elif st == "ENEMY_EMPTY":
+			return not is_player_slot and creature_data == null
+		elif st == "ENEMY_CREATURE":
+			if is_player_slot or creature_data == null:
+				return false
+			if card_data.get("id", card_data.get("card_id", "")) == "steal_weak":
+				var hp = int(_tooltip_eff_stats.get("hp", creature_data.get("current_hp", 1)))
+				return hp <= 1
+			return true
+		return false
+	return is_player_slot and creature_data == null
+
+func set_drag_highlight(active: bool, card_data: Dictionary = {}) -> void:
+	_is_drag_highlighted = active and is_valid_card_target(card_data)
 	if not active:
 		_is_drag_hovered = false
-	if creature_data == null:
-		_refresh_empty_style()
+	_refresh_empty_style()
 
 func _refresh_empty_style() -> void:
-	if creature_data != null:
-		return
 	if _is_drag_hovered:
 		add_theme_stylebox_override("panel", drop_hover_style)
 	elif _is_drag_highlighted:
 		add_theme_stylebox_override("panel", drop_target_style)
+	elif creature_data != null:
+		add_theme_stylebox_override("panel", occupied_style if is_player_slot else opponent_style)
+	elif slot_effect == "CURSED":
+		add_theme_stylebox_override("panel", cursed_empty_style)
+	elif slot_effect == "BLESSED":
+		add_theme_stylebox_override("panel", blessed_empty_style)
 	else:
 		add_theme_stylebox_override("panel", empty_style)
 
@@ -185,8 +221,10 @@ func _reset_visual_transform() -> void:
 		margin_box.modulate = Color.WHITE
 	z_index = 0
 
-func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool, is_targeting: bool) -> void:
+func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool, is_targeting: bool, eff_tag: String = "", targeting_label: String = "Поставить") -> void:
 	creature_data = creature
+	slot_effect = eff_tag
+	_is_targeting_spell = is_targeting
 
 	if creature == null:
 		_is_sacrificing = false
@@ -194,19 +232,28 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		_reset_visual_transform()
 		tooltip_text = ""
 		var numeral = ROMAN[slot_index] if slot_index >= 0 and slot_index < ROMAN.size() else str(slot_index + 1)
-		title_label.text = numeral
-		title_label.modulate = Color("#70695f")
-		title_label.add_theme_font_size_override("font_size", 20)
+		if eff_tag == "CURSED":
+			title_label.text = numeral + "\n[ПРОКЛЯТА]"
+			title_label.modulate = Color("#c96b6b")
+			title_label.add_theme_font_size_override("font_size", 14)
+		elif eff_tag == "BLESSED":
+			title_label.text = numeral + "\n[БЛАГОСЛ.]"
+			title_label.modulate = Color("#e0c46c")
+			title_label.add_theme_font_size_override("font_size", 14)
+		else:
+			title_label.text = numeral
+			title_label.modulate = Color("#70695f")
+			title_label.add_theme_font_size_override("font_size", 20)
 		title_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		art_texture.visible = false
 		art_texture.texture = null
 		stats_row.visible = false
 		_refresh_empty_style()
 
-		if is_player_slot and is_targeting:
+		if is_targeting:
 			action_btn.visible = true
 			action_btn.icon = null
-			action_btn.text = "Поставить"
+			action_btn.text = targeting_label
 			action_btn.modulate = Color("#e8dfd1")
 			action_btn.disabled = false
 		else:
@@ -242,10 +289,19 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 		atk_label.text = str(atk)
 		hp_label.text = str(hp)
 		atk_label.modulate = Color("#e0cf9b") if atk > creature.base_atk else Color("#ebe5dc")
-		hp_label.modulate = Color("#e0cf9b") if hp > creature.current_hp else Color("#ebe5dc")
+		var is_poisoned := int(creature.get("poison", 0)) > 0
+		hp_label.modulate = Color("#69db7c") if is_poisoned else (Color("#e0cf9b") if hp > creature.current_hp else Color("#ebe5dc"))
+		if is_poisoned:
+			title_label.text = "%s [ЯД]" % creature.name
 
-		if is_player_slot:
-			add_theme_stylebox_override("panel", occupied_style)
+		_refresh_empty_style()
+		if is_targeting:
+			action_btn.visible = true
+			action_btn.icon = null
+			action_btn.text = targeting_label
+			action_btn.modulate = Color("#ffd43b")
+			action_btn.disabled = false
+		elif is_player_slot:
 			if is_my_turn and not _is_sacrificing:
 				action_btn.visible = true
 				action_btn.icon = ICON_SOUL
@@ -255,7 +311,6 @@ func update_creature(creature: Variant, eff_stats: Dictionary, is_my_turn: bool,
 			else:
 				action_btn.visible = false
 		else:
-			add_theme_stylebox_override("panel", opponent_style)
 			action_btn.visible = false
 
 func play_summon_anim() -> void:
@@ -331,15 +386,16 @@ func play_hit_anim() -> void:
 	tw.tween_property(self, "modulate", orig_mod, 0.25)
 
 func _on_action_pressed() -> void:
-	if creature_data == null:
+	if _is_targeting_spell or creature_data == null:
 		slot_selected.emit(slot_index)
 	else:
 		sacrifice_clicked.emit(slot_index)
 
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-	if not is_player_slot or creature_data != null:
+	if typeof(data) != TYPE_DICTIONARY or data.get("type") != "hand_card":
 		return false
-	var ok = typeof(data) == TYPE_DICTIONARY and data.get("type") == "hand_card"
+	var cdata = data.get("card_data", {})
+	var ok = is_valid_card_target(cdata)
 	if ok:
 		_is_drag_hovered = true
 		_refresh_empty_style()

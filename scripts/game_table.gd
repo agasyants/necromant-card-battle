@@ -442,6 +442,8 @@ func _create_slots() -> void:
 		var sv = SLOT_VIEW_SCENE.instantiate() as SlotView
 		opp_slots_container.add_child(sv)
 		sv.setup(i, false)
+		sv.slot_selected.connect(_on_slot_selected)
+		sv.card_dropped.connect(_on_card_dropped_on_opp_slot)
 		opp_slot_views.append(sv)
 		
 	for i in range(5):
@@ -603,18 +605,39 @@ func _on_game_state_updated(state: Dictionary) -> void:
 	
 	# 4. Обновление существ на поле
 	var gm = get_node_or_null("/root/Main/GameManager") as GameManager
+	var is_spell_targeting = is_targeting_slot and selected_card_for_play.get("card_type", "UNIT") == "SPELL"
+	var st_mode = selected_card_for_play.get("spell_target", "NONE") if is_spell_targeting else ""
+	var target_lbl = "Применить" if is_spell_targeting else "Поставить"
+
 	if not opp_data.is_empty():
 		var opp_board = opp_data.get("board", [])
+		var opp_effs = opp_data.get("slot_effects", [])
 		for i in range(5):
 			var creature = opp_board[i] if i < opp_board.size() else null
 			var eff_stats = gm.get_effective_stats(opp_id, i) if gm else {}
-			opp_slot_views[i].update_creature(creature, eff_stats, false, false)
+			var eff_tag = opp_effs[i] if i < opp_effs.size() else ""
+			var opp_can_target = false
+			if is_spell_targeting:
+				if st_mode == "ENEMY_EMPTY" and creature == null:
+					opp_can_target = true
+				elif st_mode == "ENEMY_CREATURE" and creature != null:
+					if selected_card_for_play.get("id", "") != "steal_weak" or eff_stats.get("hp", 99) <= 1:
+						opp_can_target = true
+			opp_slot_views[i].update_creature(creature, eff_stats, false, opp_can_target, eff_tag, target_lbl)
 			
 	var my_board = my_data.get("board", [])
+	var my_effs = my_data.get("slot_effects", [])
 	for i in range(5):
 		var creature = my_board[i] if i < my_board.size() else null
 		var eff_stats = gm.get_effective_stats(local_player_id, i) if gm else {}
-		player_slot_views[i].update_creature(creature, eff_stats, is_my_turn and not is_in_discard_mode, is_targeting_slot)
+		var eff_tag = my_effs[i] if i < my_effs.size() else ""
+		var ally_can_target = false
+		if is_targeting_slot:
+			if not is_spell_targeting and creature == null:
+				ally_can_target = true
+			elif is_spell_targeting and st_mode == "ALLY_SLOT" and creature != null:
+				ally_can_target = true
+		player_slot_views[i].update_creature(creature, eff_stats, is_my_turn and not is_in_discard_mode, ally_can_target, eff_tag, target_lbl)
 		
 	# 5. Обновление веера карт в руке
 	_update_hand(my_data.get("hand", []), cur_mana, cur_souls, is_my_turn)
@@ -927,20 +950,30 @@ func _on_confirm_discard_pressed() -> void:
 	_exit_discard_mode()
 
 # --- ПЕРЕТАСКИВАНИЕ, ВЫБОР И РОЗЫГРЫШ КАРТЫ ---
-func _on_card_drag_started(_card_data: Dictionary) -> void:
+func _on_card_drag_started(card_data: Dictionary) -> void:
 	if is_targeting_slot:
 		is_targeting_slot = false
 		target_hint_label.visible = false
 	pay_dialog.visible = false
 	pending_drop_slot_idx = -1
 	for sv in player_slot_views:
-		sv.set_drag_highlight(true)
+		sv.set_drag_highlight(true, card_data)
+	for sv in opp_slot_views:
+		sv.set_drag_highlight(true, card_data)
 
 func _on_card_drag_ended() -> void:
 	for sv in player_slot_views:
 		sv.set_drag_highlight(false)
+	for sv in opp_slot_views:
+		sv.set_drag_highlight(false)
 
 func _on_card_dropped_on_slot(slot_idx: int, card_data: Dictionary) -> void:
+	_handle_slot_drop(slot_idx, card_data, player_slot_views)
+
+func _on_card_dropped_on_opp_slot(slot_idx: int, card_data: Dictionary) -> void:
+	_handle_slot_drop(slot_idx, card_data, opp_slot_views)
+
+func _handle_slot_drop(slot_idx: int, card_data: Dictionary, slot_list: Array[SlotView]) -> void:
 	_on_card_drag_ended()
 	if is_in_discard_mode:
 		return
@@ -952,9 +985,9 @@ func _on_card_dropped_on_slot(slot_idx: int, card_data: Dictionary) -> void:
 	if state.get("phase") != "PLANNING" or state.get("active_player_id") != local_player_id:
 		return
 	
-	var p = state.players[local_player_id]
-	if slot_idx < 0 or slot_idx >= p.board.size() or p.board[slot_idx] != null:
+	if slot_idx < 0 or slot_idx >= slot_list.size() or not slot_list[slot_idx].is_valid_card_target(card_data):
 		return
+	var p = state.players[local_player_id]
 	if not _can_afford(card_data, p.mana, p.souls):
 		return
 	
@@ -1026,9 +1059,25 @@ func _confirm_payment(choice: String) -> void:
 		_send_gm("rpc_request_play_card", [card_id, drop_slot, choice])
 		return
 	
-	is_targeting_slot = true
-	target_hint_label.text = "Выберите пустой слот на вашем поле для карты «%s»" % selected_card_for_play.name
-	target_hint_label.visible = true
+	if selected_card_for_play.get("card_type", "UNIT") == "SPELL":
+		var st = selected_card_for_play.get("spell_target", "NONE")
+		if st == "NONE":
+			var cid = selected_card_for_play.inst_id
+			_cancel_selection()
+			_send_gm("rpc_request_play_card", [cid, 0, choice])
+			return
+		is_targeting_slot = true
+		if st == "ALLY_SLOT":
+			target_hint_label.text = "Выберите ваше существо для «%s»" % selected_card_for_play.name
+		elif st == "ENEMY_EMPTY":
+			target_hint_label.text = "Выберите пустой слот врага для «%s»" % selected_card_for_play.name
+		else:
+			target_hint_label.text = "Выберите существо врага для «%s»" % selected_card_for_play.name
+		target_hint_label.visible = true
+	else:
+		is_targeting_slot = true
+		target_hint_label.text = "Выберите пустой слот на вашем поле для карты «%s»" % selected_card_for_play.name
+		target_hint_label.visible = true
 	
 	var gm = get_node_or_null("/root/Main/GameManager") as GameManager
 	if gm:

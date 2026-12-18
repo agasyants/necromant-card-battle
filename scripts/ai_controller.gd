@@ -82,12 +82,24 @@ func _take_turn() -> void:
 		if empty_slots.is_empty() or hand.is_empty():
 			break
 		
-		var playable_cards: Array[Dictionary] = []
-		for card in hand:
-			if _can_afford(card, cur_mana, cur_souls):
-				playable_cards.append(card)
+		var opp_id_cur = game_manager._get_opponent_id(ai_id)
+		opp_data = s.players.get(opp_id_cur, {})
+		opp_board = opp_data.get("board", [])
 		
-		if playable_cards.is_empty():
+		var playable_moves: Array[Dictionary] = []
+		for card in hand:
+			if not _can_afford(card, cur_mana, cur_souls):
+				continue
+			if card.get("card_type", "UNIT") == "SPELL":
+				var sp = _evaluate_spell(card, board, opp_board, game_manager, opp_id_cur)
+				if sp.ok:
+					playable_moves.append({ "card": card, "slot": sp.slot, "score": sp.score })
+			elif not empty_slots.is_empty():
+				var slot = _choose_best_slot(empty_slots, opp_board, card)
+				var sc = _score_unit_card(card, hand.size())
+				playable_moves.append({ "card": card, "slot": slot, "score": sc })
+		
+		if playable_moves.is_empty():
 			if _try_sacrifice_for_value(ai_data):
 				await get_tree().create_timer(1.3).timeout
 				while game_manager._is_animating_sacrifice and gen == game_manager._match_generation:
@@ -99,17 +111,10 @@ func _take_turn() -> void:
 				continue
 			break
 		
-		playable_cards.sort_custom(func(a, b):
-			var bonus_a = 3 if (a.id == "mana_obelisk" or a.id == "bone_alchemist") else (2 if a.id in ["mana_wraith", "doom_herald", "lesser_lich"] else 0)
-			var bonus_b = 3 if (b.id == "mana_obelisk" or b.id == "bone_alchemist") else (2 if b.id in ["mana_wraith", "doom_herald", "lesser_lich"] else 0)
-			if a.id == "hand_archivist": bonus_a += maxi(0, hand.size() - 1)
-			if b.id == "hand_archivist": bonus_b += maxi(0, hand.size() - 1)
-			var val_a = a.attack * 2 + a.health + a.mana_cost + a.soul_cost + bonus_a
-			var val_b = b.attack * 2 + b.health + b.mana_cost + b.soul_cost + bonus_b
-			return val_a > val_b
-		)
-		var chosen_card = playable_cards[0]
-		var target_slot = _choose_best_slot(empty_slots, opp_board, chosen_card)
+		playable_moves.sort_custom(func(a, b): return a.score > b.score)
+		var best_move = playable_moves[0]
+		var chosen_card = best_move.card
+		var target_slot = best_move.slot
 		
 		var pay_mode = chosen_card.pay_mode
 		var pay_choice = "MANA"
@@ -135,6 +140,62 @@ func _take_turn() -> void:
 	if gen == game_manager._match_generation and game_manager.game_state.active_player_id == ai_id and game_manager.game_state.phase == "PLANNING":
 		game_manager.rpc_request_end_turn()
 
+func _score_unit_card(card: Dictionary, hand_size: int) -> int:
+	var cid = card.get("id", "")
+	var bonus = 3 if cid in ["mana_obelisk", "bone_alchemist", "flesh_golem"] else (2 if cid in ["mana_wraith", "doom_herald", "lesser_lich", "zombie_dragon", "elder_vampire"] else 0)
+	if cid == "hand_archivist":
+		bonus += maxi(0, hand_size / 2 - 1)
+	return int(card.get("attack", 0)) * 2 + int(card.get("health", 1)) + int(card.get("mana_cost", 0)) + int(card.get("soul_cost", 0)) + bonus
+
+func _evaluate_spell(card: Dictionary, board: Array, opp_board: Array, gm: GameManager, opp_id: int) -> Dictionary:
+	var cid = card.get("id", "")
+	var st = card.get("spell_target", "NONE")
+	if st == "NONE":
+		if cid == "rise_of_the_dead":
+			var emp = 0
+			for b in board:
+				if b == null: emp += 1
+			return { "ok": emp >= 2, "slot": 0, "score": emp * 4 }
+		elif cid == "blessed_ground":
+			for i in range(board.size()):
+				if board[i] == null:
+					return { "ok": true, "slot": 0, "score": 5 }
+			return { "ok": false, "slot": 0, "score": 0 }
+		elif cid == "mana_storm":
+			var opp_mana_units = 0
+			for c in opp_board:
+				if c != null and c.get("paid_with_mana", false): opp_mana_units += 1
+			return { "ok": opp_mana_units >= 2, "slot": 0, "score": opp_mana_units * 4 }
+		elif cid == "phylactery_return":
+			return { "ok": false, "slot": 0, "score": 0 }
+	elif st == "ALLY_SLOT":
+		var best_i = -1
+		var best_atk = -1
+		for i in range(board.size()):
+			var c = board[i]
+			if c != null:
+				if cid == "return_to_hand":
+					if c.current_hp <= 1 and c.base_atk >= 2:
+						return { "ok": true, "slot": i, "score": 5 }
+				elif cid == "death_god_curse":
+					if i < opp_board.size() and opp_board[i] != null and not c.get("force_atk_100", false):
+						return { "ok": true, "slot": i, "score": 12 }
+				elif int(c.base_atk) > best_atk:
+					best_atk = int(c.base_atk)
+					best_i = i
+		return { "ok": best_i != -1, "slot": best_i, "score": 6 }
+	elif st == "ENEMY_EMPTY":
+		for i in range(opp_board.size()):
+			if opp_board[i] == null:
+				return { "ok": true, "slot": i, "score": 4 }
+	elif st == "ENEMY_CREATURE":
+		for i in range(opp_board.size()):
+			var ec = opp_board[i]
+			if ec != null:
+				if cid != "steal_weak" or gm.get_effective_stats(opp_id, i).hp <= 1:
+					return { "ok": true, "slot": i, "score": 9 }
+	return { "ok": false, "slot": 0, "score": 0 }
+
 func _can_afford(card: Dictionary, mana: int, souls: int) -> bool:
 	var mode = card.get("pay_mode", "MANA")
 	var m = card.get("mana_cost", 0)
@@ -152,6 +213,18 @@ func _can_afford(card: Dictionary, mana: int, souls: int) -> bool:
 
 func _choose_best_slot(empty_slots: Array[int], opp_board: Array, chosen_card: Dictionary = {}) -> int:
 	var cid = chosen_card.get("id", "")
+	if cid == "possessed_archer":
+		var best_s = empty_slots[0]
+		var best_adj = -1
+		for slot_idx in empty_slots:
+			var adj = 0
+			for d in [slot_idx - 1, slot_idx + 1]:
+				if d >= 0 and d < opp_board.size() and opp_board[d] != null:
+					adj += 1
+			if adj > best_adj:
+				best_adj = adj
+				best_s = slot_idx
+		return best_s
 	# Смертник Праха охотится на самое сильное вражеское существо
 	if cid == "ash_martyr":
 		var best_slot = -1
@@ -166,8 +239,7 @@ func _choose_best_slot(empty_slots: Array[int], opp_board: Array, chosen_card: D
 			return best_slot
 
 	var card_atk = chosen_card.get("attack", 1)
-	# Если карта защитная (0 атаки), ставим её напротив сильного врага или в пустой слот
-	if card_atk == 0:
+	if card_atk == 0 or cid in ["cursed_shield", "mithril_skeleton", "cultist_bodyguard"]:
 		for slot_idx in empty_slots:
 			if slot_idx < opp_board.size() and opp_board[slot_idx] != null:
 				return slot_idx
@@ -188,7 +260,7 @@ func _try_sacrifice_for_value(ai_data: Dictionary) -> bool:
 	var board = ai_data.get("board", [])
 	for i in range(board.size()):
 		var c = board[i]
-		if c != null and (c.card_id == "bone_vessel" or c.card_id == "bone_servant" or c.card_id == "grave_rat") and ai_data.get("souls", 0) < 3:
+		if c != null and c.card_id in ["bone_vessel", "animated_utensil", "bone_servant", "grave_rat"] and ai_data.get("souls", 0) < 3:
 			game_manager.rpc_request_sacrifice(i)
 			return true
 	return false

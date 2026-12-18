@@ -36,15 +36,17 @@ func _ready() -> void:
 		call_deferred("_run_headless_bugs_test")
 	elif OS.get_cmdline_user_args().has("--test-new6"):
 		call_deferred("_run_headless_new6_test")
+	elif OS.get_cmdline_user_args().has("--test-new-pack"):
+		call_deferred("_run_headless_new_pack_test")
 
 func _run_headless_new6_test() -> void:
 	game_manager.start_match(1, "P1", 2, "P2", true)
 	var p1 = game_manager.game_state.players[1]
 	var p2 = game_manager.game_state.players[2]
 
-	# 1. Архивариус Мглы: урон = числу карт в руке (в начале 3 карты)
+	# 1. Архивариус Мглы: урон = половине карт в руке (3 / 2 = 1)
 	p1.board[0] = game_manager._create_board_creature("hand_archivist", 1)
-	assert(game_manager.get_effective_stats(1, 0).atk == p1.hand.size(), "Archivist atk != hand size")
+	assert(game_manager.get_effective_stats(1, 0).atk == int(p1.hand.size() / 2), "Archivist atk != half hand size")
 
 	# 2. Жнец Туманов: +1 за каждого другого Призрака (hand_archivist + mana_wraith + whisper -> +3 => 1 + 3 = 4)
 	p1.board[1] = game_manager._create_board_creature("mist_reaper", 1)
@@ -97,6 +99,79 @@ func _run_headless_new6_test() -> void:
 	assert(p1.hand.size() >= 9, "Hand size should not be capped at 7")
 
 	print("ALL_6_NEW_CARDS_MECHANICS_OK count=", CardDatabase.CARDS.size())
+	get_tree().quit(0)
+
+func _run_headless_new_pack_test() -> void:
+	game_manager.start_match(1, "P1", 2, "P2", true)
+	var p1 = game_manager.game_state.players[1]
+	var p2 = game_manager.game_state.players[2]
+
+	# 1. Добор +2 карты за ход
+	var h2_before = p2.hand.size()
+	game_manager._start_player_turn(2)
+	assert(p2.hand.size() == h2_before + 2, "Expected +2 draw per turn")
+
+	# 2. Жертва = 2 души, смерть = 1 душа (для обычного юнита)
+	p1.souls = 0
+	p1.board[0] = game_manager._create_board_creature("ghoul", 1)
+	game_manager._kill_creature(1, 0, "в бою")
+	assert(p1.souls == 1, "Death should give 1 soul")
+	p1.board[0] = game_manager._create_board_creature("ghoul", 1)
+	game_manager._kill_creature(1, 0, "через жертву")
+	assert(p1.souls == 3, "Sacrifice should give 2 souls")
+
+	# 3. Костяной Голем считает только смерти ПОСЛЕ призыва
+	p1.board[0] = game_manager._create_board_creature("bone_golem", 1, true, p1.graveyard_count)
+	assert(game_manager.get_effective_stats(1, 0).atk == 3, "Golem counted old deaths")
+	p1.board[1] = game_manager._create_board_creature("grave_rat", 1)
+	game_manager._kill_creature(1, 1, "в бою")
+	assert(game_manager.get_effective_stats(1, 0).atk == 4, "Golem did not count death after summon")
+
+	# 4. Проклятый Щит режет атаку врага напротив вдвое (вниз) и Мифриловый Скелет не умирает от удара в бою
+	p1.board[0] = null
+	p1.board[1] = game_manager._create_board_creature("cursed_shield", 1)
+	p2.board[1] = game_manager._create_board_creature("death_knight", 2) # 5 -> floor(5/2) = 2
+	assert(game_manager.get_effective_stats(2, 1).atk == 2, "Cursed shield halve failed")
+	p1.board[2] = game_manager._create_board_creature("mithril_skeleton", 1)
+	p2.board[2] = game_manager._create_board_creature("death_knight", 2)
+
+	# 5. Одержимый Лучник бьёт по диагонали
+	p1.board[3] = game_manager._create_board_creature("possessed_archer", 1)
+	p2.board[4] = game_manager._create_board_creature("ghoul", 2) # 1 HP -> погибнет от диагонали слота 3 -> 4!
+	await game_manager._resolve_combat_phase()
+	assert(p1.board[2] != null and p1.board[2].card_id == "mithril_skeleton", "Mithril skeleton died to combat hit")
+	assert(p2.board[4] == null, "Archer diagonal hit failed")
+
+	# 6. Заклинания: Проклятая земля, Подчинение слабых, Восстание мёртвых
+	game_manager.game_state.active_player_id = 1
+	game_manager.game_state.phase = "PLANNING"
+	p1.mana = 20
+	p1.board = [null, null, null, null, null]
+	p2.board = [null, null, null, null, null]
+	var cg = game_manager._make_hand_card("cursed_ground")
+	p1.hand.append(cg)
+	game_manager.rpc_request_play_card(cg.inst_id, 0, "MANA")
+	assert(p2.slot_effects[0] == "CURSED", "Cursed ground did not mark slot")
+	var rat = game_manager._create_board_creature("grave_rat", 2)
+	game_manager._place_creature_in_slot(2, 0, rat)
+	assert(p2.board[0] == null, "Cursed ground should kill 1 HP rat on summon")
+
+	p2.board[1] = game_manager._create_board_creature("grave_rat", 2)
+	var steal = game_manager._make_hand_card("steal_weak")
+	p1.hand.append(steal)
+	var p1_hand_sz = p1.hand.size()
+	game_manager.rpc_request_play_card(steal.inst_id, 1, "MANA")
+	assert(p2.board[1] == null and p1.hand.size() == p1_hand_sz, "Steal weak failed")
+
+	var rise = game_manager._make_hand_card("rise_of_the_dead")
+	p1.hand.append(rise)
+	game_manager.rpc_request_play_card(rise.inst_id, 0, "MANA")
+	var z_count = 0
+	for c in p1.board:
+		if c != null and c.card_id == "zombie_token": z_count += 1
+	assert(z_count == 5, "Rise of the dead should fill 5 empty slots")
+
+	print("NEW_PACK_AND_BALANCE_OK total_cards=", CardDatabase.CARDS.size())
 	get_tree().quit(0)
 
 func _run_headless_bugs_test() -> void:
