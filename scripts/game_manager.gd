@@ -278,7 +278,7 @@ func _create_board_creature(card_id: String, owner_id: int, paid_mana: bool = tr
 		"force_atk_100": false,
 		"no_direct_dmg": false,
 		"turns_alive": 0,
-		"totem_reborn": false
+		"totem_revives": 0
 	}
 	next_instance_id += 1
 	return inst
@@ -356,7 +356,7 @@ func get_effective_stats(player_id: int, slot_idx: int) -> Dictionary:
 	
 	var opp_board = opp.get("board", [])
 	if slot_idx < opp_board.size() and opp_board[slot_idx] != null and _eff_card_id(opp_id, slot_idx) == "cursed_shield":
-		atk = int(atk / 2)
+		atk = int(atk / 2.0)
 	
 	if c.get("force_atk_100", false):
 		atk = 100
@@ -438,16 +438,13 @@ func rpc_request_play_card(card_inst_id: int, slot_idx: int, payment_choice: Str
 		var msg = _cast_spell(sender_id, cid, slot_idx)
 		_check_win_condition()
 		_broadcast_state()
-		var accent = Color("#b197fc") if sender_id == game_state.p1_id else Color("#ff8787")
-		_emit_fx("play_action_banner", [sender_id, "%s применяет «%s»%s" % [p.name, card_data.name, (" (%s)" % msg) if msg != "" else ""], accent])
+		var spell_accent = Color("#b197fc") if sender_id == game_state.p1_id else Color("#ff8787")
+		_emit_fx("play_action_banner", [sender_id, "%s применяет «%s»%s" % [p.name, card_data.name, (" (%s)" % msg) if msg != "" else ""], spell_accent])
 		return
 	
 	var creature = _create_board_creature(cid, sender_id, mana_needed > 0, p.graveyard_count)
-	if card_data.get("totem_reborn", false):
-		creature["totem_reborn"] = true
-		creature["base_atk"] = card_data.get("attack", 0)
-		creature["base_hp"] = card_data.get("health", 1)
-		creature["current_hp"] = card_data.get("health", 1)
+	if int(card_data.get("totem_revives", 0)) > 0:
+		creature["totem_revives"] = int(card_data.get("totem_revives", 0))
 	if card_data.get("is_split", false):
 		creature["base_atk"] = card_data.get("attack", 0)
 		creature["base_hp"] = card_data.get("health", 1)
@@ -560,7 +557,7 @@ func rpc_request_play_spell_choice(card_inst_id: int, payment_choice: String, pa
 				p.graveyard_cards.append(removed.get("card_id", removed.get("id", "")))
 				p.graveyard_count += 1
 			p.hand.remove_at(idx)
-		var dmg = int(sac_count * (sac_count + 1) / 2)
+		var dmg = int(sac_count * (sac_count + 1) / 2.0)
 		var target_c = opp.board[t_slot]
 		target_c.current_hp -= dmg
 		_add_log("[color=#e03131]%s сбрасывает %d карт для Кровавого Дара: %d урона по %s![/color]" % [p.name, sac_count, dmg, target_c.name])
@@ -677,8 +674,8 @@ func rpc_request_play_spell_choice(card_inst_id: int, payment_choice: String, pa
 		del_indices.reverse()
 		for di in del_indices:
 			p.hand.remove_at(di)
-		var new_atk = int(int(orig.get("attack", 0)) / 2)
-		var new_hp = maxi(1, int(int(orig.get("health", 1)) / 2))
+		var new_atk = int(int(orig.get("attack", 0)) / 2.0)
+		var new_hp = maxi(1, int(int(orig.get("health", 1)) / 2.0))
 		for _c in range(2):
 			p.hand.append(_make_hand_card(orig_cid, {
 				"name": "%s (Осколок)" % orig.name,
@@ -862,15 +859,22 @@ func _trigger_on_play(player_id: int, slot_idx: int, creature: Dictionary) -> St
 					pl.graveyard_cards.append(gc.card_id)
 		if absorbed > 0:
 			p.souls += absorbed
+		var dmg = 2 + absorbed
+		for a_slot in [slot_idx - 1, slot_idx + 1]:
+			if a_slot >= 0 and a_slot < SLOTS_COUNT and p.board[a_slot] != null:
+				var ac = p.board[a_slot]
+				ac.current_hp -= dmg
+				if ac.current_hp <= 0:
+					_kill_creature(player_id, a_slot, "от Ловушки Душ")
 		for t_slot in [slot_idx - 1, slot_idx, slot_idx + 1]:
 			if t_slot >= 0 and t_slot < SLOTS_COUNT and opp.board[t_slot] != null:
 				var ec = opp.board[t_slot]
-				ec.current_hp -= 2
+				ec.current_hp -= dmg
 				if ec.current_hp <= 0:
 					_kill_creature(opp_id, t_slot, "от Ловушки Душ")
 		_check_win_condition()
-		_add_log("[color=#5c7cfa]Ловушка Душ забирает %d призраков (+%d душ) и взрывается на 2 урона![/color]" % [absorbed, absorbed])
-		fx_note = "+%d душ, взрыв 2" % absorbed
+		_add_log("[color=#5c7cfa]Ловушка Душ забирает %d призраков (+%d душ) и взрывается на %d урона![/color]" % [absorbed, absorbed, dmg])
+		fx_note = "+%d душ, взрыв %d" % [absorbed, dmg]
 	return fx_note
 
 @rpc("any_peer", "call_local", "reliable")
@@ -989,26 +993,37 @@ func _kill_creature(player_id: int, slot_idx: int, cause: String = "") -> void:
 				ally.atk_bonus = int(ally.get("atk_bonus", 0)) + 1
 				_add_log("[color=#e9ecef]%s усиливается (+1 АТК)![/color]" % ally.name)
 	
-	if c.category == "Скелет" and c.card_id != "bone_totem" and not c.get("totem_reborn", false):
+	if c.category == "Скелет" and c.card_id != "bone_totem":
 		var has_totem = false
 		for s_idx in range(SLOTS_COUNT):
 			if p.board[s_idx] != null and _eff_card_id(player_id, s_idx) == "bone_totem":
 				has_totem = true
 				break
-		if has_totem and int(p.get("totem_used_round", -1)) != game_state.round:
-			p["totem_used_round"] = game_state.round
+		if has_totem:
+			var revives = int(c.get("totem_revives", 0)) + 1
 			var base_tpl = CardDatabase.get_card(c.card_id)
-			var next_cost = int(base_tpl.get("mana_cost", 1)) + 1
+			var base_mode = str(base_tpl.get("pay_mode", "MANA"))
+			var next_mode = base_mode
+			var next_mana = int(base_tpl.get("mana_cost", 0))
+			var next_souls = int(base_tpl.get("soul_cost", 0))
+			if base_mode == "FREE":
+				next_mode = "MANA"
+				next_mana = 2 * revives
+			elif base_mode == "MANA" or base_mode == "AND":
+				next_mana += 2 * revives
+			elif base_mode == "SOULS":
+				next_souls += 2 * revives
+			elif base_mode == "OR":
+				next_mana += 2 * revives
+				next_souls += 2 * revives
 			var reborn = _make_hand_card(c.card_id, {
-				"attack": 0,
-				"health": 1,
-				"pay_mode": "MANA",
-				"mana_cost": next_cost,
-				"soul_cost": 0,
-				"totem_reborn": true
+				"pay_mode": next_mode,
+				"mana_cost": next_mana,
+				"soul_cost": next_souls,
+				"totem_revives": revives
 			})
 			p.hand.append(reborn)
-			_add_log("[color=#ffd43b]Костяной Тотем возвращает %s в руку (0/1, %d маны)![/color]" % [c.name, next_cost])
+			_add_log("[color=#ffd43b]Костяной Тотем возвращает %s в руку (цена +%d)![/color]" % [c.name, 2 * revives])
 	
 	if eff_id == "heap_of_bones":
 		p.board[slot_idx] = _create_board_creature("bone_servant", player_id, false, p.graveyard_count)
@@ -1055,19 +1070,30 @@ func rpc_request_end_turn() -> void:
 		_emit_fx("play_action_banner", [sender_id, "Начинается ФАЗА БОЯ!", Color("#ffd43b")])
 		_resolve_combat_phase()
 
-func _try_coward_retreat(p: Dictionary, opp: Dictionary, slot: int, moved_ids: Dictionary) -> void:
+func _try_coward_retreat(p: Dictionary, opp: Dictionary, slot: int, moved_ids: Dictionary) -> bool:
 	var c = p.board[slot]
 	if c == null or _eff_card_id(p.id, slot) != "nameless_coward" or moved_ids.has(c.inst_id):
-		return
+		return false
 	if opp.board[slot] == null:
-		return
+		return false
+	var fallback_slot := -1
 	for d_slot in [slot - 1, slot + 1]:
 		if d_slot >= 0 and d_slot < SLOTS_COUNT and p.board[d_slot] == null:
-			p.board[d_slot] = c
-			p.board[slot] = null
-			moved_ids[c.inst_id] = true
-			_add_log("[color=#da77f2]%s отступает из слота %d в слот %d![/color]" % [c.name, slot + 1, d_slot + 1])
-			return
+			if opp.board[d_slot] == null:
+				p.board[d_slot] = c
+				p.board[slot] = null
+				moved_ids[c.inst_id] = true
+				_add_log("[color=#da77f2]%s отступает из слота %d в безопасный слот %d![/color]" % [c.name, slot + 1, d_slot + 1])
+				return true
+			elif fallback_slot == -1:
+				fallback_slot = d_slot
+	if fallback_slot != -1:
+		p.board[fallback_slot] = c
+		p.board[slot] = null
+		moved_ids[c.inst_id] = true
+		_add_log("[color=#da77f2]%s отступает из слота %d в слот %d![/color]" % [c.name, slot + 1, fallback_slot + 1])
+		return true
+	return false
 
 func _try_bodyguard_intercept(def_p: Dictionary, empty_slot: int, atk_pid: int, atk_slot: int, atk_stats: Dictionary, moved_ids: Dictionary) -> void:
 	var atk_c = game_state.players[atk_pid].board[atk_slot]
@@ -1143,8 +1169,10 @@ func _resolve_combat_phase() -> void:
 		if gen != _match_generation or game_state.phase == "GAME_OVER":
 			return
 		
-		_try_coward_retreat(p1, p2, slot, moved_ids)
-		_try_coward_retreat(p2, p1, slot, moved_ids)
+		var r1 = _try_coward_retreat(p1, p2, slot, moved_ids)
+		var r2 = _try_coward_retreat(p2, p1, slot, moved_ids)
+		if r1 or r2:
+			_broadcast_state()
 		
 		if p1.board[slot] == null and p2.board[slot] != null:
 			_try_bodyguard_intercept(p1, slot, p2.id, slot, get_effective_stats(p2.id, slot), moved_ids)
@@ -1270,6 +1298,8 @@ func _resolve_combat_phase() -> void:
 					_add_log("[color=#22b8cf]%s поглощает +%d маны из удара по склепу![/color]" % [c1.name, s1.atk])
 				_apply_vampire_heal(p1.id, slot, s1.atk, p1.name)
 				_emit_fx("play_slot_combat_fx", [slot, clash_data])
+			if eff1 == "zombie_dragon" and s1.atk > 0:
+				_fire_dragon_cleave(p2, slot, hurt_units_total)
 				
 		elif c2 != null and c1 == null:
 			var eff2 = _eff_card_id(p2.id, slot)
@@ -1285,6 +1315,8 @@ func _resolve_combat_phase() -> void:
 					_add_log("[color=#22b8cf]%s поглощает +%d маны из удара по склепу![/color]" % [c2.name, s2.atk])
 				_apply_vampire_heal(p2.id, slot, s2.atk, p2.name)
 				_emit_fx("play_slot_combat_fx", [slot, clash_data])
+			if eff2 == "zombie_dragon" and s2.atk > 0:
+				_fire_dragon_cleave(p1, slot, hurt_units_total)
 		
 		await get_tree().create_timer(0.85).timeout
 		if gen != _match_generation:

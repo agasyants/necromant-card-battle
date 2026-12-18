@@ -345,7 +345,9 @@ func play_sacrifice_anim() -> void:
 	add_theme_stylebox_override("panel", sacrifice_focus_style)
 
 	# Анимируем внутренности слота ($Margin), чтобы сам каменный слот никогда не исчезал в пустую дыру
-	var target: Control = margin_box if margin_box else self
+	var target: Control = self
+	if margin_box:
+		target = margin_box
 	_anim_tween = create_tween()
 	_anim_tween.tween_property(target, "scale", Vector2(1.08, 1.08), 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_anim_tween.parallel().tween_property(target, "modulate", Color(1.25, 0.5, 0.5, 1.0), 0.14)

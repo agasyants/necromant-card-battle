@@ -465,7 +465,7 @@ func _return_to_menu() -> void:
 	main_menu.visible = true
 	AudioManager.play_music("menu", 1.0)
 
-func _on_peer_disconnected(id: int) -> void:
+func _on_peer_disconnected(_id: int) -> void:
 	if current_game_table != null and not game_manager.is_ai_mode:
 		_return_to_menu()
 		lobby.status_label.text = "Оппонент отключился от игры."

@@ -51,9 +51,9 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 310103,
+        "seed": 910103,
         "prompt": STYLE_PREFIX
-        + "A harmless timid scrawny little undead skeleton servant boy in oversized patched shabby brown cloak, awkwardly carrying a warm glowing little brass candle lantern and a tiny broom, nervous humble goofy expression, soft warm lantern glow in a cozy dim stone cellar, NOT menacing, weak comedic minion.",
+        + "A harmless timid scrawny little undead skeleton servant boy in oversized patched brown cloak holding a dusty wooden broom and a small warm glowing brass lantern, humble nervous expression, standing in a dim stone cellar, clean full-body framing, weak comedic minion.",
     },
     "heap_of_bones": {
         "dir": CARDS_OUT_DIR,
@@ -195,25 +195,25 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710120,
+        "seed": 910120,
         "prompt": STYLE_PREFIX
-        + "A ravenous pale-green crouching feral ghoul zombie with blood-stained claws and glowing yellow eyes tearing through tattered burial rags in a moonlit graveyard.",
+        + "A ferocious starving gaunt undead ghoul with pale rotting skin, blood-stained long claws, and glowing feral yellow eyes crouching over tombstones under a cold full moon, jagged shadows, Berserk dark horror.",
     },
     "rotting_zombie": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710121,
+        "seed": 910121,
         "prompt": STYLE_PREFIX
-        + "A bloated decaying pestilent zombie oozing toxic neon-green miasma vapors from open necrotic wounds, staggering forward in a dank foggy sewer dungeon.",
+        + "A grotesque decaying pestilent zombie shambling forward in a dark crypt, tattered burial shroud, glowing toxic green plague mist and necrotic slime oozing from cracked ribs, eerie horror lighting.",
     },
     "ancient_zombie": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 810122,
+        "seed": 920122,
         "prompt": STYLE_PREFIX
-        + "Medium wide shot framed with plenty of headroom showing the head and chest of a thousand-year-old mummified royal undead king wrapped in ancient ornate linen bandages and bronze crown, glowing emerald eyes and green healing runes.",
+        + "A terrifying towering ancient undead zombie warlord emerging from dark crypt mist, gaunt desiccated skull-like rotting face with blazing toxic green eyes and jagged broken iron crown, massive rusted spiked plate armor, lunging forward with a huge cursed greatsword dripping emerald necrotic fire, menacing Berserk dark fantasy horror.",
     },
     "zombie_horde": {
         "dir": CARDS_OUT_DIR,
@@ -227,17 +227,17 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710124,
+        "seed": 910124,
         "prompt": STYLE_PREFIX
-        + "A colossal rotting undead wyrm zombie dragon with torn leathery wings, exposed decaying ribs, and jaws spewing billowing toxic emerald plague flames across dark ruins.",
+        + "A colossal terrifying undead zombie dragon with tattered rotting wings and exposed ribcage filled with glowing toxic green fire, roaring and breathing emerald plague flames over ruined gothic castle towers under storm clouds.",
     },
     "mithril_skeleton": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710125,
+        "seed": 910125,
         "prompt": STYLE_PREFIX
-        + "An ornate silver-blue mithril-forged skeleton warrior gleaming with polished chrome metal bones and bright cyan glowing eye sockets, deflecting heavy iron swords with sparks.",
+        + "A sleek gleaming silver-blue mithril skeleton warrior with mirror-polished metallic silver bones and bright cyan glowing eyes, raising a glowing runic mithril shield as heavy iron sword strikes bounce off in bright sparks.",
     },
     "ancient_bone_dragon": {
         "dir": CARDS_OUT_DIR,
@@ -283,9 +283,9 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710131,
+        "seed": 910131,
         "prompt": STYLE_PREFIX
-        + "A tall grim tribal necromantic totem pole carved from fused skulls, antlers, and spine bones bound in golden thread, pulsing with amber resurrection light in dark woods.",
+        + "A dark ritualistic necromantic totem pillar carved from stacked bleached human skulls and spines, wrapped in glowing golden-amber resurrection chains and rising soul flames inside a pitch-black crypt.",
     },
     "soul_ripper": {
         "dir": CARDS_OUT_DIR,
@@ -299,41 +299,41 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710133,
+        "seed": 910133,
         "prompt": STYLE_PREFIX
-        + "A sneaky hunched skeleton-faced lesser lich wrapped in ragged shadow-violet cloak slipping sideways through stone archways with a sly glint in its eyes, dodging heavy blows.",
+        + "An eerie unsettling faceless lich-wraith wearing a blank cracked white porcelain mask and tattered dark violet silk robes, long skeletal fingers, dissolving sideways into swirling purple-black shadow mist, Vampire Hunter D aesthetic.",
     },
     "ghoul_vampire": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710134,
+        "seed": 910134,
         "prompt": STYLE_PREFIX
-        + "A feral crimson-skinned night-stalker vampire ghoul with elongated fangs and torn aristocratic coat crouched over shattered bones under a blood-red moon, Vampire Hunter D style.",
+        + "A pale corpse-like gothic vampire with sharp elongated bloody fangs, glowing crimson eyes, pointed ears, and torn black aristocratic high-collared coat crouching under a huge blood-red moon, Vampire Hunter D style.",
     },
     "neonate_vampire": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710135,
+        "seed": 920135,
         "prompt": STYLE_PREFIX
-        + "A sharp-featured young gothic vampire assassin in dark crimson high-collared cloak lunging with bloody rapier and glowing red eyes in candlelit cathedral shadows.",
+        + "Close-up of an unmistakable gothic anime vampire with razor-sharp white fangs dripping fresh blood, glowing blood-red eyes, pointed ears, pale corpse-white skin, slick dark hair, and black-crimson high-collared velvet cape, dark bat-wing shadows behind him in a moonlit cathedral, Vampire Hunter D 1990s OVA style.",
     },
     "elder_vampire": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710136,
+        "seed": 920136,
         "prompt": STYLE_PREFIX
-        + "A majestic terrifying ancient vampire lord in ornate black-and-gold armor and sweeping crimson cape floating above a swirl of dark blood droplets, regal menacing stare, Vampire Hunter D style.",
+        + "Dramatic medium close-up of a terrifying ancient apex vampire overlord with razor-sharp fangs, glowing burning crimson eyes, long silver-white hair, spiked black gothic plate armor, and massive billowing blood-red cloak, standing before a colossal blood-red eclipse moon with swirling crimson blood tendrils and bats around his clawed hand, ultra menacing Vampire Hunter D and Hellsing 90s OVA style.",
     },
     "animated_utensil": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710137,
+        "seed": 910137,
         "prompt": STYLE_PREFIX
-        + "Possessed antique iron candelabra, rusted goblet, and silver knife levitating ominously inside a haunted crypt chamber wrapped in eerie faint purple poltergeist sparks.",
+        + "A creepy living haunted antique iron candelabra and silver teapot with glowing purple eyes, wicked grinning faces formed in the metal, and articulated metal limbs waving and attacking in a dark haunted dining hall.",
     },
     "possessed": {
         "dir": CARDS_OUT_DIR,
@@ -347,25 +347,25 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710139,
+        "seed": 920139,
         "prompt": STYLE_PREFIX
-        + "A sinister twisted horned cursed marksman drawing two crossed bone-crafted bows simultaneously to left and right with blazing orange-violet cursed arrows.",
+        + "A pale human cursed marksman with wild glowing crimson eyes and dark pulsing curse veins on his face and hands, dark hooded ranger cloak, cleanly drawing one ornate dark yew longbow with two glowing cursed violet-orange arrows nocked side by side, clean human anatomy, dynamic 90s dark fantasy anime pose.",
     },
     "flesh_golem": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710140,
+        "seed": 910140,
         "prompt": STYLE_PREFIX
-        + "A hulking monstrous stitched-together flesh abomination brute bound in thick steel surgical staples and rusted chains, glowing furnace soul-core burning in its chest, Berserk horror.",
+        + "A giant towering cursed Frankenstein monster flesh golem, enormous stitched-together muscular corpse brute with heavy iron bolts in its neck, thick black surgical stitches, heavy rusted chains, and glowing green cursed energy cracking through its skin, Berserk horror.",
     },
     "cursed_elemental": {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710141,
+        "seed": 910141,
         "prompt": STYLE_PREFIX
-        + "A chaotic towering elemental vortex of blazing blue-orange arcane lightning, jagged obsidian shards, and roaring cursed mana fire spiraling in a black stone hall.",
+        + "A towering humanoid elemental creature with a horned skull-like head of crackling blue-violet arcane lightning, broad muscular torso made of floating jagged obsidian rocks bound by roaring cursed mana fire and glowing cyan eyes.",
     },
     "flesh_fortify": {
         "dir": CARDS_OUT_DIR,
@@ -379,9 +379,9 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710143,
+        "seed": 910143,
         "prompt": STYLE_PREFIX
-        + "An undead knight dissolving smoothly into swirling sapphire mist and spectral raven feathers, vanishing cleanly back into an arcane portal ring.",
+        + "A necromancer spellcasting scene: a giant glowing sapphire-and-violet arcane sigil circle in mid-air pulling a translucent spectral warrior soul upward in a bright vortex of swirling runes and magical light beams.",
     },
     "cursed_ground": {
         "dir": CARDS_OUT_DIR,
@@ -411,9 +411,9 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710147,
+        "seed": 910147,
         "prompt": STYLE_PREFIX
-        + "A catastrophic storm of jagged sapphire blue lightning bolts raining down from a swirling arcane vortex onto shattered stone battlefield pillars.",
+        + "An apocalyptic sky torn open by a colossal swirling sapphire arcane maelstrom, dozens of blinding giant blue lightning bolts obliterating a dark battlefield of undead silhouettes, massive shockwaves of pure mana shattering the earth.",
     },
     "phylactery_return": {
         "dir": CARDS_OUT_DIR,
@@ -475,9 +475,9 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710155,
+        "seed": 910155,
         "prompt": STYLE_PREFIX
-        + "A refined pale gothic vampire painter holding a crimson-dipped brush and gilded palette, painting a living glowing blood-red mirror portrait of a monster emerging off the dark canvas, Vampire Hunter D style.",
+        + "A terrifying unhinged pale vampire painter with hollow glowing red eyes and blood-stained apron standing in a dark candlelit gallery, dipping a brush into a human skull full of fresh blood, painting a horrific screaming monster emerging alive from the canvas.",
     },
     "castling": {
         "dir": CARDS_OUT_DIR,
@@ -531,9 +531,9 @@ ASSETS = {
         "dir": CARDS_OUT_DIR,
         "w": 896,
         "h": 576,
-        "seed": 710162,
+        "seed": 910162,
         "prompt": STYLE_PREFIX
-        + "A massive curved spectral blood scythe sweeping over ancient stone altars as multiple kneeling undead figures dissolve into brilliant swirling emerald soul wisps and glowing cards.",
+        + "A sinister hooded necromancer raising a glowing blood-red ritual dagger over a dark stone altar, as a fierce beam of crimson-and-emerald soul fire erupts from a circle of doomed undead minions, tearing their glowing green souls upward into his hands.",
     },
     "soul_split": {
         "dir": CARDS_OUT_DIR,

@@ -1150,7 +1150,7 @@ func _open_spell_choice_modal(st: String) -> void:
 		_card_modal.open_choice(st, "ГРИМУАР ПРИЗЫВА", "Выберите любую 1 карту из вашей колоды", items, 1, 1)
 	elif st == "RESURRECT_ZOMBIE":
 		var graves: Array = p.get("graveyard_cards", [])
-		var max_afford = int(int(p.get("souls", 0)) / 2)
+		var max_afford = int(int(p.get("souls", 0)) / 2.0)
 		for i in range(graves.size()):
 			var tpl = CardDatabase.get_card(graves[i])
 			if tpl.get("category", "") == "Зомби":

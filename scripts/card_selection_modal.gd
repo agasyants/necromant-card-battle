@@ -186,7 +186,7 @@ func _refresh_status() -> void:
 	var cnt := _selected_indices.size()
 	_confirm_btn.disabled = cnt < _min_select
 	if _mode == "HAND_SACRIFICE":
-		var dmg := int(cnt * (cnt + 1) / 2)
+		var dmg := int(cnt * (cnt + 1) / 2.0)
 		_status_lbl.text = "Выбрано карт: %d  |  Урон по врагу: %d" % [cnt, dmg]
 	elif _mode == "RESURRECT_ZOMBIE":
 		_status_lbl.text = "Выбрано зомби: %d  |  Стоимость: %d душ" % [cnt, cnt * 2]

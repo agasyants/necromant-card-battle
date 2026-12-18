@@ -154,7 +154,7 @@ func _score_unit_card(card: Dictionary, hand_size: int) -> int:
 	var cid = card.get("id", "")
 	var bonus = 3 if cid in ["mana_obelisk", "bone_alchemist", "flesh_golem", "blood_artist", "zombie_demon"] else (2 if cid in ["mana_wraith", "doom_herald", "lesser_lich", "zombie_dragon", "elder_vampire", "soul_trap"] else 0)
 	if cid == "hand_archivist":
-		bonus += maxi(0, hand_size / 2 - 1)
+		bonus += maxi(0, int(hand_size / 2.0) - 1)
 	return int(card.get("attack", 0)) * 2 + int(card.get("health", 1)) + int(card.get("mana_cost", 0)) + int(card.get("soul_cost", 0)) + bonus
 
 func _evaluate_spell(card: Dictionary, ai_data: Dictionary, board: Array, opp_board: Array, gm: GameManager, opp_id: int) -> Dictionary:
